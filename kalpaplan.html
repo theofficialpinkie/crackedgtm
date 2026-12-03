@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cracked GTM × Kalpa</title>
+<meta name="description" content="What we're thinking for Kalpa's next three months.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--ink:#16151A;--soft:#5C5A62;--line:#E7E4DE;--tint:#FAF8F4;--red:#C8161D}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.page{max-width:720px;margin:0 auto;padding:0 22px}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6.4vw,50px);line-height:1.08}
+h2{font-size:clamp(26px,4.4vw,32px);line-height:1.15}
+p{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.top i{font-style:normal;color:var(--red)}
+header.intro{padding:56px 0 40px;display:flex;flex-direction:column;gap:18px}
+header.intro .lede{font-size:19px;color:var(--soft);max-width:580px}
+.goals{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}
+.goals div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.goals div:last-child{border-bottom:none}
+.goals .g{font-family:Newsreader,Georgia,serif;font-weight:600;color:var(--red);font-size:20px}
+.goals b{display:block;font-weight:600}
+.goals span{color:var(--soft);font-size:16px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+.sh{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}
+.sh .n{font-family:Newsreader,Georgia,serif;font-size:22px;color:var(--red);font-weight:600}
+.sub{color:var(--soft);margin-bottom:22px}
+ul.clean,ol.clean{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+ul.clean li,ol.clean li{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+ul.clean li:last-child,ol.clean li:last-child{border-bottom:none}
+ul.clean b,ol.clean b{font-weight:600}
+ul.clean span,ol.clean span{color:var(--soft);font-size:16px}
+ol.steps{counter-reset:s}
+ol.steps li{counter-increment:s;flex-direction:row;align-items:baseline;gap:14px}
+ol.steps li::before{content:counter(s);font-family:Newsreader,Georgia,serif;font-weight:600;color:var(--red);font-size:20px;width:18px;flex:none}
+.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--tint);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--soft);vertical-align:2px}
+.note{margin-top:18px;padding:14px 16px;background:var(--tint);border-radius:12px;font-size:15px;color:var(--soft)}
+.note b{color:var(--ink)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.acc{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+table.acc th{text-align:left;font-size:13px;font-weight:700;color:var(--soft);padding:12px 14px;background:var(--tint);border-bottom:1px solid var(--line)}
+table.acc td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:#333}
+table.acc td:first-child{white-space:nowrap;color:var(--ink)}
+table.acc tr:last-child td{border-bottom:none}
+table.acc tr.grp td{background:#FBF3F3;color:var(--red);font-weight:600;font-size:13px;padding:8px 14px}
+.days{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.days div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:16px;border-bottom:1px solid var(--line)}
+.days div:last-child{border-bottom:none}
+.days .d{font-family:Newsreader,Georgia,serif;font-weight:600;color:var(--red);font-size:20px;line-height:1.3}
+.days b{display:block;font-weight:600}
+.days span{color:var(--soft);font-size:16px}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+@media (max-width:600px){
+  body{font-size:16px}
+  header.intro{padding:40px 0 32px}
+  header.intro .lede{font-size:17px}
+  section{padding:36px 0}
+  .days div{grid-template-columns:84px minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="top">
+  <span>Cracked GTM <i>×</i> Kalpa</span>
+  <span>Sales check-in, Dec 3</span>
+</div>
+
+<header class="intro">
+  <h1>Getting Kalpa into the big accounts.</h1>
+  <p class="lede">Hey Prashant, here’s what we’re thinking for the next three months. December is gifting, January is an event, and February is hiring your GTM person.</p>
+  <div class="goals">
+    <div><span class="g">1</span><p><b>Get the first 1 to 3 customers signed and live on Kalpa</b></p></div>
+    <div><span class="g">2</span><p><b>Open 5 to 10 new sales cycles from the accounts below</b><span>Over the next 6 weeks</span></p></div>
+    <div><span class="g">3</span><p><b>Map out your sales process end to end</b><span>So whoever you hire has a real playbook from day one</span></p></div>
+    <div><span class="g">4</span><p><b>Hire your full-time GTM person in February</b></p></div>
+  </div>
+</header>
+
+<section id="signups">
+  <div class="sh"><span class="n">1</span><h2>New signups to reach out to</h2></div>
+  <p class="sub">We went through WorkOS and found a few real companies we haven’t talked to yet. Let us know if we’re good to send each one a quick, personal note.</p>
+  <ul class="clean">
+    <li><b>Opendoor</b><span>Vu Tran signed up Dec 1. Biggest name on the list.</span></li>
+    <li><b>The Flight Mode Studio</b><span>4 people from the same team, and Anmol has logged in 5 times</span></li>
+    <li><b>Graine.ai, Sidecar, LendCity, Formant AI</b><span>Worth a quick note to see what they’re building</span></li>
+    <li><b>Telenow.ai, Adaptive Learning</b><span>Both in India, so they can go in your batch</span></li>
+  </ul>
+  <p class="note"><b>Heads up.</b> 54 of the 233 signups are from throwaway emails, and 45 of them came in two bursts (Nov 28 and early Dec 1). If signups get free credits, someone might be farming them.</p>
+</section>
+
+<section id="accounts">
+  <div class="sh"><span class="n">2</span><h2>The 21 accounts we’re going after</h2></div>
+  <p class="sub">Straight from our Nov 24 follow-up tracker, just the ICP and enterprise accounts. The India and Bolna leads stay in your own batch.</p>
+  <div class="tbl">
+  <table class="acc">
+    <tr><th>Account</th><th>Where it stands</th><th>How we break in</th></tr>
+    <tr class="grp"><td colspan="3">Live deals, keep them moving</td></tr>
+    <tr><td><b>Parloa</b></td><td>Blocked on multilingual and compliance, test session Dec 14</td><td>Send Lukas the criteria questions now, pitch deck in two weeks</td></tr>
+    <tr><td><b>Salesforce</b></td><td>Agentforce Voice call Dec 2</td><td>Ask for 30 min with his team and a blind eval, loop in Stefan</td></tr>
+    <tr><td><b>Arini</b></td><td>Pilot blocked until Telnyx is live</td><td>Offer direct API access so the pilot can start now</td></tr>
+    <tr><td><b>Domu</b></td><td>First call Thu Dec 3</td><td>Run the call, book the next step before hanging up</td></tr>
+    <tr><td><b>Jelou</b></td><td>Call moved to this week</td><td>Qualify early on languages (their customers are across LatAm)</td></tr>
+    <tr><td><b>Flint</b></td><td>Call happened Nov 12</td><td>Log the outcome and lock in a next call</td></tr>
+    <tr><td><b>HOAi</b></td><td>Asked for Friday availability</td><td>Confirm the time and send the invite</td></tr>
+    <tr><td><b>Kairos Health</b></td><td>DM’d the technical co-founders</td><td>Nudge Thu Dec 3 with a custom demo</td></tr>
+    <tr><td><b>Interact Labs</b></td><td>Your friend, was blocked on LiveKit</td><td>You call him Dec 3</td></tr>
+    <tr class="grp"><td colspan="3">Warm but stuck, need a push</td></tr>
+    <tr><td><b>Feather</b></td><td>Hasn’t responded</td><td>Warm intro, then gift</td></tr>
+    <tr><td><b>Lorikeet</b></td><td>Replied “not there sorry,” too big for cold</td><td>Warm intro, then gift</td></tr>
+    <tr><td><b>Norbert Health</b></td><td>Anna replied to the VapiCon invite</td><td>Scheduled message Dec 1 to 2, mention Vapi (she consults there)</td></tr>
+    <tr><td><b>ZEALS</b></td><td>Kazumi said he’d stop by the booth</td><td>Message Dec 3 with a custom demo</td></tr>
+    <tr><td><b>SimCare AI</b></td><td>Never messaged</td><td>Bookface message Dec 3, founder to founder</td></tr>
+    <tr><td><b>Kebra</b></td><td>YC credits running out mid-Dec</td><td>Remind them Dec 3 and push the upgrade</td></tr>
+    <tr class="grp"><td colspan="3">Enterprise, connected but never messaged</td></tr>
+    <tr><td><b>Cresta</b></td><td>Connected to their Field CTO</td><td>Go in through Salesforce (they’re acquiring Cresta), then gift</td></tr>
+    <tr><td><b>Level AI</b></td><td>Connected to the CTO</td><td>Custom demo in his first message, then gift</td></tr>
+    <tr><td><b>Mercor</b></td><td>Connected to an applied AI engineer</td><td>Warm intro through Gautam or Harsh, they run 10K voice interviews a day</td></tr>
+    <tr><td><b>HappyRobot</b></td><td>Connected to a senior engineer</td><td>Find who owns voice and connect with the whole team</td></tr>
+    <tr><td><b>Decagon</b></td><td>Connected to their product lead</td><td>They build their own voice model, so lead with a benchmark, long shot</td></tr>
+    <tr><td><b>Genesys</b></td><td>Connected to a staff engineer</td><td>Long cycle, go through partners, long shot</td></tr>
+  </table>
+  </div>
+  <p class="note"><b>Also in the tracker.</b> Verda and LumisReach are live but marked low priority, and the 45 VapiCon no-reply leads (PolyAI, ASAPP, Zocdoc and others) each get one follow-up with a kalpa-tts-1 sample.</p>
+</section>
+
+<section id="plays">
+  <div class="sh"><span class="n">3</span><h2>How we break in</h2></div>
+  <ol class="clean steps">
+    <li><p><b>Map our warm network</b><span class="tag">Stuck and enterprise</span><br><span>We’ll run everyone’s LinkedIn, YC and investor connections against the list and ask for one intro per account. We already have a few paths, like Cresta through Salesforce, Norbert through Vapi and Lorikeet through Gautam.</span></p></li>
+    <li><p><b>Connect with the whole team</b><span class="tag">Enterprise</span><br><span>The founder, the CTO and whoever owns voice. We’ll split it across you, Gautam and Harsh, and test a few versions of the connection request to see what actually gets accepted.</span></p></li>
+    <li><p><b>Super custom voice demos</b><span class="tag">Everyone</span><br><span>A short demo of Kalpa built for their stack and their use case, like Kalpa inside their Pipecat or LiveKit setup, or a dealership call for Toma. Your CRM already shows what most of them use today.</span></p></li>
+    <li><p><b>One high-touch gifting campaign</b><span class="tag">Stuck and enterprise, December</span><br><span>A really thoughtful box to the stuck and enterprise accounts, about 10 of them, with a card that links to their custom demo. The whole point is getting the first 1 to 3 customers signed and live.</span></p></li>
+    <li><p><b>An event in January</b><span class="tag">Everyone</span><br><span>Get the people we’ve been warming up in one room. Format still to figure out together.</span></p></li>
+  </ol>
+</section>
+
+<section id="content">
+  <div class="sh"><span class="n">4</span><h2>Content, for hype and hiring</h2></div>
+  <p class="sub">We need a lot more footage of you and Kalpa. It helps the sales push now, and it’s what gets great GTM people excited to join in February.</p>
+  <ul class="clean">
+    <li><b>Behind the scenes video</b><span>You, the team and Kalpa being built</span></li>
+    <li><b>Photos</b><span>For LinkedIn, socials and the job posts</span></li>
+    <li><b>Posts about the wins</b><span>Every customer that goes live becomes a story</span></li>
+  </ul>
+</section>
+
+<section id="process">
+  <div class="sh"><span class="n">5</span><h2>Sales process and coaching</h2></div>
+  <p class="sub">If you’re hiring someone full time, they need a step by step way to make pipeline and close deals. The best time to build that is now, while you’re still running the deals yourself.</p>
+  <ul class="clean">
+    <li><b>Weekly sales sessions</b><span>Send us your call recordings and we’ll go through them together</span></li>
+    <li><b>The whole process mapped out</b><span>From first touch to first call, eval, pricing and close</span></li>
+    <li><b>A written playbook</b><span>Stages, questions to ask and talk tracks your hire can use day one</span></li>
+  </ul>
+</section>
+
+<section id="february">
+  <div class="sh"><span class="n">6</span><h2>February is about hiring</h2></div>
+  <ul class="clean">
+    <li><b>The role and the comp</b><span>What the role looks like, plus a proposed base, commission and equity structure</span></li>
+    <li><b>Candidates from our network</b><span>Founding AEs and growth people we know, including folks at voice AI companies</span></li>
+    <li><b>Interviews</b><span>We’ll run first rounds and a sales exercise, so you only spend time with the finalists</span></li>
+    <li><b>Onboarding</b><span>Your new hire starts with the playbook and a clean handoff of live deals</span></li>
+  </ul>
+</section>
+
+<section id="timeline">
+  <div class="sh"><span class="n">7</span><h2>Timeline</h2></div>
+  <div class="days">
+    <div><span class="d">December</span><p><b>Gifting</b><span>Map the network, connect with teams, build the custom demos, send the gifts</span></p></div>
+    <div><span class="d">January</span><p><b>Event</b><span>Bring everyone together, follow up and book the meetings</span></p></div>
+    <div><span class="d">February</span><p><b>Hiring</b><span>Find, interview and onboard your GTM person</span></p></div>
+  </div>
+  <p class="note">Content and the weekly sales sessions run the whole time.</p>
+</section>
+
+<section id="budget">
+  <div class="sh"><span class="n">8</span><h2>Additional proposed budget</h2></div>
+  <p class="sub">We’ll figure out the numbers together. These are the line items we’d want to cover.</p>
+  <ul class="clean">
+    <li><b>Gifting campaign</b><span>Boxes and shipping for about 10 accounts</span></li>
+    <li><b>January event</b><span>Venue, food and drinks</span></li>
+    <li><b>Video and photo shoot</b><span>Behind the scenes footage and photos of you and Kalpa</span></li>  </ul>
+</section>
+
+<footer>
+  <span>Cracked GTM, San Francisco</span>
+  <span>For Kalpa, Dec 2026</span>
+</footer>
+
+</div>
+</body>
+</html>

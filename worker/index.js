@@ -319,6 +319,7 @@ const CLIENT_PAGES = {
   docuraplan: { name: "Docura Health", hash: "ef6694f084d896dd2514dd1206278f0b0d794762f805cb2aa25653f99c54493d" },
   autumn: { name: "Autumn", hash: "defae04158b9c17d7b4a5f7bd72bd712dc1d10b0ddc1fbcc07bb76bb1d27b75f" },
   kalpaplan: { name: "Kalpa", hash: "21cb60927bd7996874c84cfc3c27eaecf7c24603de1b60f77d21e1d09106a2e3" },
+  tether: { name: "Tether", hash: "3dc7089d175e3fa1640f29917f3ae503c7f6919a9a0f80aac383eb2fcbd40daf" },
 };
 const sha256hex = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
 const cpCookie = slug => "cp_" + slug;

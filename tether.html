@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cracked GTM × Tether</title>
+<meta name="description" content="A go-to-market proposal for Tether from Cracked GTM.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--ink:#16151A;--soft:#5C5A62;--line:#E7E4DE;--tint:#FAF8F4;--red:#C8161D}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+.page{max-width:720px;margin:0 auto;padding:0 22px}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6.4vw,48px);line-height:1.08}
+h2{font-size:clamp(25px,4.2vw,31px);line-height:1.15}
+p{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.top i{font-style:normal;color:var(--red)}
+header.intro{padding:52px 0 40px;display:flex;flex-direction:column;gap:18px}
+header.intro .lede{font-size:18px;color:var(--soft);max-width:600px}
+header.intro .lede+.lede{margin-top:-4px}
+
+section{padding:42px 0;border-top:1px solid var(--line)}
+h2{margin-bottom:18px}
+.sub{color:var(--soft);margin-bottom:20px}
+
+/* today */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fact{padding:16px;background:var(--tint);border-radius:12px}
+.fact b{display:block;font-family:Newsreader,Georgia,serif;font-size:30px;line-height:1.1;color:var(--red);font-weight:600}
+.fact span{font-size:14px;color:var(--soft);line-height:1.45;display:block;margin-top:4px}
+
+/* plan cards */
+.cards{display:flex;flex-direction:column;gap:14px}
+.wcard{border:1px solid var(--line);border-radius:12px;padding:20px}
+.wcard h3{margin:0 0 8px;font-size:19px;font-weight:700}
+.wcard q{display:block;font-family:Newsreader,Georgia,serif;font-size:18px;font-style:italic;color:var(--soft);margin-bottom:12px;quotes:"\201C" "\201D"}
+.wcard ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:16px}
+.wcard .own{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--soft)}
+.wcard .own b{color:var(--ink)}
+.weekly{margin-top:16px;padding:16px 18px;background:var(--ink);color:#fff;border-radius:12px;font-size:15px;line-height:1.55}
+.weekly b{color:#fff}
+
+/* checkpoints */
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.check{border:1px solid var(--line);border-radius:12px;padding:18px}
+.check .d{font-family:Newsreader,Georgia,serif;font-weight:600;color:var(--red);font-size:20px;margin-bottom:6px}
+.check ul{margin:0;padding-left:18px;font-size:15px;display:flex;flex-direction:column;gap:4px}
+
+/* proof */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.stat{padding:16px;border:1px solid var(--line);border-radius:12px}
+.stat b{display:block;font-family:Newsreader,Georgia,serif;font-size:34px;line-height:1;color:var(--red);font-weight:600}
+.stat span{display:block;margin-top:8px;font-size:14px;line-height:1.45;color:var(--soft)}
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.person{display:flex;gap:14px;align-items:flex-start}
+.person img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line);mix-blend-mode:multiply}
+.person b{display:block}
+.person span{color:var(--soft);font-size:15px;line-height:1.5}
+.together{margin-top:20px;font-weight:600}
+.logos{display:flex;flex-wrap:wrap;align-items:center;gap:22px 30px;margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
+.logos img{height:24px;width:auto;filter:grayscale(1);opacity:.85}
+.logos .wm{display:flex;align-items:center;gap:6px;font:700 19px Arial,sans-serif;color:#444}
+.logos .wm img{height:22px}
+
+/* roi + price */
+.math{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.math div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:16px}
+.math div:last-child{border-bottom:none;background:var(--tint)}
+.math div b{font-weight:700;white-space:nowrap}
+.note{margin-top:12px;font-size:14px;color:var(--soft)}
+.price{border:1.5px solid var(--ink);border-radius:12px;padding:22px}
+.price .amt{font-family:Newsreader,Georgia,serif;font-size:40px;font-weight:600;line-height:1}
+.price .amt small{font-family:Inter,sans-serif;font-size:16px;font-weight:500;color:var(--soft)}
+.price ul{margin:14px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+
+.end{padding:50px 0 60px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;font-size:16px}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:13px;color:var(--soft)}
+
+@media (max-width:600px){
+  body{font-size:16px}
+  header.intro{padding:38px 0 30px}
+  header.intro .lede{font-size:17px}
+  section{padding:34px 0}
+  .facts,.stats{grid-template-columns:1fr}
+  .checks,.team{grid-template-columns:1fr}
+  .fact b,.stat b{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="top">
+  <span>Cracked GTM <i>×</i> Tether</span>
+  <span>Proposal</span>
+</div>
+
+<header class="intro">
+  <h1>More top of funnel, every month, for Tether.</h1>
+  <p class="lede">Hey Gary, great chatting, and congrats on clipping $1M (and on baby number two). You said it best. Once deals are in the pipe you can close them. The hard part is getting them in, reliably, while you're the only one doing GTM.</p>
+  <p class="lede">Here's how we'd take that off your plate for the next six months, so you can go from one to five.</p>
+</header>
+
+<section id="today">
+  <h2>Where you are today</h2>
+  <div class="facts">
+    <div class="fact"><b>~10</b><span>new leads a month, swinging from 0 to 40</span></div>
+    <div class="fact"><b>~$50K</b><span>average ACV, with 6 to 9 month sales cycles</span></div>
+    <div class="fact"><b>1</b><span>person on pre-sales GTM, you</span></div>
+  </div>
+</section>
+
+<section id="plan">
+  <h2>The plan</h2>
+  <p class="sub">Three workstreams running in parallel from week one. Every month builds pipeline.</p>
+  <div class="cards">
+
+    <div class="wcard">
+      <h3>1. Outbound that works every month</h3>
+      <q>It works half the time and then it breaks.</q>
+      <ul>
+        <li>A dream list of Ops leaders, pattern matched to your 45 to 50 closed brands</li>
+        <li>LinkedIn and email in your voice, not AI SDR copy</li>
+        <li>We run the tests and fix what breaks. The ask is a dinner seat, not a demo</li>
+      </ul>
+      <p class="own"><b>We own</b> lists, copy, sending and testing. <b>You own</b> the calls.</p>
+    </div>
+
+    <div class="wcard">
+      <h3>2. Dinners around the shows you already go to</h3>
+      <q>That's probably going to be the best ROI for us.</q>
+      <ul>
+        <li>Private dinners at the trade shows you attend, mixing customers and prospects</li>
+        <li>We build the guest list, run invites and fill the room</li>
+        <li>One or two a month, so you're not away all week</li>
+      </ul>
+      <p class="own"><b>We own</b> the guest list, invites and logistics. <b>You own</b> the conversation.</p>
+    </div>
+
+    <div class="wcard">
+      <h3>3. LinkedIn content from you and a cofounder</h3>
+      <q>I've started building a laundry list of things I can talk about.</q>
+      <ul>
+        <li>A weekly 1 hour call becomes about 3 posts a week</li>
+        <li>Your story, ops lessons and the ERP launch, plus case studies as customers approve them</li>
+        <li>Prospects who see your posts reply to outbound more</li>
+      </ul>
+      <p class="own"><b>We own</b> drafting, posting and tracking. <b>You own</b> the weekly call and the final OK.</p>
+    </div>
+
+  </div>
+  <p class="weekly"><b>Every week,</b> 1 outbound test, 3 posts, 1 dinner in motion and 1 top of funnel report. The inputs we hold ourselves to.</p>
+</section>
+
+<section id="checkpoints">
+  <h2>Mid December to mid February</h2>
+  <div class="checks">
+    <div class="check"><p class="d">Day 30</p><ul>
+      <li>Baselines set for leads and reach</li>
+      <li>First campaigns and posts live</li>
+      <li>First dinner picked</li>
+    </ul></div>
+    <div class="check"><p class="d">Day 60</p><ul>
+      <li>Winning messages scaled, the rest cut</li>
+      <li>First dinner hosted or locked in</li>
+      <li>A clear read on what to scale next</li>
+    </ul></div>
+  </div>
+  <p class="note">We track new leads a month, reply and meeting rates, impressions and followers, plus "how did you hear about us" on every call.</p>
+</section>
+
+<section id="us">
+  <h2>Why us</h2>
+  <div class="stats">
+    <div class="stat"><b>$15K+</b><span>closed for Cracked itself in under 6 weeks, using the same GTM engineering we'd run for you</span></div>
+    <div class="stat"><b>15</b><span>ICP meetings booked before a conference for a YC company</span></div>
+    <div class="stat"><b>38%</b><span>lift in outbound reply rate at Waldium, with 8 meetings in week one</span></div>
+  </div>
+  <div class="team">
+    <div class="person"><img src="priyanka.jpg" alt="Priyanka Sundhar" width="230" height="230"><p><b>Priyanka Sundhar</b><span>Ran growth at Structured (YC S23), acquired by Salesforce. Employee #7 and first sales hire at Securitize</span></p></div>
+    <div class="person"><img src="khaled.jpg" alt="Khaled Alameldin" width="230" height="230"><p><b>Khaled Alameldin</b><span>Head of Growth at Revamp (YC S23), $0 to $3M</span></p></div>
+  </div>
+  <p class="together">Together, Cracked GTM runs growth for 4 YC companies.</p>
+  <div class="logos" aria-label="Companies we've worked with">
+    <img src="assets/logos/ycombinator.png" alt="Y Combinator" width="520" height="96">
+    <img src="assets/logos/securitize.png" alt="Securitize" width="627" height="102">
+    <span class="wm"><img src="assets/logos/waldium-mark.png" alt="" width="76" height="126">Waldium</span>
+    <img src="assets/logos/revamp.png" alt="Revamp" width="627" height="80">
+    <img src="assets/logos/wildcard.png" alt="Wildcard" width="430" height="82">
+  </div>
+</section>
+
+<section id="roi">
+  <h2>The math for your cofounders</h2>
+  <div class="math">
+    <div><span>Six months of Cracked GTM</span><b>$60K</b></div>
+    <div><span>Your average deal</span><b>~$50K ACV</b></div>
+    <div><span>Deals needed to cover it</span><b>1 to 2</b></div>
+  </div>
+  <p class="note">With 6 to 9 month cycles, pipeline from December lands in 2027. For scale, your $4K trip to Expo West became about $500K closed.</p>
+</section>
+
+<section id="pricing">
+  <h2>Pricing</h2>
+  <div class="price">
+    <p class="amt">$10K <small>a month</small></p>
+    <ul>
+      <li>6 month engagement, billed monthly</li>
+      <li>Check-in at month 3 to decide what to scale</li>
+      <li>About $4K per trade show activation, only when we add one</li>
+    </ul>
+  </div>
+</section>
+
+<div class="end">
+  <h2>Ready to go from one to five?</h2>
+  <p style="color:var(--soft)">Two senior operators for less than one full-time GTM hire.</p>
+  <a class="btn" href="https://calendly.com/d/dtd7-vd3-fhw/discovery-call" target="_blank" rel="noopener">Book a call with us</a>
+</div>
+
+<footer>Cracked GTM</footer>
+
+</div>
+</body>
+</html>

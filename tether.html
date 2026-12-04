@@ -71,8 +71,9 @@ h2{margin-bottom:18px}
 .shot img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
 .shot figcaption{margin-top:8px;font-size:14px;color:var(--soft)}
 .more{margin-bottom:28px;font-size:16px;color:var(--soft)}
-.logos{display:flex;flex-wrap:wrap;align-items:center;gap:22px 30px;margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
-.logos img{height:24px;width:auto;filter:grayscale(1);opacity:.85}
+.logos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 20px;align-items:center;justify-items:center;margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
+.logos img{max-height:26px;max-width:100%;width:auto;height:auto;object-fit:contain;filter:grayscale(1);opacity:.85}
+@media (max-width:600px){.logos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .logos .wm{display:flex;align-items:center;gap:6px;font:700 19px Arial,sans-serif;color:#444}
 .logos .wm img{height:22px}
 
@@ -132,12 +133,12 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:13px;color
   <div class="cards">
 
     <div class="wcard">
-      <h3>1. Outbound that works</h3>
+      <h3>1. Messaging, tested every week</h3>
       <q>It's just a matter of executing.</q>
       <ul>
-        <li>Start from your lists, signals and 30+ past campaigns</li>
-        <li>Weekly tests on subject line, hook and CTA, by industry</li>
+        <li>Weekly A/B tests on subject line, hook and CTA, by industry</li>
         <li>Messaging kept current as the product ships</li>
+        <li>Run on your existing lists, signals and 30+ past campaigns</li>
       </ul>
     </div>
 
@@ -167,21 +168,20 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:13px;color
       <ul>
         <li>Your CRM and past campaigns analyzed, so we know which outbound became customers and what resonated by industry</li>
         <li>Messaging, positioning, sales assets and an event playbook, written down so your first GTM hire can own top of funnel</li>
-        <li>Every deal has its follow-up sent and next call booked, while you keep closing</li>
       </ul>
     </div>
 
   </div>
-  <p class="weekly"><b>Every week,</b> 1 outbound test, 3 posts, 1 follow-up check and 1 top of funnel report.</p>
+  <p class="weekly"><b>Every week,</b> 1 messaging test, 3 posts, 1 strategy call and 1 top of funnel report.</p>
 </section>
 
 <section id="checkpoints">
   <h2>A 60 day start</h2>
   <p class="sub">Starts December 15. Built for a 6 month horizon, with a 60 day opt out.</p>
-  <p class="weekly" style="margin:0 0 14px"><b>Dec 15 kickoff,</b> TAM mapping, CRM development and a personal brand strategy session.</p>
+  <p class="weekly" style="margin:0 0 14px"><b>Dec 15 kickoff,</b> messaging audit, CRM development and a personal brand strategy session, then weekly strategy calls.</p>
   <div class="checks">
     <div class="check"><p class="d">Day 30</p><ul>
-      <li>Your lists, signals and past campaigns analyzed, TAM sharpened</li>
+      <li>Past campaigns analyzed, first messaging tests live</li>
       <li>Outbound campaigns shipped weekly</li>
       <li>Content shipped weekly, 3 posts a week</li>
     </ul></div>
@@ -209,18 +209,30 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:13px;color
     <img src="leeroo-assets/post-croissant.webp" alt="Khaled's LinkedIn post about delivering croissants to SF brands, 88 likes and 24 comments" loading="lazy" width="550" height="1135">
     <figcaption>Khaled's croissant post, 40K+ impressions. <a href="https://www.linkedin.com/feed/update/urn:li:share:7498431760192671744" target="_blank" rel="noopener">See the post</a></figcaption>
   </figure>
-  <p class="more">We run the same engine on ourselves, and closed $15K+ for Cracked in under 6 weeks. Across clients, that's 2M+ social impressions, 20+ events and $1M+ in pipeline.</p>
+  <p class="more">Across clients, that's 2M+ social impressions, 20+ events and $1M+ in pipeline.</p>
   <div class="team">
     <div class="person"><img src="priyanka.jpg" alt="Priyanka Sundhar" width="230" height="230"><p><b>Priyanka Sundhar</b><span>Ran growth at Structured (YC S23), acquired by Salesforce. Employee #7 and first sales hire at Securitize</span></p></div>
     <div class="person"><img src="khaled.jpg" alt="Khaled Alameldin" width="230" height="230"><p><b>Khaled Alameldin</b><span>Head of Growth at Revamp (YC S23), $0 to $3M</span></p></div>
   </div>
   <p class="together">Together, Cracked GTM runs growth for 4 YC companies.</p>
-  <div class="logos" aria-label="Companies we've worked with">
+  <p class="together" style="margin-top:28px">We've run growth at</p>
+  <div class="logos" aria-label="Companies we've run growth at" style="margin-top:12px">
     <img src="assets/logos/ycombinator.png" alt="Y Combinator" width="520" height="96">
-    <img src="assets/logos/securitize.png" alt="Securitize" width="627" height="102">
+    <img src="assets/logos/world-bank.png" alt="World Bank" width="617" height="124">
+    <img src="assets/logos/ai-collective.png" alt="The AI Collective" width="260" height="126">
     <span class="wm"><img src="assets/logos/waldium-mark.png" alt="" width="76" height="126">Waldium</span>
     <img src="assets/logos/revamp.png" alt="Revamp" width="627" height="80">
+    <img src="assets/logos/justai.png" alt="JustAI" width="410" height="100">
+    <img src="assets/logos/blueberry.png" alt="Blueberry" width="627" height="107">
+    <img src="assets/logos/handled.png" alt="Handled" width="583" height="98">
     <img src="assets/logos/wildcard.png" alt="Wildcard" width="430" height="82">
+    <img src="assets/logos/gigit.png" alt="Gigit" width="369" height="126">
+    <img src="assets/logos/hue.png" alt="Hue" width="171" height="126">
+    <span class="wm">Scout</span>
+    <img src="assets/logos/proprise.png" alt="PropRise" width="627" height="114">
+    <img src="assets/logos/nuanced.png" alt="Nuanced" width="407" height="66">
+    <img src="assets/logos/neatsy.png" alt="Neatsy" width="433" height="126">
+    <img src="assets/logos/utr.png" alt="Universal Tennis (UTR)" width="503" height="126">
   </div>
 </section>
 
@@ -240,8 +252,8 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:13px;color
     <p class="amt">10K/month <small>starts Dec 15, billed monthly</small></p>
     <ul>
       <li><b>60 day opt out</b>, with a check-in at month 2 to decide what to scale</li>
-      <li>Outbound, one ICP dinner a quarter and LinkedIn content</li>
-      <li>A top of funnel system for your first GTM hire</li>
+      <li>Weekly messaging tests, one ICP dinner a quarter and LinkedIn content</li>
+      <li>A top of funnel system for your first GTM hire, plus weekly strategy calls</li>
       <li>Months 4 to 6, we recruit your first GTM hire for 20% of their first-year salary</li>
     </ul>
   </div>

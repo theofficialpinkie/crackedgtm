@@ -71,6 +71,9 @@ h2{margin-bottom:18px}
 .shot img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
 .shot figcaption{margin-top:8px;font-size:14px;color:var(--soft)}
 .more{margin-bottom:28px;font-size:16px;color:var(--soft)}
+.posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.posts .shot{max-width:none;margin:0}
+@media (max-width:600px){.posts{grid-template-columns:1fr}}
 .logos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 20px;align-items:center;justify-items:center;margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
 .logos img{max-height:26px;max-width:100%;width:auto;height:auto;object-fit:contain;filter:grayscale(1);opacity:.85}
 @media (max-width:600px){.logos{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -198,18 +201,40 @@ footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:13px;color
   </ul></div>
 </section>
 
-<section id="us">
-  <h2>Why us</h2>
+<section id="proof">
+  <h2>Proof from the last few months</h2>
   <div class="stats">
     <div class="stat"><b>12</b><span>meetings booked for a customer within two weeks</span></div>
     <div class="stat"><b>$2B</b><span>company meeting booked for Kalpa Labs (YC)</span></div>
     <div class="stat"><b>1M+</b><span>yearly impressions on Khaled's personal LinkedIn</span></div>
   </div>
-  <figure class="shot">
-    <img src="leeroo-assets/post-croissant.webp" alt="Khaled's LinkedIn post about delivering croissants to SF brands, 88 likes and 24 comments" loading="lazy" width="550" height="1135">
-    <figcaption>Khaled's croissant post, 40K+ impressions. <a href="https://www.linkedin.com/feed/update/urn:li:share:7498431760192671744" target="_blank" rel="noopener">See the post</a></figcaption>
-  </figure>
-  <p class="more">Across clients, that's 2M+ social impressions, 20+ events and $1M+ in pipeline.</p>
+
+  <div class="wcard" style="margin-bottom:22px">
+    <h3>Kalpa Labs, events plus outbound</h3>
+    <p class="sub" style="margin:0 0 10px">One conference turned into an enterprise pipeline, the same play we'd run around your trade shows.</p>
+    <ul>
+      <li>Designed and ran the conference booth activation</li>
+      <li>Hosted an event for target accounts</li>
+      <li>Followed up with founder-led outbound</li>
+    </ul>
+    <p class="own"><b>$2B</b> enterprise meeting booked. <b>6+</b> accounts now in pipeline.</p>
+  </div>
+
+  <div class="posts">
+    <figure class="shot">
+      <img src="leeroo-assets/post-croissant.webp" alt="Khaled's LinkedIn post about delivering croissants to SF brands" loading="lazy" width="550" height="1135">
+      <figcaption>Khaled on LinkedIn. Croissants opened 9 of 10 doors, 40K+ impressions. <a href="https://www.linkedin.com/feed/update/urn:li:share:7498431760192671744" target="_blank" rel="noopener">See the post</a></figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="leeroo-assets/post-audrey.webp" alt="Founder LinkedIn post for Handled (YC S24)" loading="lazy" width="546" height="1235">
+      <figcaption>Founder content for Handled (YC S24), 15K+ impressions. We interview the founder weekly and turn it into posts.</figcaption>
+    </figure>
+  </div>
+  <p class="more" style="margin-top:18px">Across clients, that's 2M+ social impressions, 20+ events and $1M+ in pipeline.</p>
+</section>
+
+<section id="us">
+  <h2>Why us</h2>
   <div class="team">
     <div class="person"><img src="priyanka.jpg" alt="Priyanka Sundhar" width="230" height="230"><p><b>Priyanka Sundhar</b><span>Ran growth at Structured (YC S23), acquired by Salesforce. Employee #7 and first sales hire at Securitize</span></p></div>
     <div class="person"><img src="khaled.jpg" alt="Khaled Alameldin" width="230" height="230"><p><b>Khaled Alameldin</b><span>Head of Growth at Revamp (YC S23), $0 to $3M</span></p></div>

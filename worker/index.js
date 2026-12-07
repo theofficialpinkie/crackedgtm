@@ -320,6 +320,7 @@ const CLIENT_PAGES = {
   autumn: { name: "Autumn", hash: "defae04158b9c17d7b4a5f7bd72bd712dc1d10b0ddc1fbcc07bb76bb1d27b75f" },
   kalpaplan: { name: "Kalpa", hash: "21cb60927bd7996874c84cfc3c27eaecf7c24603de1b60f77d21e1d09106a2e3" },
   tether: { name: "Tether", hash: "3dc7089d175e3fa1640f29917f3ae503c7f6919a9a0f80aac383eb2fcbd40daf" },
+  deepmark: { name: "DeepMark", hash: "fd3bc42195823a42b6688aaf7dd3981558b6a85a8422ee7b585f9538ccf4545f" },
 };
 const sha256hex = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
 const cpCookie = slug => "cp_" + slug;

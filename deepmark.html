@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cracked GTM × DeepMark</title>
+<meta name="description" content="A go-to-market proposal for DeepMark from Cracked GTM.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--ink:#16151A;--soft:#5C5A62;--line:#E7E4DE;--tint:#FAF8F4;--red:#C8161D}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+.page{max-width:720px;margin:0 auto;padding:0 22px}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6.4vw,48px);line-height:1.08}
+h2{font-size:clamp(25px,4.2vw,31px);line-height:1.15}
+p{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.top i{font-style:normal;color:var(--red)}
+header.intro{padding:52px 0 40px;display:flex;flex-direction:column;gap:18px}
+header.intro .lede{font-size:18px;color:var(--soft);max-width:600px}
+header.intro .lede+.lede{margin-top:-4px}
+
+section{padding:42px 0;border-top:1px solid var(--line)}
+h2{margin-bottom:18px}
+.sub{color:var(--soft);margin-bottom:20px}
+
+/* today */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fact{padding:16px;background:var(--tint);border-radius:12px}
+.fact b{display:block;font-family:Newsreader,Georgia,serif;font-size:30px;line-height:1.1;color:var(--red);font-weight:600}
+.fact span{font-size:14px;color:var(--soft);line-height:1.45;display:block;margin-top:4px}
+
+/* plan cards */
+.cards{display:flex;flex-direction:column;gap:14px}
+.wcard{border:1px solid var(--line);border-radius:12px;padding:20px}
+.wcard h3{margin:0 0 8px;font-size:19px;font-weight:700}
+.wcard q{display:block;font-family:Newsreader,Georgia,serif;font-size:18px;font-style:italic;color:var(--soft);margin-bottom:12px;quotes:"\201C" "\201D"}
+.wcard ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:16px}
+.wcard .own{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--soft)}
+.wcard .own b{color:var(--ink)}
+.weekly{margin-top:16px;padding:16px 18px;background:var(--ink);color:#fff;border-radius:12px;font-size:15px;line-height:1.55}
+.weekly b{color:#fff}
+
+/* checkpoints */
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.check{border:1px solid var(--line);border-radius:12px;padding:18px}
+.check .d{font-family:Newsreader,Georgia,serif;font-weight:600;color:var(--red);font-size:20px;margin-bottom:6px}
+.check ul{margin:0;padding-left:18px;font-size:15px;display:flex;flex-direction:column;gap:4px}
+
+/* proof */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.stat{padding:16px;border:1px solid var(--line);border-radius:12px}
+.stat b{display:block;font-family:Newsreader,Georgia,serif;font-size:34px;line-height:1;color:var(--red);font-weight:600}
+.stat span{display:block;margin-top:8px;font-size:14px;line-height:1.45;color:var(--soft)}
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.person{display:flex;gap:14px;align-items:flex-start}
+.person img{width:96px;height:96px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line);mix-blend-mode:multiply}
+.person b{display:block}
+.person span{color:var(--soft);font-size:15px;line-height:1.5}
+.together{margin-top:20px;font-weight:600}
+.shot{margin:0 0 18px;max-width:420px}
+.shot img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+.shot figcaption{margin-top:8px;font-size:14px;color:var(--soft)}
+.more{margin-bottom:28px;font-size:16px;color:var(--soft)}
+.posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.posts .shot{max-width:none;margin:0}
+.shot.dinner{max-width:560px;margin:0 0 22px}
+.shot.dinner figcaption b{color:var(--ink)}
+@media (max-width:600px){.posts{grid-template-columns:1fr}}
+.logos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 20px;align-items:center;justify-items:center;margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
+.logos img{max-height:26px;max-width:100%;width:auto;height:auto;object-fit:contain;filter:grayscale(1);opacity:.85}
+@media (max-width:600px){.logos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.logos .wm{display:flex;align-items:center;gap:6px;font:700 19px Arial,sans-serif;color:#444}
+.logos .wm img{height:22px}
+
+/* roi + price */
+.math{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.math div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:16px}
+.math div:last-child{border-bottom:none;background:var(--tint)}
+.math div b{font-weight:700;white-space:nowrap}
+.note{margin-top:12px;font-size:14px;color:var(--soft)}
+.price{border:1.5px solid var(--ink);border-radius:12px;padding:22px}
+.price .amt{font-family:Newsreader,Georgia,serif;font-size:40px;font-weight:600;line-height:1}
+.price .amt small{font-family:Inter,sans-serif;font-size:16px;font-weight:500;color:var(--soft)}
+.price ul{margin:14px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+
+.end{padding:50px 0 60px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;font-size:16px}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:13px;color:var(--soft)}
+
+@media (max-width:600px){
+  body{font-size:16px}
+  header.intro{padding:38px 0 30px}
+  header.intro .lede{font-size:17px}
+  section{padding:34px 0}
+  .facts,.stats{grid-template-columns:1fr}
+  .checks,.team{grid-template-columns:1fr}
+  .fact b,.stat b{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="top">
+  <span>Cracked GTM <i>×</i> DeepMark</span>
+  <span>Proposal</span>
+</div>
+
+<header class="intro">
+  <h1>Warm, multi-touch GTM for DeepMark.</h1>
+  <p class="lede">Hey Slavko, great chatting. Here's the plan we promised, built around the one problem you named. Getting enough voice companies embedding that the receiving side has a reason to say yes.</p>
+</header>
+
+<section id="today">
+  <h2>Where you are today</h2>
+  <div class="facts">
+    <div class="fact"><b>$550K</b><span>a year in revenue across 3 paying customers, led by Deepgram (per management)</span></div>
+    <div class="fact"><b>100 to 200</b><span>voice companies in the whole market, so no lead can be burned</span></div>
+    <div class="fact"><b>~0.1%</b><span>of call traffic covered today, too little for detection partners</span></div>
+  </div>
+  <p class="sub" style="margin:18px 0 0">Cold outreach booked one meeting. Warm intros from YC, investors and founders converted really well, and Deepgram came from genuine LinkedIn comments that turned into meetings.</p>
+</section>
+
+<section id="plan">
+  <h2>The plan</h2>
+  <p class="sub">Three workstreams running in parallel from week one, so busy buyers keep seeing DeepMark everywhere they look.</p>
+  <div class="cards">
+
+    <div class="wcard">
+      <h3>1. A warm path to every voice company</h3>
+      <q>I have, like, 100 to 200 voice companies at maximum to speak with.</q>
+      <ul>
+        <li>Every voice company mapped, with the CEO, CTO and head of legal, plus who actually writes and comments on LinkedIn</li>
+        <li>A warm path found for each one through YC, your investors and founders you know</li>
+        <li>Your Deepgram playbook at scale, real engagement on their posts before any message goes out</li>
+        <li>LinkedIn messages in your voice where the ask is a seat at a dinner, never a demo, with the EU AI Act and California deadlines as the reason to act now</li>
+        <li>The receiving side (deepfake detection, call centers, telcos) mapped the same way, so each new embedder becomes a volume story for them</li>
+      </ul>
+      <p class="own"><b>We own</b> the list, the engagement and the messages. <b>You own</b> the conversations once they reply.</p>
+    </div>
+
+    <div class="wcard">
+      <h3>2. Events as the outbound message</h3>
+      <q>It is not a buyer's conference. It's a seller's conference.</q>
+      <ul>
+        <li>One intimate, high end dinner a quarter for voice company leaders and the receiving side, co-hosted with Deepgram</li>
+        <li>A joint Deepgram session sent to both customer bases</li>
+        <li>For conferences you attend, buyer meetings booked before you land, so you're not working booths</li>
+      </ul>
+      <p class="own"><b>We own</b> the venue, the guest list and filling the seats.</p>
+    </div>
+
+    <div class="wcard">
+      <h3>3. Deepgram as proof for both sides</h3>
+      <q>They want to help, but they can't find the time.</q>
+      <ul>
+        <li>We do the Deepgram work for them, so co-marketing doesn't stall while they scale</li>
+        <li>The case study turned into two sales assets, a compliance story for embedders and a volume story for the receiving side</li>
+        <li>3 LinkedIn posts a week from a weekly one hour call, so buyers see you between messages</li>
+      </ul>
+    </div>
+
+  </div>
+  <p class="weekly"><b>Every week,</b> 1 outbound campaign, 3 LinkedIn posts, engagement across the dream list and 1 strategy call.</p>
+</section>
+
+<section id="checkpoints">
+  <h2>A 6 month engagement</h2>
+  <p class="sub">Billed monthly, with a 60 day opt out.</p>
+  <p class="weekly" style="margin:0 0 14px"><b>Kickoff covers</b> mapping the voice market and the receiving side, your warm intro paths and a personal brand strategy session.</p>
+  <div class="checks">
+    <div class="check"><p class="d">Day 30</p><ul>
+      <li>Voice market and receiving side mapped, warm paths found</li>
+      <li>Outbound campaigns shipped weekly</li>
+      <li>Content shipped weekly, 3 posts a week</li>
+    </ul></div>
+    <div class="check"><p class="d">Day 60</p><ul>
+      <li>First dinner planned with Deepgram, invites out</li>
+      <li>Both Deepgram sales assets live</li>
+      <li>Winning messages scaled, the rest cut</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="proof">
+  <h2>Proof from the last few months</h2>
+  <div class="stats">
+    <div class="stat"><b>12</b><span>meetings booked for a customer within two weeks</span></div>
+    <div class="stat"><b>$2B</b><span>company meeting booked for Kalpa Labs (YC)</span></div>
+    <div class="stat"><b>1M+</b><span>yearly impressions on Khaled's personal LinkedIn</span></div>
+  </div>
+  <p class="more">We also ran VapiCon end to end for Kalpa Labs, a voice AI company.</p>
+  <figure class="shot dinner">
+    <img src="leeroo-assets/post-dinner.webp" alt="Kaushik Mahorker's LinkedIn post about the Wildcard executive dinner in LA" loading="lazy" width="886" height="1150">
+    <figcaption><b>An executive dinner we filled for Wildcard</b> with marketing leaders from HexClad, Show Me Your Mumu, Vitamin World and more. We'd build something like it for DeepMark.</figcaption>
+  </figure>
+</section>
+<section id="us">
+  <h2>Why us</h2>
+  <div class="team">
+    <div class="person"><img src="priyanka.jpg" alt="Priyanka Sundhar" width="230" height="230"><p><b>Priyanka Sundhar</b><span>Ran growth at Structured (YC S23), acquired by Salesforce. Employee #7 and first sales hire at Securitize</span></p></div>
+    <div class="person"><img src="khaled.jpg" alt="Khaled Alameldin" width="230" height="230"><p><b>Khaled Alameldin</b><span>Head of Growth at Revamp (YC S23), $0 to $3M</span></p></div>
+  </div>
+  <p class="together">Together, Cracked GTM runs growth for 4 YC companies.</p>
+  <p class="together" style="margin-top:28px">We've run growth at</p>
+  <div class="logos" aria-label="Companies we've run growth at" style="margin-top:12px">
+    <img src="assets/logos/ycombinator.png" alt="Y Combinator" width="520" height="96">
+    <img src="assets/logos/world-bank.png" alt="World Bank" width="617" height="124">
+    <img src="assets/logos/ai-collective.png" alt="The AI Collective" width="260" height="126">
+    <span class="wm"><img src="assets/logos/waldium-mark.png" alt="" width="76" height="126">Waldium</span>
+    <img src="assets/logos/revamp.png" alt="Revamp" width="627" height="80">
+    <img src="assets/logos/justai.png" alt="JustAI" width="410" height="100">
+    <img src="assets/logos/blueberry.png" alt="Blueberry" width="627" height="107">
+    <img src="assets/logos/handled.png" alt="Handled" width="583" height="98">
+    <img src="assets/logos/wildcard.png" alt="Wildcard" width="430" height="82">
+    <img src="assets/logos/gigit.png" alt="Gigit" width="369" height="126">
+    <img src="assets/logos/hue.png" alt="Hue" width="171" height="126">
+    <span class="wm">Scout</span>
+    <img src="assets/logos/proprise.png" alt="PropRise" width="627" height="114">
+    <img src="assets/logos/nuanced.png" alt="Nuanced" width="407" height="66">
+    <img src="assets/logos/neatsy.png" alt="Neatsy" width="433" height="126">
+    <img src="assets/logos/utr.png" alt="Universal Tennis (UTR)" width="503" height="126">
+  </div>
+</section>
+
+<section id="pricing">
+  <h2>Two senior operators</h2>
+  <div class="price">
+    <p class="amt">$10K/month <small>6 months, billed monthly</small></p>
+    <ul>
+      <li><b>60 day opt out</b>, with a check-in at month 2 to decide what to scale</li>
+      <li>A warm path to every voice company and the receiving side</li>
+      <li>One high end dinner a quarter, co-hosted with Deepgram</li>
+      <li>Deepgram sales assets, 3 posts a week and weekly strategy calls</li>
+    </ul>
+  </div>
+</section>
+
+<div class="end">
+  <h2>Ready to find the next Deepgram?</h2>
+  <p style="color:var(--soft)">Two senior operators for less than one full-time growth hire.</p>
+  <a class="btn" href="https://calendly.com/d/d38r-xwb-r97/discovery-call" target="_blank" rel="noopener">Book a call</a>
+</div>
+
+<footer>Cracked GTM</footer>
+
+</div>
+</body>
+</html>

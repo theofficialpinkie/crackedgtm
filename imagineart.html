@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cracked GTM × ImagineArt</title>
+<meta name="description" content="A go-to-market proposal for ImagineArt from Cracked GTM.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--ink:#16151A;--soft:#5C5A62;--line:#E7E4DE;--tint:#FAF8F4;--red:#C8161D}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+.page{max-width:720px;margin:0 auto;padding:0 22px}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6.4vw,48px);line-height:1.08}
+h2{font-size:clamp(25px,4.2vw,31px);line-height:1.15}
+p{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.top i{font-style:normal;color:var(--red)}
+header.intro{padding:52px 0 40px;display:flex;flex-direction:column;gap:18px}
+header.intro .lede{font-size:18px;color:var(--soft);max-width:600px}
+header.intro .lede+.lede{margin-top:-4px}
+
+section{padding:42px 0;border-top:1px solid var(--line)}
+h2{margin-bottom:18px}
+.sub{color:var(--soft);margin-bottom:20px}
+
+/* today */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fact{padding:16px;background:var(--tint);border-radius:12px}
+.fact b{display:block;font-family:Newsreader,Georgia,serif;font-size:30px;line-height:1.1;color:var(--red);font-weight:600}
+.fact span{font-size:14px;color:var(--soft);line-height:1.45;display:block;margin-top:4px}
+
+/* plan cards */
+.cards{display:flex;flex-direction:column;gap:14px}
+.wcard{border:1px solid var(--line);border-radius:12px;padding:20px}
+.wcard h3{margin:0 0 8px;font-size:19px;font-weight:700}
+.wcard .need{font-family:Newsreader,Georgia,serif;font-size:18px;font-style:italic;color:var(--soft);margin:0 0 12px}
+.wcard q{display:block;font-family:Newsreader,Georgia,serif;font-size:18px;font-style:italic;color:var(--soft);margin-bottom:12px;quotes:"\201C" "\201D"}
+.wcard ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:16px}
+.wcard .own{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--soft)}
+.wcard .own b{color:var(--ink)}
+.weekly{margin-top:16px;padding:16px 18px;background:var(--ink);color:#fff;border-radius:12px;font-size:15px;line-height:1.55}
+.weekly b{color:#fff}
+
+/* checkpoints */
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.check{border:1px solid var(--line);border-radius:12px;padding:18px}
+.check .d{font-family:Newsreader,Georgia,serif;font-weight:600;color:var(--red);font-size:20px;margin-bottom:6px}
+.check ul{margin:0;padding-left:18px;font-size:15px;display:flex;flex-direction:column;gap:4px}
+
+/* proof */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.stat{padding:16px;border:1px solid var(--line);border-radius:12px}
+.stat b{display:block;font-family:Newsreader,Georgia,serif;font-size:34px;line-height:1;color:var(--red);font-weight:600}
+.stat span{display:block;margin-top:8px;font-size:14px;line-height:1.45;color:var(--soft)}
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.person{display:flex;gap:14px;align-items:flex-start}
+.person img{width:96px;height:96px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line);mix-blend-mode:multiply}
+.person b{display:block}
+.person span{color:var(--soft);font-size:15px;line-height:1.5}
+.together{margin-top:20px;font-weight:600}
+.shot{margin:0 0 18px;max-width:420px}
+.shot img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+.shot figcaption{margin-top:8px;font-size:14px;color:var(--soft)}
+.more{margin-bottom:28px;font-size:16px;color:var(--soft)}
+.posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.posts .shot{max-width:none;margin:0}
+.shot.dinner{max-width:560px;margin:0 0 22px}
+.shot.dinner figcaption b{color:var(--ink)}
+@media (max-width:600px){.posts{grid-template-columns:1fr}}
+.logos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 20px;align-items:center;justify-items:center;margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
+.logos img{max-height:26px;max-width:100%;width:auto;height:auto;object-fit:contain;filter:grayscale(1);opacity:.85}
+@media (max-width:600px){.logos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.logos .wm{display:flex;align-items:center;gap:6px;font:700 19px Arial,sans-serif;color:#444}
+.logos .wm img{height:22px}
+
+/* roi + price */
+.math{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.math div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:16px}
+.math div:last-child{border-bottom:none;background:var(--tint)}
+.math div b{font-weight:700;white-space:nowrap}
+.note{margin-top:12px;font-size:14px;color:var(--soft)}
+.price{border:1.5px solid var(--ink);border-radius:12px;padding:22px}
+.price .amt{font-family:Newsreader,Georgia,serif;font-size:40px;font-weight:600;line-height:1}
+.price .amt small{font-family:Inter,sans-serif;font-size:16px;font-weight:500;color:var(--soft)}
+.price ul{margin:14px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:16px}
+
+.end{padding:50px 0 60px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;font-size:16px}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;font-size:13px;color:var(--soft)}
+
+@media (max-width:600px){
+  body{font-size:16px}
+  header.intro{padding:38px 0 30px}
+  header.intro .lede{font-size:17px}
+  section{padding:34px 0}
+  .facts,.stats{grid-template-columns:1fr}
+  .checks,.team{grid-template-columns:1fr}
+  .fact b,.stat b{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="top">
+  <span>Cracked GTM <i>×</i> ImagineArt</span>
+  <span>Proposal</span>
+</div>
+
+<header class="intro">
+  <h1>Breaking into the US for B2B.</h1>
+</header>
+
+<section id="today">
+  <h2>Where you are today</h2>
+  <div class="facts">
+    <div class="fact"><b>$35M</b><span>a year in revenue, built mostly on consumer</span></div>
+    <div class="fact"><b>$3M</b><span>in B2B ARR as you shift to business customers</span></div>
+    <div class="fact"><b>3</b><span>qualified meetings a month from outbound today</span></div>
+  </div>
+  <p class="sub" style="margin:18px 0 0">Two new GTM hires and a 30 person team in Pakistan are in place, and GTM engineering has been a big focus. The goal now is the US market for B2B, and there's no one dedicated to running events here in Silicon Valley yet.</p>
+</section>
+
+<section id="plan">
+  <h2>The plan</h2>
+  <p class="sub">Four workstreams running in parallel from week one.</p>
+  <div class="cards">
+
+    <div class="wcard">
+      <h3>1. Silicon Valley events, run for you</h3>
+      <p class="need">No dedicated person to run events here yet.</p>
+      <ul>
+        <li>One intimate, high end dinner a quarter with US creative and marketing leaders, the heads of creative, brand and content who buy ImagineArt Business</li>
+        <li>We pick the venue, build the guest list and fill the seats</li>
+        <li>For Bay Area events and conferences you attend, buyer meetings booked before you walk in</li>
+      </ul>
+      <p class="own"><b>We own</b> the venue, the guest list and filling the seats. <b>You own</b> the room once they're there.</p>
+    </div>
+
+    <div class="wcard">
+      <h3>2. Outbound tied to every event</h3>
+      <p class="need">Outbound brings in about 3 qualified meetings a month.</p>
+      <ul>
+        <li>Every campaign gives US buyers a reason to reply, a seat at the dinner, a coffee or a meeting at a conference, never a cold demo ask</li>
+        <li>LinkedIn messages from the founders' profiles, written for US brands and agencies</li>
+        <li>Built on the lists and signals your GTM engineering team already has, with weekly tests on the hook and CTA by industry</li>
+        <li>Personal follow ups after every event, to everyone who came and everyone who couldn't</li>
+      </ul>
+      <p class="own"><b>We own</b> the messaging, invites and follow ups. <b>Your team</b> keeps the lists and signals running.</p>
+    </div>
+
+    <div class="wcard">
+      <h3>3. Agency partnerships as a US channel</h3>
+      <p class="need">Partnerships that bring US brands to you, not one account at a time.</p>
+      <ul>
+        <li>A short list of US creative and ad agencies whose clients match your best B2B customers, brought into your Agency Program first</li>
+        <li>Simple partner terms and a co-marketing kit, a partner one-pager and a joint case study</li>
+        <li>Partners co-host dinners and bring their clients, so every event reaches further</li>
+        <li>Advised by Khaled, who built agency partnerships at Revamp on the way from $0 to $3M. We'd build something like it for ImagineArt</li>
+      </ul>
+      <p class="own"><b>Why agencies act now.</b> An AI offering wins them new clients, and they earn on every brand they bring.</p>
+    </div>
+
+    <div class="wcard">
+      <h3>4. Sales assets for US buyers</h3>
+      <p class="need">Enterprise teams buy in groups, so every asset has to stand on its own.</p>
+      <ul>
+        <li>A US deck, a one-pager and case studies built around the cost and speed numbers US buyers ask for</li>
+        <li>A sales process for buying groups (creative, marketing, procurement, security), written down so your two GTM hires run it the same way</li>
+        <li>A monthly sales audit and deal review on active US deals</li>
+      </ul>
+      <p class="own"><b>We own</b> the assets and the process. <b>You own</b> the calls and the close.</p>
+    </div>
+
+  </div>
+  <p class="weekly"><b>Every week,</b> 1 outbound campaign tied to the next event, 1 new sales or partner asset, 1 deal review and 1 strategy call.</p>
+</section>
+
+<section id="checkpoints">
+  <h2>A 6 month engagement</h2>
+  <p class="sub">Billed monthly, with a 60 day opt out.</p>
+  <p class="weekly" style="margin:0 0 14px"><b>Kickoff covers</b> your US ICP and dream accounts, the first quarter's events calendar and a shortlist of US agency partners.</p>
+  <div class="checks">
+    <div class="check"><p class="d">Day 30</p><ul>
+      <li>US dream accounts mapped by pattern matching your best B2B customers</li>
+      <li>First dinner set, invites out</li>
+      <li>Outbound campaigns shipped weekly</li>
+      <li>US deck and one-pager live</li>
+    </ul></div>
+    <div class="check"><p class="d">Day 60</p><ul>
+      <li>First dinner hosted, follow ups out</li>
+      <li>First US agency partners in the program</li>
+      <li>Sales process written down for your GTM team</li>
+      <li>Winning messages scaled, the rest cut</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="proof">
+  <h2>Proof from the last few months</h2>
+  <div class="stats">
+    <div class="stat"><b>12</b><span>meetings booked for a customer within two weeks</span></div>
+    <div class="stat"><b>$2B</b><span>company meeting booked for Kalpa Labs (YC)</span></div>
+    <div class="stat"><b>1M+</b><span>yearly impressions on Khaled's personal LinkedIn</span></div>
+  </div>
+  <div class="posts">
+    <figure class="shot">
+      <img src="leeroo-assets/post-dinner.webp" alt="Kaushik Mahorker's LinkedIn post about the Wildcard executive dinner in LA" loading="lazy" width="886" height="1150">
+      <figcaption><b>An executive dinner we filled for Wildcard</b> with marketing leaders from HexClad, Show Me Your Mumu, Vitamin World and more.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="leeroo-assets/post-croissant.webp" alt="Khaled's LinkedIn post about delivering croissants to SF brands: 88 likes, 24 comments" loading="lazy" width="550" height="1135">
+      <figcaption>Khaled delivered croissants to the SF brands he wanted to work with. <a href="https://www.linkedin.com/feed/update/urn:li:share:7498431760192671744" target="_blank" rel="noopener"><b>See the post</b></a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="us">
+  <h2>Why us</h2>
+  <div class="team">
+    <div class="person"><img src="priyanka.jpg" alt="Priyanka Sundhar" width="230" height="230"><p><b>Priyanka Sundhar</b><span>Ran growth at Structured (YC S23), acquired by Salesforce. Employee #7 and first sales hire at Securitize</span></p></div>
+    <div class="person"><img src="khaled.jpg" alt="Khaled Alameldin" width="230" height="230"><p><b>Khaled Alameldin</b><span>Head of Growth at Revamp (YC S23), $0 to $3M. Has sold to CMOs and marketing leaders for years</span></p></div>
+  </div>
+  <p class="together">Together, Cracked GTM runs growth for 4 YC companies.</p>
+  <p class="together" style="margin-top:28px">We've run growth at</p>
+  <div class="logos" aria-label="Companies we've run growth at" style="margin-top:12px">
+    <img src="assets/logos/ycombinator.png" alt="Y Combinator" width="520" height="96">
+    <img src="assets/logos/world-bank.png" alt="World Bank" width="617" height="124">
+    <img src="assets/logos/ai-collective.png" alt="The AI Collective" width="260" height="126">
+    <span class="wm"><img src="assets/logos/waldium-mark.png" alt="" width="76" height="126">Waldium</span>
+    <img src="assets/logos/revamp.png" alt="Revamp" width="627" height="80">
+    <img src="assets/logos/justai.png" alt="JustAI" width="410" height="100">
+    <img src="assets/logos/blueberry.png" alt="Blueberry" width="627" height="107">
+    <img src="assets/logos/handled.png" alt="Handled" width="583" height="98">
+    <img src="assets/logos/wildcard.png" alt="Wildcard" width="430" height="82">
+    <img src="assets/logos/gigit.png" alt="Gigit" width="369" height="126">
+    <img src="assets/logos/hue.png" alt="Hue" width="171" height="126">
+    <span class="wm">Scout</span>
+    <img src="assets/logos/proprise.png" alt="PropRise" width="627" height="114">
+    <img src="assets/logos/nuanced.png" alt="Nuanced" width="407" height="66">
+    <img src="assets/logos/neatsy.png" alt="Neatsy" width="433" height="126">
+    <img src="assets/logos/utr.png" alt="Universal Tennis (UTR)" width="503" height="126">
+  </div>
+</section>
+
+<section id="pricing">
+  <h2>Two senior operators</h2>
+  <div class="price">
+    <p class="amt">$10K/month <small>6 months, billed monthly</small></p>
+    <ul>
+      <li><b>60 day opt out</b>, with a check-in at month 2 to decide what to scale</li>
+      <li>One high end dinner a quarter in Silicon Valley, plus outbound tied to every event</li>
+      <li>US agency partner program and co-marketing kit</li>
+      <li>US sales assets, a monthly sales audit and weekly strategy calls</li>
+      <li>$4K per conference we run on the ground</li>
+    </ul>
+  </div>
+</section>
+
+<div class="end">
+  <h2>Ready to break into the US?</h2>
+  <p style="color:var(--soft)">Two senior operators for less than one full-time growth hire.</p>
+  <a class="btn" href="https://calendly.com/d/d38r-xwb-r97/discovery-call" target="_blank" rel="noopener">Book a call</a>
+</div>
+
+<footer>Cracked GTM</footer>
+
+</div>
+</body>
+</html>

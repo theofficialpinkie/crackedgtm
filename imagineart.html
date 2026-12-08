@@ -54,6 +54,11 @@ h2{font-size:clamp(32px,4.6vw,48px);line-height:1;margin-bottom:16px}
 .say{margin-top:30px;font-size:20px;line-height:1.55;max-width:760px;font-weight:500}
 
 /* plan */
+.moves{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;counter-reset:m}
+.moves li{counter-increment:m;position:relative;padding:18px 18px 18px 64px;background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-size:16px;line-height:1.45;color:var(--soft)}
+.moves li b{color:var(--ink)}
+.moves li:before{content:counter(m);position:absolute;left:16px;top:16px;width:34px;height:34px;display:grid;place-items:center;background:var(--red);color:#fff;font:400 18px 'Archivo Black',sans-serif}
+.moves li:nth-child(5){box-shadow:4px 4px 0 var(--red)}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .wcard{background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:24px;display:flex;flex-direction:column}
 .wcard.wide{grid-column:1/-1;box-shadow:6px 6px 0 var(--red)}
@@ -118,7 +123,7 @@ footer{border-top:2px solid var(--ink);padding:22px 0 34px;font-size:13px;color:
   .hero-grid{grid-template-columns:1fr;margin-top:36px;gap:34px}
   .collage{height:300px}
   section{padding:46px 0}
-  .facts,.stats,.cards,.checks,.team,.posts{grid-template-columns:1fr}
+  .facts,.stats,.cards,.moves,.checks,.team,.posts{grid-template-columns:1fr}
   .price ul{grid-template-columns:1fr}
   .logos{grid-template-columns:repeat(3,minmax(0,1fr))}
   .say{font-size:18px}
@@ -152,7 +157,7 @@ footer{border-top:2px solid var(--ink);padding:22px 0 34px;font-size:13px;color:
 <section id="today">
   <h2>Where you are today</h2>
   <div class="facts">
-    <div class="fact"><b>$35M</b><span>a year in revenue, built mostly on consumer</span></div>
+    <div class="fact"><b>$50M</b><span>in ARR, built mostly on consumer</span></div>
     <div class="fact"><b>$3M</b><span>in B2B ARR as you shift to business customers</span></div>
     <div class="fact"><b>3</b><span>qualified meetings a month from outbound right now</span></div>
   </div>
@@ -160,73 +165,18 @@ footer{border-top:2px solid var(--ink);padding:22px 0 34px;font-size:13px;color:
 </section>
 
 <section id="plan">
-  <h2>The plan</h2>
-  <p class="sub">Five workstreams running in parallel from week one.</p>
-  <div class="cards">
-
-    <div class="wcard wide">
-      <p class="num">01</p>
-      <h3>Silicon Valley events, run for you</h3>
-      <p class="need">No dedicated person to run events here yet.</p>
-      <ul>
-        <li>One intimate, high end dinner a quarter with US creative and marketing leaders, the heads of creative, brand and content who buy ImagineArt Business</li>
-        <li>We pick the venue, build the guest list and fill the seats</li>
-        <li>For Bay Area events and conferences you attend, buyer meetings booked before you walk in</li>
-      </ul>
-      <p class="own"><b>We own</b> the venue, the guest list and filling the seats. <b>You own</b> the room once they're there.</p>
-    </div>
-
-    <div class="wcard">
-      <p class="num">02</p>
-      <h3>Outbound, run and advised</h3>
-      <p class="need">Outbound brings in about 3 qualified meetings a month.</p>
-      <ul>
-        <li>Every campaign gives US buyers a reason to reply, a dinner seat, a coffee or a meeting at a conference, never a cold demo ask</li>
-        <li>LinkedIn messages from the founders' profiles, written for US brands and agencies</li>
-        <li>Built on the lists and signals your GTM engineering team already has, with weekly tests on the hook and CTA by industry</li>
-        <li>We advise your GTM team too, a weekly review of their US campaigns, what's landing, what to cut and how to sequence</li>
-      </ul>
-      <p class="own"><b>We own</b> the messaging, invites and follow ups. <b>Your team</b> keeps lists and signals running, with us in their corner.</p>
-    </div>
-
-    <div class="wcard">
-      <p class="num">03</p>
-      <h3>Gifting to open marquee accounts <span class="new">NEW</span></h3>
-      <p class="need">You haven't tried gifting yet, and it's the fastest way past a busy CMO's inbox.</p>
-      <ul>
-        <li>A short list of marquee US brands you most want, mapped to the creative and marketing leaders who'd buy</li>
-        <li>A custom gift for each one, made with ImagineArt, like their own product reimagined in a printed campaign lookbook</li>
-        <li>Every gift lands with a personal note and an invite to the next dinner</li>
-      </ul>
-      <p class="own"><b>We own</b> the list, the concept, the gift and the follow up.</p>
-    </div>
-
-    <div class="wcard">
-      <p class="num">04</p>
-      <h3>Agency partnerships as a US channel</h3>
-      <p class="need">Partners that bring US brands to you, not one account at a time.</p>
-      <ul>
-        <li>US creative and ad agencies whose clients match your best B2B customers, brought into your Agency Program first</li>
-        <li>Simple partner terms and a co-marketing kit, a partner one-pager and a joint case study</li>
-        <li>Partners co-host dinners and bring their clients</li>
-        <li>Advised by Khaled, who built agency partnerships at Revamp on the way from $0 to $3M</li>
-      </ul>
-      <p class="own"><b>Why agencies act now.</b> An AI offering wins them new clients, and they earn on every brand they bring.</p>
-    </div>
-
-    <div class="wcard">
-      <p class="num">05</p>
-      <h3>Sales assets for US buyers</h3>
-      <p class="need">Enterprise teams buy in groups, so every asset has to stand on its own.</p>
-      <ul>
-        <li>A US deck, a one-pager and case studies built around the cost and speed numbers US buyers ask for</li>
-        <li>A sales process for buying groups (creative, marketing, procurement, security), written down so your GTM hires run it the same way</li>
-        <li>A monthly sales audit and deal review on active US deals</li>
-      </ul>
-      <p class="own"><b>We own</b> the assets and the process. <b>You own</b> the calls and the close.</p>
-    </div>
-
-  </div>
+  <h2>How we generate pipeline</h2>
+  <p class="sub">All running in parallel from week one.</p>
+  <ol class="moves">
+    <li><b>A Silicon Valley dinner every quarter.</b> US creative and marketing leaders, we pick the venue and fill the seats.</li>
+    <li><b>Meetings booked around every Bay Area event</b> and conference you attend, before you walk in.</li>
+    <li><b>Outbound tied to every event.</b> LinkedIn from the founders, the ask is a dinner seat or a coffee, never a cold demo.</li>
+    <li><b>Advising your GTM team.</b> A weekly review of their US campaigns, what to keep and what to cut.</li>
+    <li><b>Gifting to marquee accounts.</b> Custom gifts made with ImagineArt, each with an invite to the next dinner. <span class="new">NEW</span></li>
+    <li><b>Agency partners as a US channel.</b> Agencies bring their clients through your Agency Program, advised by Khaled from Revamp.</li>
+    <li><b>Sales assets for US buying groups.</b> A US deck, one-pager and case studies.</li>
+    <li><b>A written sales process</b> and monthly deal review, so your GTM hires run it the same way.</li>
+  </ol>
   <p class="weekly"><b>Every week,</b> 1 outbound campaign tied to the next event, gifts out to marquee accounts, 1 new sales or partner asset, 1 deal review and 1 strategy call.</p>
 </section>
 

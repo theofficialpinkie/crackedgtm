@@ -54,6 +54,12 @@ h2{font-size:clamp(32px,4.6vw,48px);line-height:1;margin-bottom:16px}
 .say{margin-top:30px;font-size:20px;line-height:1.55;max-width:760px;font-weight:500}
 
 /* plan */
+.five{list-style:none;margin:8px 0 0;padding:0;counter-reset:f;border-top:2px solid var(--ink)}
+.five li{counter-increment:f;display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:8px;align-items:baseline;padding:22px 0;border-bottom:2px solid var(--ink)}
+.five li:before{content:counter(f);grid-row:span 2;font:400 46px/1 'Archivo Black',sans-serif;color:var(--red)}
+.five b{font:400 clamp(22px,3vw,30px)/1.1 'Archivo Black',sans-serif;letter-spacing:-.02em}
+.five span{margin-top:6px;font-size:17px;color:var(--soft)}
+.five .new{font-style:normal}
 .moves{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;counter-reset:m}
 .moves li{counter-increment:m;position:relative;padding:18px 18px 18px 64px;background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-size:16px;line-height:1.45;color:var(--soft)}
 .moves li b{color:var(--ink)}
@@ -106,6 +112,18 @@ h2{font-size:clamp(32px,4.6vw,48px);line-height:1;margin-bottom:16px}
 .logos .wm img{height:24px}
 
 /* price */
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.tier{position:relative;padding:24px 22px;background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);display:flex;flex-direction:column}
+.tier.pick{border-width:3px;box-shadow:8px 8px 0 var(--red)}
+.tier .badge{position:absolute;top:-16px;left:18px;padding:2px 12px;background:var(--yellow);border:2px solid var(--ink);font:400 17px Bangers,cursive;letter-spacing:1.5px}
+.tier h3{font-size:22px;line-height:1.1}
+.tier .for{margin:6px 0 16px;color:var(--soft);font-size:15px}
+.tier .opt{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-top:2px dashed #ddd;font-size:15px;color:var(--soft)}
+.tier .opt b{font:400 32px/1 'Archivo Black',sans-serif;color:var(--ink);letter-spacing:-.02em}
+.tier .fine{margin-top:auto;padding-top:10px;font-size:14px;font-weight:600}
+.extras{margin-top:22px;display:grid;gap:10px}
+.extras p{padding:14px 18px;background:var(--band);border:2px solid var(--ink);font-size:16px}
+.extras b{display:inline-block;margin-right:10px;padding:0 8px;background:var(--ink);color:var(--yellow);font:400 16px Bangers,cursive;letter-spacing:1.5px}
 .price{padding:28px;background:#fff;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--red)}
 .price .amt{font:400 clamp(44px,7vw,62px)/1 'Archivo Black',sans-serif;letter-spacing:-.03em}
 .price .amt small{font:500 17px Archivo,sans-serif;color:var(--soft);letter-spacing:0;margin-left:6px}
@@ -123,7 +141,7 @@ footer{border-top:2px solid var(--ink);padding:22px 0 34px;font-size:13px;color:
   .hero-grid{grid-template-columns:1fr;margin-top:36px;gap:34px}
   .collage{height:300px}
   section{padding:46px 0}
-  .facts,.stats,.cards,.moves,.checks,.team,.posts{grid-template-columns:1fr}
+  .facts,.stats,.cards,.moves,.tiers,.checks,.team,.posts{grid-template-columns:1fr}
   .price ul{grid-template-columns:1fr}
   .logos{grid-template-columns:repeat(3,minmax(0,1fr))}
   .say{font-size:18px}
@@ -143,7 +161,7 @@ footer{border-top:2px solid var(--ink);padding:22px 0 34px;font-size:13px;color:
     <div>
       <p class="kicker">US B2B proposal</p><br>
       <h1>Breaking into the <span class="hl">US for B2B.</span></h1>
-      <p class="hero-sub">Events in Silicon Valley, outbound tied to every one, gifts that open marquee accounts, and the partnerships and sales assets behind it all.</p>
+      <p class="hero-sub">Dinners, outbound, gifting and agency partners that turn into US pipeline.</p>
     </div>
     <div class="collage" aria-hidden="true">
       <img class="a" src="https://cdn-imagine.vyro.ai/imagine-one/marketingstudio/scene-references/sunlit-street-pose.webp" alt="">
@@ -165,37 +183,31 @@ footer{border-top:2px solid var(--ink);padding:22px 0 34px;font-size:13px;color:
 </section>
 
 <section id="plan">
-  <h2>How we generate pipeline</h2>
-  <p class="sub">All running in parallel from week one.</p>
-  <ol class="moves">
-    <li><b>A Silicon Valley dinner every quarter.</b> US creative and marketing leaders, we pick the venue and fill the seats.</li>
-    <li><b>Meetings booked around every Bay Area event</b> and conference you attend, before you walk in.</li>
-    <li><b>Outbound tied to every event.</b> LinkedIn from the founders, the ask is a dinner seat or a coffee, never a cold demo.</li>
-    <li><b>Advising your GTM team.</b> A weekly review of their US campaigns, what to keep and what to cut.</li>
-    <li><b>Gifting to marquee accounts.</b> Custom gifts made with ImagineArt, each with an invite to the next dinner. <span class="new">NEW</span></li>
-    <li><b>Agency partners as a US channel.</b> Agencies bring their clients through your Agency Program, advised by Khaled from Revamp.</li>
-    <li><b>Sales assets for US buying groups.</b> A US deck, one-pager and case studies.</li>
-    <li><b>A written sales process</b> and monthly deal review, so your GTM hires run it the same way.</li>
+  <h2>The 5 things we'd do</h2>
+  <ol class="five">
+    <li><b>Silicon Valley dinners</b><span>One a quarter with US creative and marketing leaders. We fill the seats.</span></li>
+    <li><b>Outbound tied to every event</b><span>The ask is a dinner seat or a coffee, never a cold demo.</span></li>
+    <li><b>Gifting to marquee accounts <em class="new">NEW</em></b><span>Gifts made with ImagineArt that get you in the door.</span></li>
+    <li><b>Agency partners as a US channel</b><span>Agencies bring their clients through your Agency Program.</span></li>
+    <li><b>Advising your GTM team</b><span>Weekly campaign reviews, US sales assets and a sales process they can run.</span></li>
   </ol>
-  <p class="weekly"><b>Every week,</b> 1 outbound campaign tied to the next event, gifts out to marquee accounts, 1 new sales or partner asset, 1 deal review and 1 strategy call.</p>
 </section>
 
 <section id="checkpoints">
-  <h2>A 6 month engagement</h2>
-  <p class="sub">Billed monthly, with a 60 day opt out.</p>
+  <h2>The first 60 days</h2>
   <p class="kick"><b>Kickoff covers</b> your US ICP and marquee accounts, the first quarter's events calendar and a shortlist of US agency partners.</p>
   <div class="checks">
     <div class="check"><p class="d">Day 30</p><ul>
       <li>US dream accounts mapped by pattern matching your best B2B customers</li>
       <li>First dinner set, invites out</li>
       <li>First wave of gifts out to marquee accounts</li>
-      <li>Outbound shipped weekly, US deck and one-pager live</li>
+      <li>Outbound shipped weekly, US deck live</li>
     </ul></div>
     <div class="check"><p class="d">Day 60</p><ul>
       <li>First dinner hosted, follow ups out</li>
       <li>First US agency partners in the program</li>
       <li>Sales process written down for your GTM team</li>
-      <li>Winning messages and gifts scaled, the rest cut</li>
+      <li>Winning messages and gifts scaled</li>
     </ul></div>
   </div>
 </section>
@@ -248,18 +260,32 @@ footer{border-top:2px solid var(--ink);padding:22px 0 34px;font-size:13px;color:
 </section>
 
 <section id="pricing">
-  <h2>Two senior operators</h2>
-  <div class="price">
-    <p class="amt">$10K/month <small>6 months, billed monthly</small></p>
-    <ul>
-      <li><b>60 day opt out</b>, with a check-in at month 2 to decide what to scale</li>
-      <li>One high end dinner a quarter in Silicon Valley</li>
-      <li>Outbound run for you, plus advising for your GTM team</li>
-      <li>Gifting to marquee accounts (gift costs at cost)</li>
-      <li>US agency partner program and co-marketing kit</li>
-      <li>US sales assets, a monthly sales audit and weekly strategy calls</li>
-      <li>$4K per conference we run on the ground</li>
-    </ul>
+  <h2>Pick your sprint</h2>
+  <div class="tiers">
+    <div class="tier pick">
+      <p class="badge">Our pick for you</p>
+      <h3>Revive a broken motion</h3>
+      <p class="for">For stuck or stale revenue</p>
+      <p class="opt"><b>$25K</b> 3 months</p>
+      <p class="opt"><b>$50K</b> 6 months</p>
+      <p class="fine">Plus $15K upfront</p>
+    </div>
+    <div class="tier">
+      <h3>First 10 outside the founder</h3>
+      <p class="for">Enterprise</p>
+      <p class="opt"><b>$25K</b> 3 months</p>
+      <p class="opt"><b>$50K</b> 6 months</p>
+    </div>
+    <div class="tier">
+      <h3>Zero to one launch</h3>
+      <p class="for">A new market or product from scratch</p>
+      <p class="opt"><b>$50K</b> 3 months</p>
+      <p class="opt"><b>$100K</b> 6 months</p>
+    </div>
+  </div>
+  <div class="extras">
+    <p><b>Add on</b> We hire your next GTM person, 20% of first year salary</p>
+    <p><b>Just advice</b> A 2 hour GTM strategy session at $1K/hour, or advisory at $2.5K/month</p>
   </div>
 </section>
 

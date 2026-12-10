@@ -175,6 +175,17 @@ footer{border-top:2px solid var(--ink);padding:22px 0 34px;font-size:13px;color:
 .pain span{display:block;margin-top:8px;font-size:14px;color:var(--soft);font-weight:400}
 .two{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 @media (max-width:760px){.pains{grid-template-columns:1fr}.two{grid-template-columns:1fr!important}}
+.cases3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cs{background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:22px;display:flex;flex-direction:column;gap:10px}
+.cs:first-child{box-shadow:5px 5px 0 var(--red)}
+.cs h3{font-size:22px;line-height:1.1}
+.cs .tagl{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--soft)}
+.cs .big{font:400 clamp(40px,6vw,52px)/1 'Archivo Black',sans-serif;letter-spacing:-.03em;color:var(--red)}
+.cs .big+span{font-size:15px;font-weight:600;margin-top:-4px}
+.cs p{font-size:15px;color:var(--soft);line-height:1.45}
+.cs q{font-size:15px;font-style:italic;line-height:1.45}
+.cs a{margin-top:auto;font-size:14px;font-weight:700}
+@media (max-width:760px){.cases3{grid-template-columns:1fr}}
 </style>
 <body>
 <div class="page">
@@ -239,6 +250,30 @@ footer{border-top:2px solid var(--ink);padding:22px 0 34px;font-size:13px;color:
       <img src="leeroo-assets/post-audrey.webp" alt="Founder LinkedIn post for Handled (YC S24)" loading="lazy" width="546" height="1235">
       <figcaption><b>Founder content for Handled (YC S24),</b> 15K+ impressions. We'd build something like it for you.</figcaption>
     </figure>
+  </div>
+</section>
+
+<section id="cases">
+  <h2>Case studies</h2>
+  <div class="cases3">
+    <article class="cs">
+      <h3>Waldium</h3><span class="tagl">Acquired by Salesforce</span>
+      <b class="big">$250K+</b><span>added in pipeline, plus a 38% lift in outbound response</span>
+      <p>Repositioned the offer, rebuilt pricing and sales assets, and turned competitor posts into outbound.</p>
+      <a href="waldium.html">Read the full case study &rarr;</a>
+    </article>
+    <article class="cs">
+      <h3>Just AI</h3><span class="tagl">YC W24</span>
+      <b class="big">$500K</b><span>closed in 6 months, from $1.5M in pipeline and 100 discovery calls</span>
+      <q>"Khaled's impact was felt day one of working with us fractionally."</q>
+      <p>Neha Mittal, Just AI</p>
+    </article>
+    <article class="cs">
+      <h3>Revamp</h3><span class="tagl">YC S23</span>
+      <b class="big">$3M</b><span>closed revenue, with 20+ events run along the way</span>
+      <q>"I would trust this man's GTM effort with my life."</q>
+      <p>Stephen Campbell, Revamp</p>
+    </article>
   </div>
 </section>
 

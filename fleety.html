@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cracked GTM × Fleety</title>
+<meta name="description" content="A go-to-market proposal for Fleety from Cracked GTM.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FDFCF7">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Bangers&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111111;--paper:#FDFCF7;--red:#D7191F;--yellow:#FFD60A;--band:#F4F2EA;--soft:#555555;--line:#111111}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+.page{max-width:980px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:'Archivo Black',sans-serif;font-weight:400;letter-spacing:-.03em;margin:0;text-wrap:balance}
+p{margin:0}
+.hl{background:var(--yellow);padding:0 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.red{color:var(--red)}
+
+/* hero */
+.hero{padding:26px 0 70px}
+.lock{display:flex;align-items:center;gap:12px;font:700 16px Archivo,sans-serif;padding-bottom:22px;border-bottom:2px solid var(--ink)}
+.lock .cg{display:flex;align-items:center;gap:8px}
+.lock .cg img{width:30px;height:30px}
+.lock .x{color:var(--red);font-weight:700}
+.lock .ia{height:19px;width:auto}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:44px;align-items:center;margin-top:56px}
+.kicker{display:inline-block;padding:4px 14px;background:var(--ink);color:var(--yellow);font:400 20px Bangers,cursive;letter-spacing:2.5px;transform:rotate(-2deg);margin-bottom:22px}
+h1{font-size:clamp(44px,7vw,78px);line-height:.96}
+.hero-sub{margin-top:22px;font-size:19px;font-weight:500;max-width:460px}
+.collage{position:relative;height:420px}
+.collage img{position:absolute;object-fit:cover;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--band)}
+.collage .a{width:54%;height:70%;left:2%;top:10%;transform:rotate(-5deg)}
+.collage .b{width:46%;height:56%;right:2%;top:0;transform:rotate(4deg);box-shadow:8px 8px 0 var(--red)}
+.collage .c{width:44%;height:44%;right:10%;bottom:2%;transform:rotate(-2deg)}
+.collage .tag{position:absolute;left:4%;bottom:4%;padding:3px 12px;background:var(--red);color:#fff;font:400 18px Bangers,cursive;letter-spacing:1.5px;transform:rotate(-3deg)}
+
+section{padding:60px 0;border-top:2px solid var(--ink)}
+h2{font-size:clamp(32px,4.6vw,48px);line-height:1;margin-bottom:16px}
+.sub{color:var(--soft);font-size:18px;max-width:640px;margin-bottom:28px}
+
+/* today */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fact{padding:22px;background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.fact b{display:block;font:400 clamp(42px,6vw,58px)/1 'Archivo Black',sans-serif;letter-spacing:-.03em;color:var(--red)}
+.fact span{display:block;margin-top:10px;font-size:15px;color:var(--soft);line-height:1.45}
+.say{margin-top:30px;font-size:20px;line-height:1.55;max-width:760px;font-weight:500}
+
+/* plan */
+.five{list-style:none;margin:8px 0 0;padding:0;counter-reset:f;border-top:2px solid var(--ink)}
+.five li{counter-increment:f;display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:8px;align-items:baseline;padding:22px 0;border-bottom:2px solid var(--ink)}
+.five li:before{content:counter(f);grid-row:span 2;font:400 46px/1 'Archivo Black',sans-serif;color:var(--red)}
+.five b{font:400 clamp(22px,3vw,30px)/1.1 'Archivo Black',sans-serif;letter-spacing:-.02em}
+.five span{margin-top:6px;font-size:17px;color:var(--soft)}
+.five .new{font-style:normal}
+.moves{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;counter-reset:m}
+.moves li{counter-increment:m;position:relative;padding:18px 18px 18px 64px;background:#fff;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-size:16px;line-height:1.45;color:var(--soft)}
+.moves li b{color:var(--ink)}
+.moves li:before{content:counter(m);position:absolute;left:16px;top:16px;width:34px;height:34px;display:grid;place-items:center;background:var(--red);color:#fff;font:400 18px 'Archivo Black',sans-serif}
+.moves li:nth-child(5){box-shadow:4px 4px 0 var(--red)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.wcard{background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:24px;display:flex;flex-direction:column}
+.wcard.wide{grid-column:1/-1;box-shadow:6px 6px 0 var(--red)}
+.num{font:400 22px Bangers,cursive;letter-spacing:2px;color:var(--red);margin-bottom:6px}
+.wcard h3{font-size:23px;line-height:1.1;margin-bottom:10px}
+.need{color:var(--soft);font-size:16px;font-style:italic;margin-bottom:14px}
+.wcard ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:16px}
+.wcard li::marker{color:var(--red)}
+.own{margin-top:auto;padding-top:16px;font-size:14px;color:var(--soft)}
+.own:before{content:"";display:block;border-top:2px dashed #ccc;margin-bottom:14px}
+.own b{color:var(--ink)}
+.new{display:inline-block;margin-left:6px;padding:1px 9px;background:var(--yellow);border:2px solid var(--ink);color:var(--ink);font:400 15px Bangers,cursive;letter-spacing:1.5px;vertical-align:4px}
+.weekly{margin-top:22px;padding:18px 22px;background:var(--ink);color:var(--paper);font-size:17px;box-shadow:6px 6px 0 var(--red)}
+.weekly b{color:var(--yellow)}
+
+/* checkpoints */
+.kick{padding:16px 20px;border:2px solid var(--ink);background:var(--band);margin-bottom:16px;font-size:16px}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.check{border:2px solid var(--ink);padding:20px;background:#fff}
+.check .d{font:400 28px 'Archivo Black',sans-serif;color:var(--red);margin-bottom:8px}
+.check ul{margin:0;padding-left:18px;font-size:15px;display:flex;flex-direction:column;gap:5px}
+
+/* proof */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:34px}
+.stat{padding:22px;background:var(--yellow);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.stat b{display:block;font:400 clamp(46px,7vw,64px)/1 'Archivo Black',sans-serif;letter-spacing:-.03em}
+.stat span{display:block;margin-top:10px;font-size:15px;line-height:1.45;font-weight:600}
+.posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.shot{margin:0}
+.shot img{width:100%;height:auto;border:2px solid var(--ink)}
+.shot figcaption{margin-top:10px;font-size:15px;color:var(--soft)}
+.shot figcaption b{color:var(--ink)}
+
+/* team */
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.person{display:flex;gap:16px;align-items:center;padding:18px;background:#fff;border:2px solid var(--ink)}
+.person img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--ink)}
+.person b{display:block;font:400 18px 'Archivo Black',sans-serif}
+.person span{color:var(--soft);font-size:15px;line-height:1.5}
+.together{margin-top:22px;font:400 20px 'Archivo Black',sans-serif}
+.lbl{margin-top:34px;font:400 22px Bangers,cursive;letter-spacing:2px}
+.logos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px;align-items:center;justify-items:center;margin-top:12px;padding:28px 22px;background:#fff;border:2px solid var(--ink)}
+.logos img{max-height:30px;max-width:100%;width:auto;height:auto;object-fit:contain;filter:grayscale(1)}
+.logos .wm{display:flex;align-items:center;gap:6px;font:700 20px Arial,sans-serif;color:#222}
+.logos .wm img{height:24px}
+
+/* price */
+.goal{margin-top:22px;padding:16px 20px;background:var(--ink);color:var(--paper);font-size:18px;box-shadow:6px 6px 0 var(--red)}
+.goal b{margin-right:10px;padding:0 8px;background:var(--yellow);color:var(--ink);font:400 18px Bangers,cursive;letter-spacing:1.5px}
+.tier.one{padding:30px;border-width:3px;box-shadow:8px 8px 0 var(--red)}
+.tier.one .prices{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.tier.one .opt{border:none;padding:0;font-size:17px}
+.tier.one .opt b{font-size:clamp(44px,7vw,60px)}
+.tier.one .or{font:400 22px Bangers,cursive;letter-spacing:2px;color:var(--red)}
+.tier.one .outcome{margin-top:20px;padding-top:18px;border-top:2px dashed #ccc;font-size:18px;font-weight:600;max-width:640px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.tier{position:relative;padding:24px 22px;background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);display:flex;flex-direction:column}
+.tier.pick{border-width:3px;box-shadow:8px 8px 0 var(--red)}
+.tier .badge{position:absolute;top:-16px;left:18px;padding:2px 12px;background:var(--yellow);border:2px solid var(--ink);font:400 17px Bangers,cursive;letter-spacing:1.5px}
+.tier h3{font-size:22px;line-height:1.1}
+.tier .for{margin:6px 0 16px;color:var(--soft);font-size:15px}
+.tier .opt{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-top:2px dashed #ddd;font-size:15px;color:var(--soft)}
+.tier .opt b{font:400 32px/1 'Archivo Black',sans-serif;color:var(--ink);letter-spacing:-.02em}
+.tier .fine{margin-top:auto;padding-top:10px;font-size:14px;font-weight:600}
+.extras{margin-top:22px;display:grid;gap:10px}
+.extras p{padding:14px 18px;background:var(--band);border:2px solid var(--ink);font-size:16px}
+.extras b{display:inline-block;margin-right:10px;padding:0 8px;background:var(--ink);color:var(--yellow);font:400 16px Bangers,cursive;letter-spacing:1.5px}
+.price{padding:28px;background:#fff;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--red)}
+.price .amt{font:400 clamp(44px,7vw,62px)/1 'Archivo Black',sans-serif;letter-spacing:-.03em}
+.price .amt small{font:500 17px Archivo,sans-serif;color:var(--soft);letter-spacing:0;margin-left:6px}
+.price ul{margin:20px 0 0;padding-left:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;font-size:16px}
+.price li::marker{color:var(--red)}
+
+.end{padding:80px 0 70px;border-top:2px solid var(--ink);text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+.end h2{font-size:clamp(38px,6vw,60px)}
+.btn{display:inline-flex;align-items:center;min-height:58px;padding:0 32px;background:var(--ink);color:var(--paper);text-decoration:none;font:400 18px 'Archivo Black',sans-serif;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--red)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+footer{border-top:2px solid var(--ink);padding:22px 0 34px;font-size:13px;color:var(--soft);display:flex;justify-content:space-between}
+
+@media (max-width:760px){
+  body{font-size:16px}
+  .hero-grid{grid-template-columns:1fr;margin-top:36px;gap:34px}
+  .collage{height:300px}
+  section{padding:46px 0}
+  .facts,.stats,.cards,.moves,.tiers,.checks,.team,.posts{grid-template-columns:1fr}
+  .price ul{grid-template-columns:1fr}
+  .logos{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .say{font-size:18px}
+}
+
+.lock .cv{font:400 20px 'Archivo Black',sans-serif;letter-spacing:-.02em}
+.hero-one{margin-top:56px;max-width:820px}
+.hero-one .hero-sub{max-width:620px}
+.segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.seg{padding:22px;background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.seg.big{box-shadow:5px 5px 0 var(--red)}
+.seg h3{font-size:22px;line-height:1.1;margin-bottom:4px}
+.seg .for{color:var(--soft);font-size:14px;margin-bottom:12px}
+.seg ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.seg li::marker{color:var(--red)}
+.note{margin-top:18px;font-size:16px;color:var(--soft)}
+.checks.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.addon{margin-top:16px;padding:14px 18px;background:var(--band);border:2px solid var(--ink);font-size:16px}
+.addon b{display:inline-block;margin-right:10px;padding:0 8px;background:var(--ink);color:var(--yellow);font:400 16px Bangers,cursive;letter-spacing:1.5px}
+@media (max-width:760px){.segs,.checks.three{grid-template-columns:1fr}.hero-one{margin-top:36px}}
+.pains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pain{margin:0;padding:18px 20px;background:#fff;border:2px solid var(--ink);border-left:6px solid var(--red);font-size:17px;line-height:1.45;font-weight:500}
+.pain span{display:block;margin-top:8px;font-size:14px;color:var(--soft);font-weight:400}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media (max-width:760px){.pains{grid-template-columns:1fr}.two{grid-template-columns:1fr!important}}
+.cases3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cs{background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:22px;display:flex;flex-direction:column;gap:10px}
+.cs:first-child{box-shadow:5px 5px 0 var(--red)}
+.cs h3{font-size:22px;line-height:1.1}
+.cs .tagl{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--soft)}
+.cs .big{font:400 clamp(40px,6vw,52px)/1 'Archivo Black',sans-serif;letter-spacing:-.03em;color:var(--red)}
+.cs .big+span{font-size:15px;font-weight:600;margin-top:-4px}
+.cs p{font-size:15px;color:var(--soft);line-height:1.45}
+.cs q{font-size:15px;font-style:italic;line-height:1.45}
+.cs a{margin-top:auto;font-size:14px;font-weight:700}
+@media (max-width:760px){.cases3{grid-template-columns:1fr}}
+</style>
+<body>
+<div class="page">
+
+<header class="hero">
+  <div class="lock">
+    <span class="cg"><img src="favicon.svg" alt="" width="26" height="26">Cracked GTM</span>
+    <span class="x">×</span>
+    <span class="cv">Fleety</span>
+  </div>
+  <div class="hero-one">
+    <p class="kicker">Growth plan for Fleety</p><br>
+    <h1>Pipeline past <span class="hl">warm intros.</span></h1>
+    <p class="hero-sub">Hey Ben, great chatting. Here's how we'd build a repeatable way to get in front of shop owners, beyond the intros that got you here.</p>
+  </div>
+</header>
+
+<section id="today">
+  <h2>Where you are today</h2>
+  <div class="facts">
+    <div class="fact"><b>3</b><span>markets live, across Florida and California</span></div>
+    <div class="fact"><b>9+</b><span>plumbing, HVAC and electrical shops running on Fleety</span></div>
+    <div class="fact"><b>3</b><span>FSMs you plug into. ServiceTitan, Housecall Pro, Jobber</span></div>
+  </div>
+  <p class="say">Your first shops came through warm intros, and the product already covers the front and back office, from the CSR line to dispatch. Now it's about <span class="hl">a system that puts you in front of owners every week</span>, so pipeline doesn't depend on who knows who.</p>
+  <p class="goal"><b>The goal</b> Steady pipeline from shop owners outside of warm intros, ready for the bigger GTM push in Q1 and Q2.</p>
+</section>
+
+<section id="plan">
+  <h2>The 4 things we'd do</h2>
+  <ol class="five">
+    <li><b>An owner dinner every quarter</b><span>Small dinners for plumbing, HVAC and electrical owners in the markets you serve. We pick the venue, build the guest list and fill the seats.</span></li>
+    <li><b>Gifting that gets noticed</b><span>A creative drop to the shops on your dream list, pattern matched to the shops already running on Fleety, with follow-up from you.</span></li>
+    <li><b>Light outbound to fill the room</b><span>LinkedIn messages to owners and GMs. The ask is a dinner seat or a coffee, not a demo.</span></li>
+    <li><b>Sales coaching for owner deals</b><span>We review your calls, join demos and write the process down so it repeats. Priyanka built UTR's B2B motion selling to non-technical owners, $0 to $1M in under 8 months.</span></li>
+  </ol>
+  <p class="weekly">All four run in parallel from month one, with <b>a weekly strategy call</b> on what's working and what to change.</p>
+  <p class="kick" style="margin-top:22px"><b>Starting January 4.</b> Kickoff covers your dream list of shops, a sales call audit, and planning the first owner dinner.</p>
+</section>
+
+<section id="proof">
+  <h2>Proof from the last few months</h2>
+  <div class="stats">
+    <div class="stat"><b>12</b><span>meetings booked for a customer within two weeks</span></div>
+    <div class="stat"><b>$2B</b><span>company meeting booked for Kalpa Labs (YC)</span></div>
+    <div class="stat"><b>1M+</b><span>yearly impressions on Khaled's personal LinkedIn</span></div>
+  </div>
+  <div class="posts">
+    <figure class="shot">
+      <img src="leeroo-assets/post-croissant.webp" alt="Khaled's LinkedIn post about delivering croissants to SF brands" loading="lazy" width="550" height="1135">
+      <figcaption><b>Khaled on LinkedIn.</b> Croissants opened 9 of 10 doors, 40K+ impressions. <a href="https://www.linkedin.com/feed/update/urn:li:share:7498431760192671744" target="_blank" rel="noopener">See the post</a></figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="leeroo-assets/post-audrey.webp" alt="Founder LinkedIn post for Handled (YC S24)" loading="lazy" width="546" height="1235">
+      <figcaption><b>Founder content for Handled (YC S24),</b> 15K+ impressions. We'd build something like it for you.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="cases">
+  <h2>Case studies</h2>
+  <div class="cases3">
+    <article class="cs">
+      <h3>Waldium</h3><span class="tagl">Acquired by Salesforce</span>
+      <b class="big">$250K+</b><span>added in pipeline, plus a 38% lift in outbound response</span>
+      <p>Repositioned the offer, rebuilt pricing and sales assets, and turned competitor posts into outbound.</p>
+      <a href="waldium.html">Read the full case study &rarr;</a>
+    </article>
+    <article class="cs">
+      <h3>Just AI</h3><span class="tagl">YC W24</span>
+      <b class="big">$500K</b><span>closed in 6 months, from $1.5M in pipeline and 100 discovery calls</span>
+      <q>Khaled's impact was felt day one of working with us fractionally.</q>
+      <p>Neha Mittal, Just AI</p>
+    </article>
+    <article class="cs">
+      <h3>Revamp</h3><span class="tagl">YC S23</span>
+      <b class="big">$3M</b><span>closed revenue, with 20+ events run along the way</span>
+      <q>I would trust this man's GTM effort with my life.</q>
+      <p>Stephen Campbell, Revamp</p>
+    </article>
+  </div>
+</section>
+
+<section id="us">
+  <h2>Why us</h2>
+  <div class="team">
+    <div class="person"><img src="priyanka.jpg" alt="Priyanka Sundhar" width="230" height="230"><p><b>Priyanka Sundhar</b><span>Ran growth at Structured (YC S23), acquired by Salesforce. Employee #7 and first sales hire at Securitize.</span></p></div>
+    <div class="person"><img src="khaled.jpg" alt="Khaled Alameldin" width="230" height="230"><p><b>Khaled Alameldin</b><span>Head of Growth at Revamp (YC S23), $0 to $3M.</span></p></div>
+  </div>
+  <p class="together">Together, Cracked GTM runs growth for 4 YC companies.</p>
+  <p class="lbl">We've run growth at</p>
+  <div class="logos" aria-label="Companies we've run growth at">
+    <img src="assets/logos/ycombinator.png" alt="Y Combinator" width="520" height="96">
+    <img src="assets/logos/world-bank.png" alt="World Bank" width="617" height="124">
+    <img src="assets/logos/ai-collective.png" alt="The AI Collective" width="260" height="126">
+    <span class="wm"><img src="assets/logos/waldium-mark.png" alt="" width="76" height="126">Waldium</span>
+    <img src="assets/logos/revamp.png" alt="Revamp" width="627" height="80">
+    <img src="assets/logos/justai.png" alt="JustAI" width="410" height="100">
+    <img src="assets/logos/blueberry.png" alt="Blueberry" width="627" height="107">
+    <img src="assets/logos/handled.png" alt="Handled" width="583" height="98">
+    <img src="assets/logos/wildcard.png" alt="Wildcard" width="430" height="82">
+    <img src="assets/logos/gigit.png" alt="Gigit" width="369" height="126">
+    <img src="assets/logos/hue.png" alt="Hue" width="171" height="126">
+    <span class="wm">Scout</span>
+    <img src="assets/logos/proprise.png" alt="PropRise" width="627" height="114">
+    <img src="assets/logos/nuanced.png" alt="Nuanced" width="407" height="66">
+    <img src="assets/logos/neatsy.png" alt="Neatsy" width="433" height="126">
+    <img src="assets/logos/utr.png" alt="Universal Tennis (UTR)" width="503" height="126">
+  </div>
+</section>
+
+<section id="pricing">
+  <h2>Pricing</h2>
+  <div class="tier one">
+    <h3>Pipeline past warm intros</h3>
+    <div class="prices" style="margin-top:14px">
+      <p class="opt"><b>$25K</b> for a 3 month sprint</p>
+      <span class="or">or</span>
+      <p class="opt"><b>$50K</b> for 6 months</p>
+    </div>
+    <p class="outcome">A repeatable way to meet new shop owners every week, outside your network. Starts January 4, with a 60 day opt out.</p>
+  </div>
+</section>
+
+<div class="end">
+  <h2>Ready to go <span class="red">from zero to one?</span></h2>
+  <p style="color:var(--soft);font-size:18px">Two senior operators for less than one full-time growth hire.</p>
+  <a class="btn" href="https://calendly.com/d/d38r-xwb-r97/discovery-call" target="_blank" rel="noopener">Book a call</a>
+</div>
+
+<footer><span>Cracked GTM</span><span>crackedgtm.ai</span></footer>
+
+</div>
+</body>
+</html>

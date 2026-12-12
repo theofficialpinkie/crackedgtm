@@ -323,6 +323,7 @@ const CLIENT_PAGES = {
   deepmark: { name: "DeepMark", hash: "fd3bc42195823a42b6688aaf7dd3981558b6a85a8422ee7b585f9538ccf4545f" },
   imagineart: { name: "ImagineArt", hash: "c0a286aec82a024b78389cefa5e5c2833fe9e778805a3ea303f448c6aab4f3d7" },
   viero: { name: "Viero", hash: "a5465725aef2861363f30b22dfc00548ea885dbb06363c3598e2df9bb3b2933d" },
+  vicaro: { name: "Vicaro", hash: "696f367a8bca6da6e2ad38f1cca8421b37d3601f9eff146802455b0fc2a63e50" },
   fleety: { name: "Fleety", hash: "658f26b7c407a18e863f7a8c1b46a2c65d4ac4961d092b803edcde86d3c6d667" },
   sigmatic: { name: "Sigmatic", hash: "336ee32d67d116e176e9cc20ce1567869626676cebcff36982b3685e33d75195" },
 };

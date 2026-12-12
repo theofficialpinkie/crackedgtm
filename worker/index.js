@@ -345,13 +345,15 @@ form{width:100%;max-width:380px;border:1.5px solid #111;box-shadow:6px 6px 0 #D7
 h1{margin:0 0 6px;font-family:'Archivo Black',sans-serif;font-size:24px;line-height:1.1;letter-spacing:-.02em}label{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#5C5A55}
 input{font:inherit;font-size:16px;padding:12px;border:1.5px solid #111}input:focus{outline:2px solid #FFD60A}
 button{font-family:'Archivo Black',sans-serif;font-size:15px;padding:13px;background:#111;color:#FDFCF7;border:0;cursor:pointer}p{margin:0;font-size:14px;color:#D7191F;min-height:1.2em}</style></head>
-<body><form method="post" action="/${slug}"><h1>${esc(page.name)} × Cracked GTM</h1><label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required autofocus><button>Open</button><p>${esc(error)}</p></form></body></html>`;
+<body><form method="post" action="/${slug}"><h1>${esc(page.name)} × Cracked GTM</h1><label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus><button>Open</button><p>${esc(error)}</p></form></body></html>`;
 const cpLogin = (slug, page, error, status) => new Response(CP_LOGIN_HTML(slug, page, error), { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
 async function clientPage(req, url, slug, page, env) {
   if (req.method === "POST") {
     const form = await req.formData().catch(() => null);
-    const pw = String(form?.get("password") || "");
-    if (!pw || !timingSafeEqual(await sha256hex(pw), page.hash)) return cpLogin(slug, page, "Wrong password.", 401);
+    // Forgive phone auto-capitals and stray spaces (most client passwords are the lowercase slug).
+    const raw = String(form?.get("password") || "");
+    const pw = raw.trim().toLowerCase();
+    if (!raw || !(timingSafeEqual(await sha256hex(raw), page.hash) || timingSafeEqual(await sha256hex(pw), page.hash))) return cpLogin(slug, page, "Wrong password.", 401);
     const h = new Headers({ location: "/" + slug });
     h.append("set-cookie", `${cpCookie(slug)}=${await cpSessionValue(slug, page)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}`);
     return new Response(null, { status: 303, headers: h });
@@ -375,6 +377,8 @@ button{font-family:'Archivo Black',sans-serif;font-size:16px;padding:14px;backgr
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+    // Secure cookies can't be set over http, so password pages would loop back to the login. Always move to https.
+    if (url.protocol === "http:") { url.protocol = "https:"; return Response.redirect(url.href, 308); }
     const path = url.pathname;
     try {
       // Fortune phone demo + brief (password-gated inside its own handler): crackedgtm.ai/fortune

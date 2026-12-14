@@ -15,8 +15,8 @@ for f in ["Inter", "DejaVu Sans"]:
         plt.rcParams["font.family"] = f; break
 
 STAGES = [("Lead", "#8A94A6"), ("Discovery", "#3B82F6"), ("Demo", "#0EA5E9"), ("Proposal out", "#8B5CF6"),
-          ("Negotiating", "#F59E0B"), ("Closed won", "#10B981"),
-          ("Stale", "#A3A3A3"), ("Next quarter", "#64748B"), ("Closed lost", "#EF4444")]
+          ("Negotiating", "#F59E0B"), ("Closed won", "#10B981")]
+LATER = ["Stale", "Next quarter", "Closed lost", "Disqualified"]
 ACTIVE = {"Lead", "Discovery", "Demo", "Proposal out", "Negotiating"}
 PENDING = re.compile(r"^invite pending|hasn't accepted", re.I)
 MAXCARDS = 20
@@ -93,10 +93,13 @@ def main(src, out):
             ax.text(x0 + 0.15, y + card_h / 2, f"+{len(items) - MAXCARDS + 1} more", fontsize=9,
                     va="center", color="#6B7280", style="italic")
     parts = d.get("partners", [])
+    from collections import Counter
+    lc = Counter(x.get("stage") for x in deals)
+    txt = "Later  " + "   ".join(f"{k} {lc.get(k, 0)}" for k in LATER)
     if parts:
-        from collections import Counter
         c = Counter(p.get("stage") for p in parts)
-        txt = "Partners  " + "   ".join(f"{k} {v}" for k, v in c.items())
+        txt += "      Partners  " + "   ".join(f"{k} {v}" for k, v in c.items())
+    if True:
         ax.text(0.2, H - 0.22, txt, fontsize=9.5, va="center", color="#6B7280")
     ax.text(W - 0.2, H - 0.22, "P = Priyanka · K = Khaled · yellow = invite not accepted", fontsize=8.5,
             ha="right", va="center", color="#9CA3AF")

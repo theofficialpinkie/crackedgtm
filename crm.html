@@ -116,9 +116,9 @@ function goal(){
   const won=(DATA.deals||[]).filter(d=>d.stage==="Closed won").reduce((t,d)=>t+(d.mrr||0),0);
   const people=g.people||2,team=g.target_each*people,gap=Math.max(0,team-won),typ=g.typical_deal||8333,away=Math.ceil(gap/typ);
   const late=(DATA.deals||[]).filter(d=>["Proposal out","Negotiating"].includes(d.stage)).reduce((t,d)=>t+(d.mrr||0),0);
-  const days=g.date?Math.max(0,Math.ceil((new Date(g.date+"T23:59:59")-new Date())/864e5)):g.days_left;
+  const days=g.date?Math.max(0,Math.round((new Date(g.date+"T00:00:00")-new Date(new Date().toDateString()))/864e5)):g.days_left;
   el.hidden=false;
-  el.innerHTML=`<div class="top"><h2>Goal ${money(g.target_each)} each by ${esc(g.date_label||fmtDate(g.date))} <small style="font:600 13px Archivo;color:var(--soft)">(${days} days left)</small></h2><span class="away">${away?away+" deals away":"Goal hit 🎉"}</span></div>
+  el.innerHTML=`<div class="top"><h2>Goal ${money(g.target_each)} each by ${esc(g.date_label||fmtDate(g.date))} <small style="font:600 13px Archivo,sans-serif;color:var(--soft)">(${days} days left)</small></h2><span class="away">${away?away+" deals away":"Goal hit 🎉"}</span></div>
   <div class="track"><i style="width:${Math.min(100,team?won/team*100:0).toFixed(1)}%"></i></div>
   <div class="facts"><span>Now ${money(won/people)} each (${money(won)} won)</span><span>${money(gap)||"$0"} to go at ~${money(typ)} per deal</span><span>${money(late)} in proposals + negotiating</span></div>`;
 }

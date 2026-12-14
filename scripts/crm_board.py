@@ -35,6 +35,10 @@ def main(src, out):
         cols[s].sort(key=lambda x: (-(x.get("mrr") or 0), x.get("company", "").lower()))
     rows = min(MAXCARDS, max(len(v) for v in cols.values()) or 1)
     goal = d.get("goal") or {}
+    if goal and goal.get("days_left") is None and goal.get("date"):
+        goal["days_left"] = max(0, (datetime.date.fromisoformat(goal["date"]) - datetime.date.today()).days)
+    if goal and not goal.get("date_label") and goal.get("date"):
+        goal["date_label"] = datetime.date.fromisoformat(goal["date"]).strftime("%b %-d")
     gh = 1.0 if goal.get("target_each") else 0.0
     card_h, gap, head = 0.42, 0.08, 1.2 + gh
     H = head + rows * (card_h + gap) + 1.0

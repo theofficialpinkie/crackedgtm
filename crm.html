@@ -71,9 +71,9 @@ input[type=search]{font:inherit;padding:7px 10px;border:1.5px solid var(--ink);w
 <main class="board" id="board"></main>
 <aside id="panel" aria-live="polite"></aside>
 <script>
-const CLIENT_STAGES=["Contacted","Lead","Discovery","Proposal out","Negotiating","Closed won","Stale","Next quarter","Closed lost","Disqualified"];
+const CLIENT_STAGES=["Contacted","Lead","Discovery","Demo","Proposal out","Negotiating","Closed won","Stale","Next quarter","Closed lost","Disqualified"];
 const PARTNER_STAGES=["Intro","Meeting","Exploring","Active partner","Stale","Next quarter","Passed"];
-const OPEN=["Lead","Discovery","Proposal out","Negotiating"];
+const OPEN=["Lead","Discovery","Demo","Proposal out","Negotiating"];
 const tone=s=>s==="Closed won"||s==="Active partner"?"t-won":s==="Stale"?"t-stale":s==="Closed lost"||s==="Passed"?"t-lost":["Next quarter","Disqualified","Contacted","Intro"].includes(s)?"t-gray":"";
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const link=s=>esc(s).replace(/https?:\/\/[^\s)]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\//,"").slice(0,48)}${u.length>56?"…":""}</a>`);

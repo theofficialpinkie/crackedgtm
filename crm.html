@@ -51,6 +51,20 @@ input[type=search]{font:inherit;padding:7px 10px;border:1.5px solid var(--ink);w
 .grid2 div span{display:block;font-size:12px;color:var(--soft);font-weight:700}
 .btn{display:inline-block;margin:6px 8px 0 0;font:700 13px Archivo,system-ui,sans-serif;padding:8px 12px;border:1.5px solid var(--ink);background:var(--yellow);text-decoration:none}
 .warn{background:var(--yellow);padding:8px 10px;font-weight:700;font-size:13px;margin-top:12px}
+.goal{padding:14px 24px 12px;border-bottom:1px solid #ddd;display:grid;gap:6px}
+.goal .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.goal h2{font-size:18px}.goal .away{font:400 22px 'Archivo Black',sans-serif;color:var(--blueInk)}
+.track{height:12px;background:var(--band);border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}.track i{display:block;height:100%;background:#1E9E4A}
+.goal .facts{font-size:13px;color:var(--soft);display:flex;gap:18px;flex-wrap:wrap}
+.card[draggable=true]{cursor:grab}.card.dragging{opacity:.4}
+.col.over{outline:2px dashed var(--ink);outline-offset:4px;border-radius:6px}
+.drops{display:none;position:fixed;left:0;right:0;bottom:0;gap:10px;padding:12px 24px;background:#fff;border-top:2px solid var(--ink);z-index:4}
+body.dragging .drops{display:flex}
+.drop{flex:1;text-align:center;padding:14px 8px;border:1.5px dashed var(--ink);font-weight:700;font-size:13px;border-radius:6px;background:var(--band)}
+.drop.over{background:var(--yellow)}
+.moved{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;background:#fff;color:var(--ink);padding:1px 6px;border-radius:4px;margin-left:4px}
+.movebox{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.movebox select{font:inherit;padding:6px 8px;border:1.5px solid var(--ink);background:#fff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-weight:700;font-size:14px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}#toast.on{opacity:1}
 #msg{padding:40px 24px;color:var(--soft)}#msg:empty{display:none}
 @media (max-width:640px){header{padding:16px}.bar,.board{padding-left:16px;padding-right:16px}input[type=search]{width:100%}}
 </style>
@@ -60,8 +74,9 @@ input[type=search]{font:inherit;padding:7px 10px;border:1.5px solid var(--ink);w
   <div><h1>Cracked GTM pipeline</h1><div class="sub" id="asof">Loading…</div></div>
   <div class="kpis" id="kpis"></div>
 </header>
+<section class="goal" id="goal" hidden></section>
 <div class="bar">
-  <div class="tabs"><button data-tab="deals" class="on">Clients</button><button data-tab="partners">Partners</button></div>
+  <div class="tabs"><button data-tab="active" class="on">Active</button><button data-tab="later">Later</button><button data-tab="partners">Partners</button></div>
   <button class="chip on" data-owner="">Everyone</button><button class="chip" data-owner="Priyanka">Priyanka</button><button class="chip" data-owner="Khaled">Khaled</button>
   <input type="search" id="q" placeholder="Search company or contact">
   <span class="spacer"></span>
@@ -69,9 +84,12 @@ input[type=search]{font:inherit;padding:7px 10px;border:1.5px solid var(--ink);w
 </div>
 <div id="msg"></div>
 <main class="board" id="board"></main>
+<div class="drops" id="drops"></div>
 <aside id="panel" aria-live="polite"></aside>
+<div id="toast" role="status"></div>
 <script>
-const CLIENT_STAGES=["Contacted","Lead","Discovery","Demo","Proposal out","Negotiating","Closed won","Stale","Next quarter","Closed lost","Disqualified"];
+const ACTIVE=["Contacted","Lead","Discovery","Demo","Proposal out","Negotiating","Closed won"];
+const LATER=["Stale","Next quarter","Closed lost","Disqualified"];
 const PARTNER_STAGES=["Intro","Meeting","Exploring","Active partner","Stale","Next quarter","Passed"];
 const OPEN=["Lead","Discovery","Demo","Proposal out","Negotiating"];
 const tone=s=>s==="Closed won"||s==="Active partner"?"t-won":s==="Stale"?"t-stale":s==="Closed lost"||s==="Passed"?"t-lost":["Next quarter","Disqualified","Contacted","Intro"].includes(s)?"t-gray":"";
@@ -80,42 +98,74 @@ const link=s=>esc(s).replace(/https?:\/\/[^\s)]+/g,u=>`<a href="${u}" target="_b
 const money=n=>n?"$"+(n>=1000?(Math.round(n/100)/10)+"K":Math.round(n))+"/mo":"";
 const fmtDate=d=>{if(!d)return"";const x=new Date(d+"T12:00:00");return isNaN(x)?d:x.toLocaleDateString("en-US",{month:"short",day:"numeric"})};
 const pending=d=>/^invite pending|hasn't accepted/i.test(d.meeting||"");
-let DATA={deals:[],partners:[]},tab="deals",owner="",q="";
+let DATA={deals:[],partners:[]},tab="active",owner="",q="",dragId=null;
+const kindOf=()=>tab==="partners"?"partners":"deals";
+const stagesFor=()=>tab==="partners"?PARTNER_STAGES:tab==="later"?LATER:ACTIVE;
 
 async function load(){
   const r=await fetch("/api/crm/data",{credentials:"same-origin",cache:"no-store"});
   if(r.status===401){location.href="/crm";return}
   DATA=await r.json();
-  document.getElementById("asof").textContent=DATA.updatedAt?"Updated "+new Date(DATA.updatedAt).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"No data yet. The daily sync fills this in.";
+  for(const m of DATA.moves||[]){const list=m.kind==="partner"?DATA.partners:DATA.deals;const d=(list||[]).find(x=>x.id===m.recordId);if(d&&d.stage!==m.stage){d.stage=m.stage;d.moved=true}}
+  document.getElementById("asof").textContent=DATA.updatedAt?"Synced "+new Date(DATA.updatedAt).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" · drag cards to change stage":"No data yet. The daily sync fills this in.";
   if(DATA.sheetUrl)document.getElementById("sheet").href=DATA.sheetUrl;
   render();openFromHash();
 }
+function goal(){
+  const g=DATA.goal,el=document.getElementById("goal");if(!g||!g.target_each){el.hidden=true;return}
+  const won=(DATA.deals||[]).filter(d=>d.stage==="Closed won").reduce((t,d)=>t+(d.mrr||0),0);
+  const people=g.people||2,team=g.target_each*people,gap=Math.max(0,team-won),typ=g.typical_deal||8333,away=Math.ceil(gap/typ);
+  const late=(DATA.deals||[]).filter(d=>["Proposal out","Negotiating"].includes(d.stage)).reduce((t,d)=>t+(d.mrr||0),0);
+  const days=g.date?Math.max(0,Math.ceil((new Date(g.date+"T23:59:59")-new Date())/864e5)):g.days_left;
+  el.hidden=false;
+  el.innerHTML=`<div class="top"><h2>Goal ${money(g.target_each)} each by ${esc(g.date_label||fmtDate(g.date))} <small style="font:600 13px Archivo;color:var(--soft)">(${days} days left)</small></h2><span class="away">${away?away+" deals away":"Goal hit 🎉"}</span></div>
+  <div class="track"><i style="width:${Math.min(100,team?won/team*100:0).toFixed(1)}%"></i></div>
+  <div class="facts"><span>Now ${money(won/people)} each (${money(won)} won)</span><span>${money(gap)||"$0"} to go at ~${money(typ)} per deal</span><span>${money(late)} in proposals + negotiating</span></div>`;
+}
 function rows(){
-  return (DATA[tab]||[]).filter(d=>(!owner||d.owner===owner)&&(!q||[d.company,d.contact,d.notes].join(" ").toLowerCase().includes(q)));
+  return (DATA[kindOf()]||[]).filter(d=>(!owner||d.owner===owner)&&(!q||[d.company,d.contact,d.notes].join(" ").toLowerCase().includes(q)));
 }
 function render(){
-  const list=rows(),stages=tab==="deals"?CLIENT_STAGES:PARTNER_STAGES;
-  const all=DATA.deals||[];
+  goal();
+  const list=rows(),stages=stagesFor(),all=DATA.deals||[];
   const openMrr=all.filter(d=>OPEN.includes(d.stage)).reduce((t,d)=>t+(d.mrr||0),0);
   const won=all.filter(d=>d.stage==="Closed won").reduce((t,d)=>t+(d.mrr||0),0);
   const k=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
-  document.getElementById("kpis").innerHTML=k(money(openMrr)||"$0","Open MRR")+k(all.filter(d=>d.stage==="Proposal out").length,"Proposals out")+k(all.filter(d=>d.stage==="Discovery").length,"Discovery")+k(all.filter(d=>d.stage==="Lead").length,"Leads")+k(money(won)||"$0","Won MRR");
-  document.getElementById("msg").textContent=(DATA[tab]||[]).length?"":"Nothing here yet.";
+  const n=s=>all.filter(d=>d.stage===s).length;
+  document.getElementById("kpis").innerHTML=k(money(openMrr)||"$0","Open MRR")+k(n("Proposal out"),"Proposals out")+k(n("Discovery")+n("Demo"),"Calls booked")+k(n("Lead"),"Leads")+k(money(won)||"$0","Won MRR");
+  document.getElementById("msg").textContent=(DATA[kindOf()]||[]).length?"":"Nothing here yet.";
   document.getElementById("board").innerHTML=stages.map(s=>{
     const cards=list.filter(d=>d.stage===s).sort((a,b)=>(b.mrr||0)-(a.mrr||0)||a.company.localeCompare(b.company));
     if(!cards.length&&s==="Contacted")return"";
     const tot=cards.reduce((t,d)=>t+(d.mrr||0),0);
-    return `<section class="col"><h3>${esc(s)}<small>${cards.length}${tot?" · "+money(tot):""}</small></h3>${cards.map(d=>`<button class="card ${tone(s)}" data-id="${esc(d.id)}"><b>${esc(d.company)}</b><span>${esc([money(d.mrr),d.owner,fmtDate(d.nextDate)].filter(Boolean).join(", "))}</span>${pending(d)?'<span class="flag">invite pending</span>':""}</button>`).join("")||'<div class="empty">None</div>'}</section>`;
+    return `<section class="col" data-stage="${esc(s)}"><h3>${esc(s)}<small>${cards.length}${tot?" · "+money(tot):""}</small></h3>${cards.map(d=>`<button class="card ${tone(s)}" draggable="true" data-id="${esc(d.id)}"><b>${esc(d.company)}</b><span>${esc([money(d.mrr),d.owner,fmtDate(d.nextDate)].filter(Boolean).join(", "))}</span>${pending(d)?'<span class="flag">invite pending</span>':""}${d.moved?'<span class="moved">moved, syncs 8am</span>':""}</button>`).join("")||'<div class="empty">Drop here</div>'}</section>`;
   }).join("");
+  // quick drop targets for the other tab's stages while dragging
+  const other=tab==="active"?LATER:tab==="later"?ACTIVE.filter(s=>s!=="Contacted"):[];
+  document.getElementById("drops").innerHTML=other.map(s=>`<div class="drop" data-stage="${esc(s)}">${esc(s)}</div>`).join("");
+}
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2600)}
+async function move(id,stage){
+  const list=DATA[kindOf()]||[],d=list.find(x=>x.id===id);if(!d||d.stage===stage)return;
+  const from=d.stage;d.stage=stage;d.moved=true;render();
+  if(document.getElementById("panel").classList.contains("open"))show(id);
+  try{
+    const r=await fetch("/api/crm/move",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({kind:tab==="partners"?"partner":"deal",id,stage,from,company:d.company})});
+    if(r.status===401){location.href="/crm";return}
+    if(!r.ok)throw new Error(await r.text());
+    toast(`${d.company} → ${stage}`);
+  }catch(e){d.stage=from;render();toast("Couldn't save that move, try again")}
 }
 function show(id){
   const d=[...(DATA.deals||[]),...(DATA.partners||[])].find(x=>x.id===id);if(!d)return;
+  const isP=(DATA.partners||[]).includes(d),opts=isP?PARTNER_STAGES:[...ACTIVE,...LATER];
   const f=(l,v)=>v?`<div><span>${l}</span>${link(v)}</div>`:"";
   const sec=(h,v)=>v?`<div class="sec"><h4>${h}</h4><p>${link(v)}</p></div>`:"";
   const links=[d.proposal&&/^https?:/.test(d.proposal)?`<a class="btn" href="${esc(d.proposal)}" target="_blank" rel="noopener">Proposal / deck ↗</a>`:"",...(d.callLinks||[]).map(u=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Call notes ↗</a>`)].join("");
   document.getElementById("panel").innerHTML=`<button class="close" onclick="closeP()">Close</button>
   <h2>${esc(d.company)}</h2>
-  <span class="pill">${esc(d.stage)}</span>${d.mrr?`<span class="pill">${money(d.mrr)}</span>`:""}${d.owner?`<span class="pill">${esc(d.owner)}</span>`:""}
+  ${d.mrr?`<span class="pill">${money(d.mrr)}</span>`:""}${d.owner?`<span class="pill">${esc(d.owner)}</span>`:""}
+  <div class="movebox"><label for="mv"><b>Stage</b></label><select id="mv">${opts.map(s=>`<option${s===d.stage?" selected":""}>${esc(s)}</option>`).join("")}</select>${d.moved?'<span class="moved" style="border:1px solid #111">moved, syncs to the sheet at 8am</span>':""}</div>
   ${pending(d)?`<div class="warn">${esc(d.meeting)}</div>`:""}
   <div class="sec"><h4>Next step</h4><p>${link(d.nextStep||"None set")}${d.nextDate?" · "+fmtDate(d.nextDate):""}</p></div>
   ${links?`<div class="sec">${links}</div>`:""}
@@ -123,16 +173,24 @@ function show(id){
   ${!/^https?:/.test(d.proposal||"")?sec("Proposal",d.proposal):""}
   <div class="grid2">${f("Contact",d.contact)}${f("Title",d.title)}${f("Email",d.email)}${f("LinkedIn",d.linkedin)}${f("Meeting",pending(d)?"":d.meeting)}${f("Last touch",fmtDate(d.lastTouch))}${f("Source",d.source)}${f("Source detail",d.sourceDetail)}${f("Industry",d.industry)}${f("Funding",d.funding)}${f("Region",d.region)}${f("Lost reason",d.lostReason)}</div>
   ${sec("Notes",d.notes)}`;
+  document.getElementById("mv").onchange=e=>{const want=e.target.value;const t=isP?"partners":(LATER.includes(want)?"later":"active");if(t!==tab&&!isP){tab=t;syncTabs()}move(id,want)};
   document.getElementById("panel").classList.add("open");
   history.replaceState(null,"","#"+encodeURIComponent(id));
 }
 function closeP(){document.getElementById("panel").classList.remove("open");history.replaceState(null,"",location.pathname)}
-function openFromHash(){const h=decodeURIComponent(location.hash.slice(1));if(h){const p=(DATA.partners||[]).some(x=>x.id===h);if(p&&tab!=="partners"){tab="partners";syncTabs();render()}show(h)}}
+function openFromHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const p=(DATA.partners||[]).find(x=>x.id===h),d=(DATA.deals||[]).find(x=>x.id===h);const want=p?"partners":d&&LATER.includes(d.stage)?"later":"active";if(want!==tab){tab=want;syncTabs();render()}show(h)}
 function syncTabs(){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.tab;syncTabs();render()};
 document.querySelectorAll("[data-owner]").forEach(b=>b.onclick=()=>{owner=b.dataset.owner;document.querySelectorAll("[data-owner]").forEach(x=>x.classList.toggle("on",x===b));render()});
 document.getElementById("q").oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
-document.getElementById("board").onclick=e=>{const c=e.target.closest(".card");if(c)show(c.dataset.id)};
+const board=document.getElementById("board"),drops=document.getElementById("drops");
+board.onclick=e=>{const c=e.target.closest(".card");if(c)show(c.dataset.id)};
+board.addEventListener("dragstart",e=>{const c=e.target.closest(".card");if(!c)return;dragId=c.dataset.id;c.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",dragId);document.body.classList.add("dragging")});
+board.addEventListener("dragend",()=>{dragId=null;document.body.classList.remove("dragging");document.querySelectorAll(".dragging,.over").forEach(x=>x.classList.remove("dragging","over"))});
+for(const zone of [board,drops]){
+  zone.addEventListener("dragover",e=>{const t=e.target.closest("[data-stage]");if(!t||!dragId)return;e.preventDefault();document.querySelectorAll(".over").forEach(x=>x!==t&&x.classList.remove("over"));t.classList.add("over")});
+  zone.addEventListener("drop",e=>{const t=e.target.closest("[data-stage]");if(!t||!dragId)return;e.preventDefault();const id=dragId;document.body.classList.remove("dragging");move(id,t.dataset.stage)});
+}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeP()});
 window.addEventListener("hashchange",openFromHash);
 load();

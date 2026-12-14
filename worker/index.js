@@ -335,7 +335,10 @@ const CRM_TOKEN_HASH = "d4c11950f00e048ca6d152efccbe081eefd704df65b04459f19ec092
 async function crmApi(req, env) {
   if (req.method === "GET") {
     if (!(await cpSession(req, "crm", CLIENT_PAGES.crm))) return fail(401, "Signed out. Reload /crm and enter the password.");
-    return json((await store(env).get("crm", "current")) || { deals: [], partners: [] });
+    const cur = (await store(env).get("crm", "current")) || { deals: [], partners: [] };
+    const since = cur.updatedAt || "";
+    const moves = (await store(env).list("crm-move")).filter(m => m.updatedAt > since);
+    return json({ ...cur, moves });
   }
   if (req.method === "PUT" || req.method === "POST") {
     const tok = req.headers.get("x-crm-token") || "";
@@ -347,6 +350,22 @@ async function crmApi(req, env) {
     return json({ ok: true, updatedAt: saved.updatedAt, deals: (data.deals || []).length, partners: (data.partners || []).length });
   }
   return fail(405, "Method not allowed");
+}
+const CRM_STAGES = {
+  deal: ["Contacted", "Lead", "Discovery", "Demo", "Proposal out", "Negotiating", "Closed won", "Stale", "Next quarter", "Closed lost", "Disqualified"],
+  partner: ["Intro", "Meeting", "Exploring", "Active partner", "Stale", "Next quarter", "Passed"],
+};
+// A stage change made by dragging a card on /crm. Kept per record (latest wins); the daily sync applies them to the sheet.
+async function crmMove(req, env) {
+  if (req.method !== "POST") return fail(405, "Method not allowed");
+  if (!(await cpSession(req, "crm", CLIENT_PAGES.crm))) return fail(401, "Signed out. Reload /crm and enter the password.");
+  const b = await req.json().catch(() => null);
+  const kind = b?.kind === "partner" ? "partner" : "deal";
+  const id = String(b?.id || "").slice(0, 120), stage = String(b?.stage || "");
+  const from = String(b?.from || "").slice(0, 40), company = String(b?.company || "").slice(0, 120);
+  if (!/^[a-z0-9-]+$/.test(id) || !CRM_STAGES[kind].includes(stage)) return fail(400, "Bad move");
+  const saved = await store(env).put("crm-move", kind + ":" + id, { kind, recordId: id, company, from, stage });
+  return json({ ok: true, at: saved.updatedAt });
 }
 const sha256hex = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
 const cpCookie = slug => "cp_" + slug;
@@ -406,6 +425,7 @@ export default {
       if (path === "/fortune" || path.startsWith("/fortune/")) return await handleFortune(req, env, ctx, url, store(env));
 
       if (path === "/api/crm/data") return await crmApi(req, env);
+      if (path === "/api/crm/move") return await crmMove(req, env);
 
       const cpSlug = path.replace(/^\/|\.html$|\/$/g, "");
       if (Object.hasOwn(CLIENT_PAGES, cpSlug)) return await clientPage(req, url, cpSlug, CLIENT_PAGES[cpSlug], env);

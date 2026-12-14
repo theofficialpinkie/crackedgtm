@@ -79,7 +79,7 @@ def main(src, out):
         shown = items[:MAXCARDS - 1] if len(items) > MAXCARDS else items
         for j, x in enumerate(shown):
             y = head + 0.2 + j * (card_h + gap)
-            pend = bool(PENDING.search(x.get("meeting") or "")) and s in ("Discovery", "Demo")
+            pend = False
             ax.add_patch(FancyBboxPatch((x0 + 0.07, y), w - 0.14, card_h,
                          boxstyle="round,pad=0,rounding_size=0.05",
                          fc="#FEF3C7" if pend else "white", ec="#F59E0B" if pend else "#E5E7EB", lw=0.8))
@@ -105,7 +105,7 @@ def main(src, out):
         txt += "      Partners  " + "   ".join(f"{k} {v}" for k, v in c.items())
     if True:
         ax.text(0.2, H - 0.22, txt, fontsize=9.5, va="center", color="#6B7280")
-    ax.text(W - 0.2, H - 0.22, "P = Priyanka · K = Khaled · yellow = invite not accepted", fontsize=8.5,
+    ax.text(W - 0.2, H - 0.22, "P = Priyanka · K = Khaled", fontsize=8.5,
             ha="right", va="center", color="#9CA3AF")
     fig.savefig(out, facecolor="white")
 

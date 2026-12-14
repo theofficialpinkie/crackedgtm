@@ -138,7 +138,7 @@ function render(){
     const cards=list.filter(d=>d.stage===s).sort((a,b)=>(b.mrr||0)-(a.mrr||0)||a.company.localeCompare(b.company));
     if(!cards.length&&s==="Contacted")return"";
     const tot=cards.reduce((t,d)=>t+(d.mrr||0),0);
-    return `<section class="col" data-stage="${esc(s)}"><h3>${esc(s)}<small>${cards.length}${tot?" · "+money(tot):""}</small></h3>${cards.map(d=>`<button class="card ${tone(s)}" draggable="true" data-id="${esc(d.id)}"><b>${esc(d.company)}</b><span>${esc([money(d.mrr),d.owner,fmtDate(d.nextDate)].filter(Boolean).join(", "))}</span>${pending(d)?'<span class="flag">invite pending</span>':""}${d.moved?'<span class="moved">moved, syncs 8am</span>':""}</button>`).join("")||'<div class="empty">Drop here</div>'}</section>`;
+    return `<section class="col" data-stage="${esc(s)}"><h3>${esc(s)}<small>${cards.length}${tot?" · "+money(tot):""}</small></h3>${cards.map(d=>`<button class="card ${tone(s)}" draggable="true" data-id="${esc(d.id)}"><b>${esc(d.company)}</b><span>${esc([money(d.mrr),d.owner,fmtDate(d.nextDate)].filter(Boolean).join(", "))}</span>${d.moved?'<span class="moved">moved, syncs 8am</span>':""}</button>`).join("")||'<div class="empty">Drop here</div>'}</section>`;
   }).join("");
   // quick drop targets for the other tab's stages while dragging
   const other=tab==="active"?LATER:tab==="later"?ACTIVE.filter(s=>s!=="Contacted"):[];
@@ -166,12 +166,11 @@ function show(id){
   <h2>${esc(d.company)}</h2>
   ${d.mrr?`<span class="pill">${money(d.mrr)}</span>`:""}${d.owner?`<span class="pill">${esc(d.owner)}</span>`:""}
   <div class="movebox"><label for="mv"><b>Stage</b></label><select id="mv">${opts.map(s=>`<option${s===d.stage?" selected":""}>${esc(s)}</option>`).join("")}</select>${d.moved?'<span class="moved" style="border:1px solid #111">moved, syncs to the sheet at 8am</span>':""}</div>
-  ${pending(d)?`<div class="warn">${esc(d.meeting)}</div>`:""}
   <div class="sec"><h4>Next step</h4><p>${link(d.nextStep||"None set")}${d.nextDate?" · "+fmtDate(d.nextDate):""}</p></div>
   ${links?`<div class="sec">${links}</div>`:""}
   ${sec("Latest call",d.latestCall)}
   ${!/^https?:/.test(d.proposal||"")?sec("Proposal",d.proposal):""}
-  <div class="grid2">${f("Contact",d.contact)}${f("Title",d.title)}${f("Email",d.email)}${f("LinkedIn",d.linkedin)}${f("Meeting",pending(d)?"":d.meeting)}${f("Last touch",fmtDate(d.lastTouch))}${f("Source",d.source)}${f("Source detail",d.sourceDetail)}${f("Industry",d.industry)}${f("Funding",d.funding)}${f("Region",d.region)}${f("Lost reason",d.lostReason)}</div>
+  <div class="grid2">${f("Contact",d.contact)}${f("Title",d.title)}${f("Email",d.email)}${f("LinkedIn",d.linkedin)}${f("Meeting",d.meeting)}${f("Last touch",fmtDate(d.lastTouch))}${f("Source",d.source)}${f("Source detail",d.sourceDetail)}${f("Industry",d.industry)}${f("Funding",d.funding)}${f("Region",d.region)}${f("Lost reason",d.lostReason)}</div>
   ${sec("Notes",d.notes)}`;
   document.getElementById("mv").onchange=e=>{const want=e.target.value;const t=isP?"partners":(LATER.includes(want)?"later":"active");if(t!==tab&&!isP){tab=t;syncTabs()}move(id,want)};
   document.getElementById("panel").classList.add("open");

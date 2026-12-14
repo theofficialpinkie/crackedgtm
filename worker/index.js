@@ -327,7 +327,27 @@ const CLIENT_PAGES = {
   fleety: { name: "Fleety", hash: "658f26b7c407a18e863f7a8c1b46a2c65d4ac4961d092b803edcde86d3c6d667" },
   lithex: { name: "Lithex", hash: "a2b4b44669e7a39ba3caa9f861cd52812463bef0935d1e38c9ae6acc0aac768b" },
   sigmatic: { name: "Sigmatic", hash: "336ee32d67d116e176e9cc20ce1567869626676cebcff36982b3685e33d75195" },
+  crm: { name: "Pipeline", hash: "9261ceef0b969e70ac20f1510f07a1e0d8db05f20c75161a2ef43b4eba27a7aa" },
 };
+// Internal CRM (crackedgtm.ai/crm). The page is static; its data lives in the Durable Object, never in this public repo.
+// Reads need the /crm password cookie. Writes come from the daily sync job, signed with a token whose SHA-256 is below.
+const CRM_TOKEN_HASH = "d4c11950f00e048ca6d152efccbe081eefd704df65b04459f19ec0921fd4045f";
+async function crmApi(req, env) {
+  if (req.method === "GET") {
+    if (!(await cpSession(req, "crm", CLIENT_PAGES.crm))) return fail(401, "Signed out. Reload /crm and enter the password.");
+    return json((await store(env).get("crm", "current")) || { deals: [], partners: [] });
+  }
+  if (req.method === "PUT" || req.method === "POST") {
+    const tok = req.headers.get("x-crm-token") || "";
+    if (!tok || !timingSafeEqual(await sha256hex(tok), CRM_TOKEN_HASH)) return fail(401, "Bad token");
+    const text = await req.text();
+    if (text.length > 2_000_000) return fail(413, "Too large");
+    let data; try { data = JSON.parse(text); } catch { return fail(400, "Invalid JSON"); }
+    const saved = await store(env).put("crm", "current", data);
+    return json({ ok: true, updatedAt: saved.updatedAt, deals: (data.deals || []).length, partners: (data.partners || []).length });
+  }
+  return fail(405, "Method not allowed");
+}
 const sha256hex = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
 const cpCookie = slug => "cp_" + slug;
 async function cpSessionValue(slug, page) {
@@ -384,6 +404,8 @@ export default {
     try {
       // Fortune phone demo + brief (password-gated inside its own handler): crackedgtm.ai/fortune
       if (path === "/fortune" || path.startsWith("/fortune/")) return await handleFortune(req, env, ctx, url, store(env));
+
+      if (path === "/api/crm/data") return await crmApi(req, env);
 
       const cpSlug = path.replace(/^\/|\.html$|\/$/g, "");
       if (Object.hasOwn(CLIENT_PAGES, cpSlug)) return await clientPage(req, url, cpSlug, CLIENT_PAGES[cpSlug], env);

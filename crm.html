@@ -64,6 +64,17 @@ body.dragging .drops{display:flex}
 .drop.over{background:var(--yellow)}
 .moved{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;background:#fff;color:var(--ink);padding:1px 6px;border-radius:4px;margin-left:4px}
 .movebox{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.movebox select{font:inherit;padding:6px 8px;border:1.5px solid var(--ink);background:#fff}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:14px}
+.form label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--soft)}
+.form label.w{grid-column:1/-1}
+.form input,.form select,.form textarea{font:15px Archivo,system-ui,sans-serif;color:var(--ink);padding:7px 9px;border:1.5px solid var(--ink);background:#fff;border-radius:0}
+.form textarea{min-height:70px;resize:vertical}
+.form input:focus,.form select:focus,.form textarea:focus{outline:2px solid var(--yellow)}
+.actions{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:-40px;background:#fff;padding:10px 0}
+.actions button{font:700 14px Archivo,system-ui,sans-serif;padding:9px 14px;border:1.5px solid var(--ink);cursor:pointer;background:#fff}
+.actions .save{background:var(--ink);color:var(--paper)}
+.edit{font:700 13px Archivo,system-ui,sans-serif;border:1.5px solid var(--ink);background:var(--yellow);padding:5px 10px;cursor:pointer;margin-left:6px}
+.who{font:700 13px Archivo,system-ui,sans-serif;display:flex;gap:6px;align-items:center}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-weight:700;font-size:14px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}#toast.on{opacity:1}
 #msg{padding:40px 24px;color:var(--soft)}#msg:empty{display:none}
 @media (max-width:640px){header{padding:16px}.bar,.board{padding-left:16px;padding-right:16px}input[type=search]{width:100%}}
@@ -79,7 +90,9 @@ body.dragging .drops{display:flex}
   <div class="tabs"><button data-tab="active" class="on">Active</button><button data-tab="later">Later</button><button data-tab="partners">Partners</button></div>
   <button class="chip on" data-owner="">Everyone</button><button class="chip" data-owner="Priyanka">Priyanka</button><button class="chip" data-owner="Khaled">Khaled</button>
   <input type="search" id="q" placeholder="Search company or contact">
+  <button class="chip" id="add">+ Add deal</button>
   <span class="spacer"></span>
+  <span class="who">I'm <button class="chip" data-me="Priyanka">Priyanka</button><button class="chip" data-me="Khaled">Khaled</button></span>
   <a class="sheet" id="sheet" target="_blank" rel="noopener">Edit in the CRM sheet ↗</a>
 </div>
 <div id="msg"></div>
@@ -106,7 +119,9 @@ async function load(){
   const r=await fetch("/api/crm/data",{credentials:"same-origin",cache:"no-store"});
   if(r.status===401){location.href="/crm";return}
   DATA=await r.json();
-  for(const m of DATA.moves||[]){const list=m.kind==="partner"?DATA.partners:DATA.deals;const d=(list||[]).find(x=>x.id===m.recordId);if(d&&d.stage!==m.stage){d.stage=m.stage;d.moved=true}}
+  const applied=[...(DATA.moves||[]).map(m=>({...m,fields:{stage:m.stage}})),...(DATA.edits||[])].sort((a,b)=>a.updatedAt<b.updatedAt?-1:1);
+  for(const m of applied){const key=m.kind==="partner"?"partners":"deals";DATA[key]=DATA[key]||[];let d=DATA[key].find(x=>x.id===m.recordId);if(!d&&m.isNew){d={id:m.recordId,company:m.company};DATA[key].push(d)}if(d){Object.assign(d,m.fields);d.moved=true}}
+  for(const m of []){const list=m.kind==="partner"?DATA.partners:DATA.deals;const d=(list||[]).find(x=>x.id===m.recordId);if(d&&d.stage!==m.stage){d.stage=m.stage;d.moved=true}}
   document.getElementById("asof").textContent=DATA.updatedAt?"Synced "+new Date(DATA.updatedAt).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" · drag cards to change stage":"No data yet. The daily sync fills this in.";
   if(DATA.sheetUrl)document.getElementById("sheet").href=DATA.sheetUrl;
   render();openFromHash();
@@ -138,7 +153,7 @@ function render(){
     const cards=list.filter(d=>d.stage===s).sort((a,b)=>(b.mrr||0)-(a.mrr||0)||a.company.localeCompare(b.company));
     if(!cards.length&&s==="Contacted")return"";
     const tot=cards.reduce((t,d)=>t+(d.mrr||0),0);
-    return `<section class="col" data-stage="${esc(s)}"><h3>${esc(s)}<small>${cards.length}${tot?" · "+money(tot):""}</small></h3>${cards.map(d=>`<button class="card ${tone(s)}" draggable="true" data-id="${esc(d.id)}"><b>${esc(d.company)}</b><span>${esc([money(d.mrr),d.owner,fmtDate(d.nextDate)].filter(Boolean).join(", "))}</span>${d.moved?'<span class="moved">moved, syncs 8am</span>':""}</button>`).join("")||'<div class="empty">Drop here</div>'}</section>`;
+    return `<section class="col" data-stage="${esc(s)}"><h3>${esc(s)}<small>${cards.length}${tot?" · "+money(tot):""}</small></h3>${cards.map(d=>`<button class="card ${tone(s)}" draggable="true" data-id="${esc(d.id)}"><b>${esc(d.company)}</b><span>${esc([money(d.mrr),d.owner,fmtDate(d.nextDate)].filter(Boolean).join(", "))}</span>${d.moved?'<span class="moved">edited, syncs 8am</span>':""}</button>`).join("")||'<div class="empty">Drop here</div>'}</section>`;
   }).join("");
   // quick drop targets for the other tab's stages while dragging
   const other=tab==="active"?LATER:tab==="later"?ACTIVE.filter(s=>s!=="Contacted"):[];
@@ -150,11 +165,53 @@ async function move(id,stage){
   const from=d.stage;d.stage=stage;d.moved=true;render();
   if(document.getElementById("panel").classList.contains("open"))show(id);
   try{
-    const r=await fetch("/api/crm/move",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({kind:tab==="partners"?"partner":"deal",id,stage,from,company:d.company})});
+    const r=await save(tab==="partners"?"partner":"deal",id,{stage},d.company);
     if(r.status===401){location.href="/crm";return}
     if(!r.ok)throw new Error(await r.text());
     toast(`${d.company} → ${stage}`);
   }catch(e){d.stage=from;render();toast("Couldn't save that move, try again")}
+}
+let me=(()=>{try{return localStorage.getItem("crm-me")||""}catch{return""}})();
+function setMe(v){me=v;try{localStorage.setItem("crm-me",v)}catch{}document.querySelectorAll("[data-me]").forEach(b=>b.classList.toggle("on",b.dataset.me===me))}
+function save(kind,id,fields,company,isNew){return fetch("/api/crm/edit",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({kind,id,fields,company,isNew:!!isNew,by:me})})}
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const DEAL_FIELDS=[["company","Company"],["stage","Stage","stage"],["mrr","MRR ($/mo)","number"],["owner","Owner","owner"],["nextStep","Next step","area"],["nextDate","Next step date","date"],["lastTouch","Last touch","date"],["contact","Contact"],["title","Title"],["email","Email"],["linkedin","LinkedIn"],["source","Source"],["sourceDetail","Source detail"],["industry","Industry"],["funding","Funding / accelerator"],["region","Region"],["meeting","Meeting status"],["lostReason","Closed-lost reason","lost"],["proposal","Proposal / deck link"],["latestCall","Latest call","area"],["notes","Notes","area"]];
+const LOST=["","Not qualified","Too expensive","Ghosted","Hiring full-time","Timing","Not interested","Churned","Other"];
+function editForm(d,isP,isNew){
+  const opts=isP?PARTNER_STAGES:[...ACTIVE,...LATER];
+  const fields=isP?DEAL_FIELDS.filter(([k])=>!["mrr","lostReason","meeting","latestCall","proposal","funding"].includes(k)):DEAL_FIELDS;
+  const inp=([k,l,t])=>{const v=d[k]??"";const w=t==="area"?' class="w"':"";
+    if(t==="stage")return`<label>${l}<select name="${k}">${opts.map(o=>`<option${o===(v||opts[1])?" selected":""}>${esc(o)}</option>`).join("")}</select></label>`;
+    if(t==="owner")return`<label>${l}<select name="${k}">${["","Priyanka","Khaled"].map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")}</select></label>`;
+    if(t==="lost")return`<label>${l}<select name="${k}">${LOST.map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")}</select></label>`;
+    if(t==="area")return`<label${w}>${l}<textarea name="${k}">${esc(v)}</textarea></label>`;
+    return`<label>${l}<input name="${k}" type="${t==="number"?"number":t==="date"?"date":"text"}" value="${esc(v)}"${k==="company"&&!isNew?" readonly title=\"Rename in the sheet\"":""}></label>`};
+  return`<form class="form" id="ef">${fields.map(inp).join("")}<div class="actions" style="grid-column:1/-1"><button type="submit" class="save">Save</button><button type="button" onclick="${isNew?"closeP()":"show(\'"+esc(d.id)+"\')"}">Cancel</button></div></form>`;
+}
+function edit(id){
+  const d=[...(DATA.deals||[]),...(DATA.partners||[])].find(x=>x.id===id);if(!d)return;
+  const isP=(DATA.partners||[]).includes(d);
+  document.getElementById("panel").innerHTML=`<button class="close" onclick="closeP()">Close</button><h2>Edit ${esc(d.company)}</h2>${editForm(d,isP,false)}`;
+  document.getElementById("ef").onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),ch={};
+    for(const [k,v] of fd.entries()){const old=d[k]??"";const nv=k==="mrr"?(v===""?null:Number(v)):v;if(String(old??"")!==String(nv??""))ch[k]=nv}
+    if(!Object.keys(ch).length){show(id);return}
+    if(!me){toast("Pick Priyanka or Khaled at the top first");return}
+    const r=await save(isP?"partner":"deal",id,ch,d.company);if(r.status===401){location.href="/crm";return}
+    if(!r.ok){toast("Couldn't save: "+(await r.json().catch(()=>({}))).error);return}
+    Object.assign(d,ch);d.moved=true;const t=isP?"partners":LATER.includes(d.stage)?"later":"active";if(t!==tab){tab=t;syncTabs()}render();show(id);toast("Saved "+d.company)};
+}
+function addDeal(){
+  const isP=tab==="partners",d={stage:isP?"Intro":"Lead",owner:me};
+  document.getElementById("panel").innerHTML=`<button class="close" onclick="closeP()">Close</button><h2>New ${isP?"partner":"deal"}</h2>${editForm(d,isP,true)}`;
+  document.getElementById("panel").classList.add("open");
+  document.getElementById("ef").onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),ch={};
+    for(const [k,v] of fd.entries()){if(v!=="")ch[k]=k==="mrr"?Number(v):v}
+    if(!ch.company){toast("Add a company name");return}
+    if(!me){toast("Pick Priyanka or Khaled at the top first");return}
+    const id=slug(ch.company),key=isP?"partners":"deals";
+    if((DATA[key]||[]).some(x=>x.id===id)){toast("That one's already on the board");return}
+    const r=await save(isP?"partner":"deal",id,ch,ch.company,true);if(!r.ok){toast("Couldn't save");return}
+    DATA[key].push({id,...ch,moved:true});render();show(id);toast("Added "+ch.company)};
 }
 function show(id){
   const d=[...(DATA.deals||[]),...(DATA.partners||[])].find(x=>x.id===id);if(!d)return;
@@ -163,9 +220,9 @@ function show(id){
   const sec=(h,v)=>v?`<div class="sec"><h4>${h}</h4><p>${link(v)}</p></div>`:"";
   const links=[d.proposal&&/^https?:/.test(d.proposal)?`<a class="btn" href="${esc(d.proposal)}" target="_blank" rel="noopener">Proposal / deck ↗</a>`:"",...(d.callLinks||[]).map(u=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Call notes ↗</a>`)].join("");
   document.getElementById("panel").innerHTML=`<button class="close" onclick="closeP()">Close</button>
-  <h2>${esc(d.company)}</h2>
+  <h2>${esc(d.company)}<button class="edit" onclick="edit('${esc(d.id)}')">Edit</button></h2>
   ${d.mrr?`<span class="pill">${money(d.mrr)}</span>`:""}${d.owner?`<span class="pill">${esc(d.owner)}</span>`:""}
-  <div class="movebox"><label for="mv"><b>Stage</b></label><select id="mv">${opts.map(s=>`<option${s===d.stage?" selected":""}>${esc(s)}</option>`).join("")}</select>${d.moved?'<span class="moved" style="border:1px solid #111">moved, syncs to the sheet at 8am</span>':""}</div>
+  <div class="movebox"><label for="mv"><b>Stage</b></label><select id="mv">${opts.map(s=>`<option${s===d.stage?" selected":""}>${esc(s)}</option>`).join("")}</select>${d.moved?'<span class="moved" style="border:1px solid #111">edited, syncs to the sheet at 8am</span>':""}</div>
   <div class="sec"><h4>Next step</h4><p>${link(d.nextStep||"None set")}${d.nextDate?" · "+fmtDate(d.nextDate):""}</p></div>
   ${links?`<div class="sec">${links}</div>`:""}
   ${sec("Latest call",d.latestCall)}
@@ -191,6 +248,8 @@ for(const zone of [board,drops]){
   zone.addEventListener("drop",e=>{const t=e.target.closest("[data-stage]");if(!t||!dragId)return;e.preventDefault();const id=dragId;document.body.classList.remove("dragging");move(id,t.dataset.stage)});
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeP()});
+document.querySelectorAll("[data-me]").forEach(b=>b.onclick=()=>setMe(b.dataset.me));setMe(me);
+document.getElementById("add").onclick=addDeal;
 window.addEventListener("hashchange",openFromHash);
 load();
 </script>

@@ -338,7 +338,8 @@ async function crmApi(req, env) {
     const cur = (await store(env).get("crm", "current")) || { deals: [], partners: [] };
     const since = cur.updatedAt || "";
     const moves = (await store(env).list("crm-move")).filter(m => m.updatedAt > since);
-    return json({ ...cur, moves });
+    const edits = (await store(env).list("crm-edit")).filter(m => m.updatedAt > since);
+    return json({ ...cur, moves, edits });
   }
   if (req.method === "PUT" || req.method === "POST") {
     const tok = req.headers.get("x-crm-token") || "";
@@ -365,6 +366,35 @@ async function crmMove(req, env) {
   const from = String(b?.from || "").slice(0, 40), company = String(b?.company || "").slice(0, 120);
   if (!/^[a-z0-9-]+$/.test(id) || !CRM_STAGES[kind].includes(stage)) return fail(400, "Bad move");
   const saved = await store(env).put("crm-move", kind + ":" + id, { kind, recordId: id, company, from, stage });
+  return json({ ok: true, at: saved.updatedAt });
+}
+const CRM_TEXT_FIELDS = ["company", "nextStep", "contact", "title", "email", "linkedin", "source", "sourceDetail", "industry", "funding", "region", "lostReason", "meeting", "latestCall", "proposal", "notes", "type", "newsletter"];
+const CRM_DATE_FIELDS = ["nextDate", "lastTouch"];
+// Field edits (and new records) made on /crm. One patch per record, merged; the daily sync writes them into the sheet.
+async function crmEdit(req, env) {
+  if (req.method !== "POST") return fail(405, "Method not allowed");
+  if (!(await cpSession(req, "crm", CLIENT_PAGES.crm))) return fail(401, "Signed out. Reload /crm and enter the password.");
+  const b = await req.json().catch(() => null);
+  const kind = b?.kind === "partner" ? "partner" : "deal";
+  const id = String(b?.id || "").slice(0, 120);
+  if (!/^[a-z0-9-]+$/.test(id)) return fail(400, "Bad id");
+  const f = b?.fields && typeof b.fields === "object" ? b.fields : {};
+  const clean = {};
+  for (const [k, v] of Object.entries(f)) {
+    if (CRM_TEXT_FIELDS.includes(k)) clean[k] = String(v ?? "").slice(0, 8000);
+    else if (CRM_DATE_FIELDS.includes(k)) { const d = String(v ?? ""); if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) return fail(400, "Bad date " + k); clean[k] = d; }
+    else if (k === "mrr") { if (v === null || v === "") clean.mrr = null; else { const n = Number(v); if (!isFinite(n) || n < 0 || n > 1e7) return fail(400, "Bad MRR"); clean.mrr = Math.round(n); } }
+    else if (k === "stage") { if (!CRM_STAGES[kind].includes(String(v))) return fail(400, "Bad stage"); clean.stage = String(v); }
+    else if (k === "owner") { if (!["Priyanka", "Khaled", ""].includes(String(v))) return fail(400, "Bad owner"); clean.owner = String(v); }
+  }
+  if (!Object.keys(clean).length) return fail(400, "Nothing to save");
+  const key = kind + ":" + id;
+  const prev = (await store(env).get("crm-edit", key)) || {};
+  const by = ["Priyanka", "Khaled"].includes(b?.by) ? b.by : (prev.by || "");
+  const saved = await store(env).put("crm-edit", key, {
+    kind, recordId: id, isNew: !!(prev.isNew || b?.isNew), company: String(b?.company || prev.company || clean.company || "").slice(0, 120),
+    by, fields: { ...(prev.fields || {}), ...clean },
+  });
   return json({ ok: true, at: saved.updatedAt });
 }
 const sha256hex = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -426,6 +456,7 @@ export default {
 
       if (path === "/api/crm/data") return await crmApi(req, env);
       if (path === "/api/crm/move") return await crmMove(req, env);
+      if (path === "/api/crm/edit") return await crmEdit(req, env);
 
       const cpSlug = path.replace(/^\/|\.html$|\/$/g, "");
       if (Object.hasOwn(CLIENT_PAGES, cpSlug)) return await clientPage(req, url, cpSlug, CLIENT_PAGES[cpSlug], env);

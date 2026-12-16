@@ -32,7 +32,11 @@ main .wrap{max-width:820px;padding-top:36px;padding-bottom:64px}
     <legend>Who's cracked?</legend>
     <label>Their LinkedIn<input name="nomineeLinkedin" required placeholder="Paste their LinkedIn link" inputmode="url" autocomplete="off"></label>
     <p class="callout" id="exists" hidden></p>
-    <label>Their X<input name="nomineeX" required placeholder="Paste their X link or @handle" inputmode="url" autocomplete="off"></label>
+    <div class="two">
+      <label>Their title<input name="role" required maxlength="80" placeholder="Founding AE" autocomplete="off"></label>
+      <label>Their company<input name="company" required maxlength="80" placeholder="Acme" autocomplete="off"></label>
+    </div>
+    <label>Their X <span class="hint">optional</span><input name="nomineeX" placeholder="Paste their X link or @handle" inputmode="url" autocomplete="off"></label>
     <div class="two">
       <label>Their name<input name="nomineeName" required maxlength="80" autocomplete="off"></label>
       <label>Award<select name="category" required></select></label>
@@ -96,7 +100,7 @@ CC.boot().then(({ me, cfg }) => {
     e.preventDefault();
     msg.className = "msg";
     const v = Object.fromEntries(new FormData(f));
-    for (const [k, min, label] of [["nomineeLinkedin", 5, "their LinkedIn"], ["nomineeX", 2, "their X link or @handle"], ["nomineeName", 2, "their name"], ["category", 1, "an award"], ["why", 20, "the most cracked thing they ever did (a sentence or two)"], ["yourName", 2, "your name"], ["yourEmail", 5, "your email"], ["yourLinkedin", 5, "your LinkedIn"]]) {
+    for (const [k, min, label] of [["nomineeLinkedin", 5, "their LinkedIn"], ["nomineeName", 2, "their name"], ["role", 2, "their title"], ["company", 2, "their company"], ["category", 1, "an award"], ["why", 20, "the most cracked thing they ever did (a sentence or two)"], ["yourName", 2, "your name"], ["yourEmail", 5, "your email"], ["yourLinkedin", 5, "your LinkedIn"]]) {
       if (String(v[k] || "").trim().length < min) { msg.className = "msg err"; msg.textContent = "Add " + label + "."; f[k].focus(); return; }
     }
     if (!f.notSelf.checked) { msg.className = "msg err"; msg.textContent = "Confirm you're not nominating yourself."; return; }

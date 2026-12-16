@@ -11,7 +11,7 @@ function setup() {
 }
 
 const TABS = {
-  nomination: { name: 'Nominations', cols: [['submitted','Submitted'],['status','Status'],['award','Award'],['nominee','Nominee'],['nomineeLinkedin','Nominee LinkedIn'],['nomineeX','Nominee X'],['mostCracked','Most cracked thing'],['nominator','Nominator'],['nominatorEmail','Nominator email'],['nominatorLinkedin','Nominator LinkedIn'],['nominatorX','Nominator X'],['showName','Show name'],['flags','Flags'],['page','Nominee page']] },
+  nomination: { name: 'Nominations', cols: [['submitted','Submitted'],['status','Status'],['award','Award'],['nominee','Nominee'],['nomineeTitle','Title'],['nomineeCompany','Company'],['nomineeLinkedin','Nominee LinkedIn'],['nomineeX','Nominee X'],['mostCracked','Most cracked thing'],['nominator','Nominator'],['nominatorEmail','Nominator email'],['nominatorLinkedin','Nominator LinkedIn'],['nominatorX','Nominator X'],['showName','Show name'],['flags','Flags'],['page','Nominee page']] },
   back:       { name: 'Backs', cols: [['submitted','Submitted'],['status','Status'],['award','Award'],['nominee','Nominee'],['nomineeLinkedin','Nominee LinkedIn'],['backer','Backer'],['backerEmail','Backer email'],['note','Note'],['flags','Flags']] },
   contact:    { name: 'Contacts', key: 'email', cols: [['email','Email'],['name','Name'],['linkedin','LinkedIn'],['x','X'],['nominations','Nominations'],['backs','Backs'],['lastAction','Last action'],['newsletter','Newsletter'],['firstSeen','First seen'],['lastSeen','Last seen']] },
   subscriber: { name: 'Newsletter', key: 'email', cols: [['signedUp','Signed up'],['email','Email'],['name','Name'],['source','Source']] },

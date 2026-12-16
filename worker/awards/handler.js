@@ -187,7 +187,7 @@ async function formActor(st, body) {
 const liUrl = slug => slug ? `https://www.linkedin.com/in/${slug}` : "";
 const xUrl = h => h ? `https://x.com/${h}` : "";
 function sheetRow(type, r, extra = {}) {
-  if (type === "nomination") return { submitted: r.createdAt || now(), status: r.status, award: CAT[r.cat]?.name || r.cat, nominee: extra.nomineeName || r.nomineeId, nomineeLinkedin: liUrl(r.nomineeId), nomineeX: xUrl(extra.nomineeX), mostCracked: r.why, nominator: r.nominatorName, nominatorEmail: r.nominatorEmail, nominatorLinkedin: liUrl(r.nominatorLinkedin), nominatorX: xUrl(r.nominatorX), showName: r.showName ? "yes" : "no", flags: (r.flags || []).join("; "), page: `https://crackedgtm.ai${BASE}/n/${encodeURIComponent(r.nomineeId)}` };
+  if (type === "nomination") return { submitted: r.createdAt || now(), status: r.status, award: CAT[r.cat]?.name || r.cat, nominee: extra.nomineeName || r.nomineeId, nomineeTitle: extra.nomineeTitle || "", nomineeCompany: extra.nomineeCompany || "", nomineeLinkedin: liUrl(r.nomineeId), nomineeX: xUrl(extra.nomineeX), mostCracked: r.why, nominator: r.nominatorName, nominatorEmail: r.nominatorEmail, nominatorLinkedin: liUrl(r.nominatorLinkedin), nominatorX: xUrl(r.nominatorX), showName: r.showName ? "yes" : "no", flags: (r.flags || []).join("; "), page: `https://crackedgtm.ai${BASE}/n/${encodeURIComponent(r.nomineeId)}` };
   if (type === "back") return { submitted: r.createdAt || now(), status: r.status, award: CAT[r.cat]?.name || r.cat, nominee: extra.nomineeName || r.nomineeId, nomineeLinkedin: liUrl(r.nomineeId), backer: r.backerName, backerEmail: r.backerEmail, note: r.note || "", flags: (r.flags || []).join("; ") };
   if (type === "contact") return { email: r.email, name: r.name, linkedin: liUrl(r.linkedin), x: xUrl(r.x), nominations: r.nominations || 0, backs: r.backs || 0, lastAction: r.lastDetail || r.lastAction || "", newsletter: r.newsletter ? "yes" : "no", firstSeen: r.firstAt, lastSeen: r.lastAt };
   if (type === "subscriber") return { signedUp: r.firstAt, email: r.email, name: r.name || "", source: r.source || "" };
@@ -476,7 +476,9 @@ async function api(req, env, ctx, url, st, route) {
     const closed = text(body.closed, 1000), why = text(body.why, 1000);
     if (name.length < 2) return fail(400, "Add the nominee's full name.");
     if (!slug) return fail(400, "Add the nominee's LinkedIn profile link (linkedin.com/in/...).");
-    if (!xh) return fail(400, xh === null ? "Their X link doesn't look right." : "Add their X link or @handle.");
+    if (role.length < 2) return fail(400, "Add their title.");
+    if (company.length < 2) return fail(400, "Add their company.");
+    if (xh === null) return fail(400, "Their X link doesn't look right.");
     if (String(body.yourLinkedin || "").trim() && !myLi) return fail(400, "Your LinkedIn link doesn't look right (linkedin.com/in/...).");
     if (myX === null) return fail(400, "Your X/Twitter handle doesn't look right.");
     if (why.length < 20) return fail(400, "Tell us the most cracked thing they ever did (a sentence or two).");
@@ -518,7 +520,7 @@ async function api(req, env, ctx, url, st, route) {
       status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now(),
     });
     { const { id: _uid, ...rest } = user; await st.put("aw_user", user.id, { ...rest, linkedin: myLiAll, x: user.provider === "x" ? user.x : (myX || user.x || "") }); }
-    sheetPush(env, ctx, "nomination", [sheetRow("nomination", savedNom, { nomineeName: nominee.name || name, nomineeX: nominee.x || xh })]);
+    sheetPush(env, ctx, "nomination", [sheetRow("nomination", savedNom, { nomineeName: nominee.name || name, nomineeTitle: role || nominee.role, nomineeCompany: company || nominee.company, nomineeX: nominee.x || xh })]);
     if (body.newsletter === true && user.email) await subscribe(st, env, ctx, user.email, user.name, "nomination");
     await upsertContact(st, env, ctx, { ...user, linkedin: myLiAll, x: myX || user.x || "" }, "nominate", `${name} for ${CAT[cat].name}`);
     bust();
@@ -686,7 +688,7 @@ async function api(req, env, ctx, url, st, route) {
         if (!env.SHEET_WEBHOOK_URL || !env.SHEET_TOKEN) return fail(400, "Google Sheet sync isn't set up (SHEET_WEBHOOK_URL + SHEET_TOKEN).");
         const nominees = new Map((await st.list("aw_nominee")).map(n => [n.id, n]));
         const sets = [
-          ["nomination", (await st.list("aw_nom")).map(r => sheetRow("nomination", r, { nomineeName: nominees.get(r.nomineeId)?.name, nomineeX: nominees.get(r.nomineeId)?.x }))],
+          ["nomination", (await st.list("aw_nom")).map(r => sheetRow("nomination", r, { nomineeName: nominees.get(r.nomineeId)?.name, nomineeTitle: nominees.get(r.nomineeId)?.role, nomineeCompany: nominees.get(r.nomineeId)?.company, nomineeX: nominees.get(r.nomineeId)?.x }))],
           ["back", (await st.list("aw_back")).map(r => sheetRow("back", r, { nomineeName: nominees.get(r.nomineeId)?.name }))],
           ["contact", (await st.list("aw_contact")).map(r => sheetRow("contact", r))],
           ["subscriber", (await st.list("aw_sub")).map(r => sheetRow("subscriber", r))],

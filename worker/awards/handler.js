@@ -578,7 +578,7 @@ async function api(req, env, ctx, url, st, route) {
     if (xh === null) return fail(400, "Their X link doesn't look right.");
     if (String(body.yourLinkedin || "").trim() && !myLi) return fail(400, "Your LinkedIn link doesn't look right (linkedin.com/in/...).");
     if (myX === null) return fail(400, "Your X/Twitter handle doesn't look right.");
-    if (why.length < 20) return fail(400, "Tell us the most cracked thing they ever did (a sentence or two).");
+    if (why.length < 20) return fail(400, "Tell us why you're cracking them (a sentence or two).");
     if (body.notSelf !== true) return fail(400, "Confirm you're not nominating yourself.");
 
     if (!user.email) {

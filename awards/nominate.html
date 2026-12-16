@@ -35,7 +35,7 @@ main .wrap{max-width:820px;padding-top:36px;padding-bottom:64px}
 </head>
 <body>
 <div class="bar" id="bar"><nav class="nav wrap"><a class="brand" href="/awards/"><span><b>Cracked Closers</b><small>by Cracked GTM</small></span></a></nav></div>
-<header class="top"><div class="wrap"><h1>Nominate a closer</h1><p>Takes 30 seconds. No sign-up. Paste their LinkedIn, tell us the most cracked thing they ever did.</p></div></header>
+<header class="top"><div class="wrap"><h1>Nominate a closer</h1><p>Takes 30 seconds. No sign-up. Paste their LinkedIn, tell us why you're cracking them.</p></div></header>
 <main><div class="wrap" id="main"><div class="panel">Loading…</div></div></main>
 <footer><div class="wrap"><div><div class="bang">Cracked Closers</div><div>Presented by <a href="/">Cracked GTM</a>. Follow us on <a href="https://www.linkedin.com/company/crackedgtm/" target="_blank" rel="noopener">LinkedIn</a>.</div></div><div class="signin"><a class="btn sm" href="/awards/">Back to the awards</a><a class="btn sm alt" href="/">Visit Cracked GTM →</a></div></div></footer>
 
@@ -53,7 +53,7 @@ main .wrap{max-width:820px;padding-top:36px;padding-bottom:64px}
     <label><span>Their X <span class="hint">optional</span></span><input name="nomineeX" placeholder="Paste their X link or @handle" inputmode="url" autocomplete="off"></label>
     <label><span>Their email <span class="hint">optional, we'll tell them they're nominated</span></span><input name="nomineeEmail" type="email" maxlength="254" placeholder="them@company.com" autocomplete="off"></label>
     <label>Award<select name="category" required></select></label>
-    <label>What's the most cracked thing they ever did?<textarea name="why" required minlength="20" maxlength="1000" placeholder="Closed a $400K deal before the product existed. Solo. In 6 weeks."></textarea></label>
+    <label>Why are you cracking them?<textarea name="why" required minlength="20" maxlength="1000" placeholder="Closed a $400K deal before the product existed. Solo. In 6 weeks."></textarea></label>
   </fieldset>
   <fieldset>
     <legend>About you</legend>
@@ -108,7 +108,7 @@ CC.boot().then(({ me, cfg }) => {
     e.preventDefault();
     msg.className = "msg";
     const v = Object.fromEntries(new FormData(f));
-    for (const [k, min, label] of [["nomineeLinkedin", 5, "their LinkedIn"], ["nomineeName", 2, "their name"], ["role", 2, "their title"], ["company", 2, "their company"], ["category", 1, "an award"], ["why", 20, "the most cracked thing they ever did (a sentence or two)"], ["yourLinkedin", 5, "your LinkedIn"]]) {
+    for (const [k, min, label] of [["nomineeLinkedin", 5, "their LinkedIn"], ["nomineeName", 2, "their name"], ["role", 2, "their title"], ["company", 2, "their company"], ["category", 1, "an award"], ["why", 20, "why you're cracking them (a sentence or two)"], ["yourLinkedin", 5, "your LinkedIn"]]) {
       if (String(v[k] || "").trim().length < min) { msg.className = "msg err"; msg.textContent = "Add " + label + "."; f[k].focus(); return; }
     }
     if (!f.notSelf.checked) { msg.className = "msg err"; msg.textContent = "Confirm you're not nominating yourself."; return; }

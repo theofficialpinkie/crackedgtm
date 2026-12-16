@@ -86,3 +86,10 @@ A nominee signs in with LinkedIn on their page and requests a claim. You approve
 
 ## Running the awards
 Admin > settings: Nominations open/closed, Leaderboard live/frozen (no counts)/hidden, Phase nominations/judging/winners. Winners tab picks a winner per category; Phase "winners live" shows the winners wall on the landing page. Exports tab: CSVs of nominations (with nominator details), nominees, backs, newsletter subscribers.
+
+## Google Sheet sync (awards)
+Every nomination, back, contact and newsletter signup is also pushed to a Google Sheet ("Cracked Closers 2026 — Database").
+1. Open the sheet > Extensions > Apps Script. Paste `worker/awards/sheet.gs`, set `TOKEN` to a long random string.
+2. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Authorize. Copy the `/exec` URL.
+3. On the worker: `SHEET_WEBHOOK_URL` = that URL, `SHEET_TOKEN` = the same random string (both as Secrets).
+4. /awards/admin > Exports > "Send everything to the sheet" to backfill. Tabs (Nominations, Backs, Contacts, Newsletter) are created on first write. Contacts and Newsletter upsert by email.

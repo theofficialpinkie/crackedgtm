@@ -16,6 +16,7 @@
 //   AWARDS_MIN_BACKS         backers needed to appear on the public board (default 2)
 //   NEWSLETTER_WEBHOOK_URL   gets a POST {email, name, source} for every newsletter opt-in
 //   AWARDS_SLACK_WEBHOOK_URL gets a message for every new nomination
+//   SHEET_WEBHOOK_URL + SHEET_TOKEN  Google Sheet sync (Apps Script web app, see awards-sheet.gs in README)
 //   CONTACTS_WEBHOOK_URL     gets a POST for every person who nominates or backs (email, name, LinkedIn, X,
 //                            what they did, newsletter opt-in), e.g. a Zapier/Make/Clay hook into your CRM
 
@@ -141,7 +142,8 @@ async function subscribe(st, env, ctx, email, name, source) {
   const had = await st.get("aw_sub", email);
   await st.put("aw_sub", email, { email, name: line(name, 80) || had?.name || "", source: had?.source || source, firstAt: had?.firstAt || now() });
   const ct = await st.get("aw_contact", email);
-  if (ct && !ct.newsletter) await st.put("aw_contact", email, { ...ct, newsletter: true });
+  if (ct && !ct.newsletter) { const c2 = await st.put("aw_contact", email, { ...ct, newsletter: true }); sheetPush(env, ctx, "contact", [sheetRow("contact", c2)]); }
+  if (!had) sheetPush(env, ctx, "subscriber", [sheetRow("subscriber", { email, name: line(name, 80), source, firstAt: now() })]);
   if (!had && env.NEWSLETTER_WEBHOOK_URL) ctx.waitUntil(fetch(env.NEWSLETTER_WEBHOOK_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, name: line(name, 80), source }) }).catch(() => {}));
   return true;
 }
@@ -158,6 +160,7 @@ async function upsertContact(st, env, ctx, user, action, detail) {
     nominations: (had?.nominations || 0) + (action === "nominate" ? 1 : 0), backs: (had?.backs || 0) + (action === "back" ? 1 : 0),
     lastAction: action, lastDetail: detail, newsletter: !!sub, firstAt: had?.firstAt || now(), lastAt: now(),
   });
+  sheetPush(env, ctx, "contact", [sheetRow("contact", c)]);
   if (env.CONTACTS_WEBHOOK_URL) ctx.waitUntil(fetch(env.CONTACTS_WEBHOOK_URL, { method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ email: c.email, name: c.name, linkedin: c.linkedin ? `https://www.linkedin.com/in/${c.linkedin}` : "", x: c.x, action, detail, nominations: c.nominations, backs: c.backs, newsletter: c.newsletter, source: "cracked-closers" }) }).catch(() => {}));
 }
@@ -178,6 +181,24 @@ async function formActor(st, body) {
   const u = { provider: "form", sub: email, email, emailVerified: false, name, picture: "", linkedin: li, x: xh || prev?.x || "", createdAt: prev?.createdAt || now(), banned: false };
   await st.put("aw_user", id, u);
   return { id, ...u };
+}
+
+/* ---------- Google Sheet sync (Apps Script web app) ---------- */
+const liUrl = slug => slug ? `https://www.linkedin.com/in/${slug}` : "";
+const xUrl = h => h ? `https://x.com/${h}` : "";
+function sheetRow(type, r, extra = {}) {
+  if (type === "nomination") return { submitted: r.createdAt || now(), status: r.status, award: CAT[r.cat]?.name || r.cat, nominee: extra.nomineeName || r.nomineeId, nomineeLinkedin: liUrl(r.nomineeId), nomineeX: xUrl(extra.nomineeX), mostCracked: r.why, nominator: r.nominatorName, nominatorEmail: r.nominatorEmail, nominatorLinkedin: liUrl(r.nominatorLinkedin), nominatorX: xUrl(r.nominatorX), showName: r.showName ? "yes" : "no", flags: (r.flags || []).join("; "), page: `https://crackedgtm.ai${BASE}/n/${encodeURIComponent(r.nomineeId)}` };
+  if (type === "back") return { submitted: r.createdAt || now(), status: r.status, award: CAT[r.cat]?.name || r.cat, nominee: extra.nomineeName || r.nomineeId, nomineeLinkedin: liUrl(r.nomineeId), backer: r.backerName, backerEmail: r.backerEmail, note: r.note || "", flags: (r.flags || []).join("; ") };
+  if (type === "contact") return { email: r.email, name: r.name, linkedin: liUrl(r.linkedin), x: xUrl(r.x), nominations: r.nominations || 0, backs: r.backs || 0, lastAction: r.lastDetail || r.lastAction || "", newsletter: r.newsletter ? "yes" : "no", firstSeen: r.firstAt, lastSeen: r.lastAt };
+  if (type === "subscriber") return { signedUp: r.firstAt, email: r.email, name: r.name || "", source: r.source || "" };
+  return r;
+}
+function sheetPush(env, ctx, type, rows) {
+  if (!env.SHEET_WEBHOOK_URL || !env.SHEET_TOKEN || !rows.length) return Promise.resolve(false);
+  const p = fetch(env.SHEET_WEBHOOK_URL, { method: "POST", redirect: "follow", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: env.SHEET_TOKEN, type, rows }) })
+    .then(r => r.ok).catch(() => false);
+  if (ctx?.waitUntil) ctx.waitUntil(p);
+  return p;
 }
 
 /* ---------- photos ---------- */
@@ -491,12 +512,13 @@ async function api(req, env, ctx, url, st, route) {
     if (sameText >= 2) flags.push("copy-pasted reason");
     if (allNoms.filter(x => x.ipHash === ip && x.nomineeId === slug).length >= 2) flags.push("same network nominating the same person");
 
-    await st.put("aw_nom", nomId, {
+    const savedNom = await st.put("aw_nom", nomId, {
       uid: user.id, nomineeId: slug, cat, relationship: rel, closed, why, showName: body.showName === true,
       nominatorName: user.name, nominatorEmail: user.email, nominatorLinkedin: myLiAll, nominatorX: myX || user.x || "",
       status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now(),
     });
     { const { id: _uid, ...rest } = user; await st.put("aw_user", user.id, { ...rest, linkedin: myLiAll, x: user.provider === "x" ? user.x : (myX || user.x || "") }); }
+    sheetPush(env, ctx, "nomination", [sheetRow("nomination", savedNom, { nomineeName: nominee.name || name, nomineeX: nominee.x || xh })]);
     if (body.newsletter === true && user.email) await subscribe(st, env, ctx, user.email, user.name, "nomination");
     await upsertContact(st, env, ctx, { ...user, linkedin: myLiAll, x: myX || user.x || "" }, "nominate", `${name} for ${CAT[cat].name}`);
     bust();
@@ -524,7 +546,8 @@ async function api(req, env, ctx, url, st, route) {
     if (t.backs.some(b => b.nomineeId === id && b.cat === cat && b.ipHash === ip && b.status !== "rejected")) return fail(409, "Someone on this network already backed them here.");
     const tenMin = Date.now() - 600e3;
     if (t.backs.filter(b => b.nomineeId === id && Date.parse(b.createdAt) > tenMin).length >= 5) flags.push("burst of backs");
-    await st.put("aw_back", backId, { uid: user.id, nomineeId: id, cat, note: text(body.note, 280), showName: body.showName === true, backerName: user.name, backerEmail: user.email, status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now() });
+    const savedBack = await st.put("aw_back", backId, { uid: user.id, nomineeId: id, cat, note: text(body.note, 280), showName: body.showName === true, backerName: user.name, backerEmail: user.email, status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now() });
+    sheetPush(env, ctx, "back", [sheetRow("back", savedBack, { nomineeName: n.name })]);
     await upsertContact(st, env, ctx, user, "back", `${n.name} for ${CAT[cat].name}`);
     bust();
     return json({ ok: true, flagged: flags.length > 0 });
@@ -571,7 +594,7 @@ async function api(req, env, ctx, url, st, route) {
         nominees: t.nominees.map(n => ({ ...n, scores: scores[n.id] || {}, photo: n.hasPhoto ? `${BASE}/api/photo/${encodeURIComponent(n.id)}?v=${encodeURIComponent(n.photoAt || "")}` : null })),
         nominations: t.noms, backs: t.backs,
         users: users.map(u => ({ id: u.id, name: u.name, email: u.email, provider: u.provider, banned: !!u.banned, createdAt: u.createdAt, linkedin: u.linkedin, x: u.x })),
-        subscribers: subs.length, contacts: (await st.list("aw_contact")).length, audit: auditLog,
+        subscribers: subs.length, contacts: (await st.list("aw_contact")).length, sheet: !!(env.SHEET_WEBHOOK_URL && env.SHEET_TOKEN), audit: auditLog,
       });
     }
     if (route === "/admin/export" && req.method === "GET") {
@@ -658,6 +681,19 @@ async function api(req, env, ctx, url, st, route) {
         await st.put("aw_nominee", to, { ...B, x: B.x || A.x || "", company: B.company || A.company, role: B.role || A.role });
         await st.del("aw_nominee", from);
         return done({ from, to, moved: noms.length + backs.length });
+      }
+      if (a === "sheet.backfill") {
+        if (!env.SHEET_WEBHOOK_URL || !env.SHEET_TOKEN) return fail(400, "Google Sheet sync isn't set up (SHEET_WEBHOOK_URL + SHEET_TOKEN).");
+        const nominees = new Map((await st.list("aw_nominee")).map(n => [n.id, n]));
+        const sets = [
+          ["nomination", (await st.list("aw_nom")).map(r => sheetRow("nomination", r, { nomineeName: nominees.get(r.nomineeId)?.name, nomineeX: nominees.get(r.nomineeId)?.x }))],
+          ["back", (await st.list("aw_back")).map(r => sheetRow("back", r, { nomineeName: nominees.get(r.nomineeId)?.name }))],
+          ["contact", (await st.list("aw_contact")).map(r => sheetRow("contact", r))],
+          ["subscriber", (await st.list("aw_sub")).map(r => sheetRow("subscriber", r))],
+        ];
+        let sent = 0;
+        for (const [type, rows] of sets) for (let i = 0; i < rows.length; i += 200) { if (await sheetPush(env, null, type, rows.slice(i, i + 200).reverse())) sent += Math.min(200, rows.length - i); }
+        await audit(st, user, a, "sheet", { sent }); return json({ ok: true, sent });
       }
       if (a === "settings") {
         const next = { ...s };

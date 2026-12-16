@@ -132,7 +132,11 @@ function pane() {
     p.innerHTML = `<div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Via</th><th>LinkedIn</th><th>Joined</th><th></th></tr></thead><tbody>${D.users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.provider)}</td><td>${li(u.linkedin)}</td><td>${when(u.createdAt)}</td><td><button data-id="${esc(u.id)}" data-b="${u.banned ? "" : "1"}">${u.banned ? "Unban" : "Ban"}</button></td></tr>`).join("")}</tbody></table></div>`;
     p.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => act({ action: "user.ban", id: b.dataset.id, banned: !!b.dataset.b }));
   }
-  if (tab === "exports") p.innerHTML = `<div class="panel signin">${["contacts", "nominations", "nominees", "backs", "subscribers"].map(w => `<a class="btn sm" href="/awards/api/admin/export?what=${w}">${w[0].toUpperCase() + w.slice(1)} CSV</a>`).join("")}</div>`;
+  if (tab === "exports") {
+    p.innerHTML = `<div class="panel signin">${["contacts", "nominations", "nominees", "backs", "subscribers"].map(w => `<a class="btn sm" href="/awards/api/admin/export?what=${w}">${w[0].toUpperCase() + w.slice(1)} CSV</a>`).join("")}</div>
+    <div class="panel"><h3 style="font-size:28px">Google Sheet</h3><p>${D.sheet ? "Live sync is on. New nominations, backs, contacts and signups land in the sheet as they happen." : "Not connected. Set SHEET_WEBHOOK_URL and SHEET_TOKEN on the worker."}</p>${D.sheet ? `<button class="btn sm" id="backfill">Send everything to the sheet</button> <span id="bfmsg"></span>` : ""}</div>`;
+    document.getElementById("backfill")?.addEventListener("click", async e => { e.target.disabled = true; document.getElementById("bfmsg").textContent = "Sending…"; try { const r = await api("/admin/action", { action: "sheet.backfill" }); document.getElementById("bfmsg").textContent = `Sent ${r.sent} rows.`; } catch (err) { document.getElementById("bfmsg").textContent = err.message; } e.target.disabled = false; });
+  }
   if (tab === "audit") p.innerHTML = `<div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>${D.audit.map(a => `<tr><td>${when(a.updatedAt)}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.target)}</td><td><code>${esc(JSON.stringify(a.details))}</code></td></tr>`).join("") || `<tr><td colspan="5">No activity yet.</td></tr>`}</tbody></table></div>`;
 }
 async function load() { D = await api("/admin/data"); render(); }

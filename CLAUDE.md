@@ -44,7 +44,7 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 ## Built Dec 16 (PR awards-followups)
 - Sheet rows upsert by ID; admin approve/reject/edit/merge/ban re-syncs that nominee's rows (Nominee status column).
 - Emails via Resend on first nominee approval: nominators get a share kit, nominee gets "you've been nominated" if the optional nominee email was given. Needs `RESEND_API_KEY` (secret) + crackedgtm.ai verified in Resend. `EMAIL_FROM`, `EMAIL_REPLY_TO` optional.
-- Beehiiv: newsletter opt-ins POST to Beehiiv. Needs `BEEHIIV_API_KEY` (secret) + `BEEHIIV_PUBLICATION_ID`. Admin > Exports has a backfill button.
+- Beehiiv: newsletter opt-ins POST to Beehiiv publication "SuperEmployee's Newsletter" (`BEEHIIV_PUBLICATION_ID` set Dec 16). Site copy calls it the SuperEmployee newsletter. Needs `BEEHIIV_API_KEY` (secret) + `BEEHIIV_PUBLICATION_ID`. Admin > Exports has a backfill button.
 - Per-nominee share images: drawn on a canvas in admin.html when you approve/edit a nominee, stored as `aw_og`, served at `/awards/api/og/<slug>.png`; nominee pages get per-nominee og tags via HTMLRewriter. Default `awards/og.png` otherwise.
 
 ## Next up (not built)

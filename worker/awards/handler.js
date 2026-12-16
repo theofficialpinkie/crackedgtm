@@ -487,6 +487,7 @@ async function api(req, env, ctx, url, st, route) {
     if (myX === null) return fail(400, "Your X/Twitter handle doesn't look right.");
     if (why.length < 20) return fail(400, "Tell us the most cracked thing they ever did (a sentence or two).");
     if (body.notSelf !== true) return fail(400, "Confirm you're not nominating yourself.");
+    if (body.newsletter === true && !user.email && !validEmail(String(body.yourEmail || "").trim().toLowerCase())) return fail(400, "Add your email for the newsletter.");
     if (!user.email) {
       const em = String(body.yourEmail || "").trim().toLowerCase();
       if (validEmail(em)) { user.email = em.slice(0, 254); user.emailVerified = false; }

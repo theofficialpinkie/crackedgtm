@@ -41,14 +41,25 @@ ${ph ? `<image href="${esc(photo)}" x="30" y="18" width="160" height="230" prese
     if (me.providers.google) b.push(`<a class="btn alt" href="/awards/auth/google${q}">Sign in with Google</a>`);
     return b.length ? `<div class="signin">${b.join("")}</div>` : `<p class="callout">Sign-in isn't switched on yet. Check back soon.</p>`;
   }
-  function header(me) {
+  const STAR = `<svg viewBox="-12 -12 324 324" aria-hidden="true"><polygon points="150,5 178,70 240,25 225,100 295,90 245,145 300,185 230,195 260,265 190,230 170,295 140,235 90,285 90,215 15,235 60,170 5,130 75,110 40,45 110,70" fill="#e3170a" stroke="#0b0b0f" stroke-width="16" stroke-linejoin="round"/></svg>`;
+  function header(me, cfg) {
     const el = document.getElementById("bar");
     if (!el) return;
-    const right = me.user
-      ? `<span class="who">${me.user.picture ? `<img src="${esc(me.user.picture)}" alt="" referrerpolicy="no-referrer">` : ""}${esc(me.user.name || me.user.email)}</span>${me.admin ? `<a href="/awards/admin">Admin</a>` : ""}<a href="/awards/auth/logout">Sign out</a>`
-      : (me.providers.linkedin || me.providers.google) ? `<a href="/awards/auth/${me.providers.linkedin ? "linkedin" : "google"}?next=${encodeURIComponent(here())}">Sign in</a>` : "";
-    el.innerHTML = `<div class="wrap"><a class="logo" href="/awards/">Cracked Closers 2026</a><nav><a href="/awards/#leaderboard">Pecking order</a><a href="/">Cracked GTM</a>${right}<a class="btn sm" href="/awards/nominate">Nominate</a></nav></div>`;
-    if (!/\/awards\/(nominate|admin)/.test(location.pathname) && !document.querySelector(".fab")) document.body.insertAdjacentHTML("beforeend", `<a class="btn red fab" href="/awards/nominate">+ Nominate a closer</a>`);
+    const open = !cfg || cfg.nominationsOpen;
+    const msg = !cfg || cfg.phase === "nominations" ? (open ? "Nominations are open" : "Nominations are closed") : cfg.phase === "judging" ? "The crew is picking winners" : "The 2026 class is in";
+    const tick = [msg, "9 awards", "Founding AEs to CROs", "No self-noms", "Winners get cracked"].map(t => `<span>${esc(t)}</span><i aria-hidden="true">✸</i>`).join("");
+    const who = me.user
+      ? `<details class="acct"><summary>${me.user.picture ? `<img src="${esc(me.user.picture)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc((me.user.name || "?")[0])}</b>`}<span class="sr">Account</span></summary><div class="menu"><div class="nm">${esc(me.user.name || me.user.email)}</div>${me.admin ? `<a href="/awards/admin">Admin</a>` : ""}<a href="/awards/auth/logout">Sign out</a></div></details>`
+      : (me.providers.linkedin || me.providers.google) ? `<a class="signin-link" href="/awards/auth/${me.providers.linkedin ? "linkedin" : "google"}?next=${encodeURIComponent(here())}">Sign in</a>` : "";
+    const cta = open ? `<a class="navcta" href="/awards/nominate">Nominate<span aria-hidden="true"> →</span></a>` : `<a class="navcta" href="/awards/#leaderboard">See the board</a>`;
+    el.innerHTML = `
+<a class="ticker" href="${open ? "/awards/nominate" : "/awards/#leaderboard"}" aria-label="${esc(msg)}"><div class="track">${tick}${tick}${tick}${tick}</div></a>
+<nav class="nav wrap" aria-label="Awards">
+  <a class="brand" href="/awards/">${STAR}<span><b>Cracked Closers '26</b><small>by Cracked GTM</small></span></a>
+  <div class="links">${cfg && cfg.phase === "winners" ? `<a href="/awards/#winners">Winners</a>` : ""}<a href="/awards/#categories">Categories</a><a href="/awards/#leaderboard">Leaderboard</a><a href="/awards/#rules">Rules</a></div>
+  <div class="right">${who}${cta}</div>
+</nav>`;
+    if (!/\/awards\/(nominate|admin)/.test(location.pathname) && !document.querySelector(".fab") && open) document.body.insertAdjacentHTML("beforeend", `<a class="btn red fab" href="/awards/nominate">+ Nominate a closer</a>`);
   }
   // Cloudflare Turnstile, only when the Worker has it configured.
   let tsLoad = null;
@@ -61,5 +72,5 @@ ${ph ? `<image href="${esc(photo)}" x="30" y="18" width="160" height="230" prese
   }
   const SIGNIN_ERR = { expired: "That sign-in link expired. Try again.", failed: "Sign-in didn't go through. Try again.", unavailable: "That sign-in option isn't switched on yet." };
   window.CC = { esc, api, egg, miniEgg, signinButtons, header, turnstile, SIGNIN_ERR,
-    boot: async () => { const [me, cfg] = await Promise.all([api("/me"), api("/config")]); header(me); return { me, cfg }; } };
+    boot: async () => { const [me, cfg] = await Promise.all([api("/me"), api("/config")]); header(me, cfg); return { me, cfg }; } };
 })();

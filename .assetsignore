@@ -10,3 +10,4 @@ worker
 README-onboarding.md
 .dev.vars
 .wrangler
+CLAUDE.md

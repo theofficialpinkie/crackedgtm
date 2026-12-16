@@ -58,7 +58,7 @@ main .wrap{max-width:820px;padding-top:36px;padding-bottom:64px}
     <legend>About you</legend>
     <div class="two">
       <label>Your LinkedIn<input name="yourLinkedin" required placeholder="linkedin.com/in/you" inputmode="url" autocomplete="off"></label>
-      <label>Your email<input name="yourEmail" type="email" required maxlength="254" autocomplete="email"></label>
+      <label>Your email<input name="yourEmail" type="email" required maxlength="254" autocomplete="email" placeholder="you@company.com"></label>
     </div>
     <label class="check"><input type="checkbox" name="notSelf" required> I'm not nominating myself.</label>
     <label class="check"><input type="checkbox" name="showName"> Show my name on their page.</label>
@@ -87,8 +87,8 @@ CC.boot().then(({ me, cfg }) => {
   if (qs.get("li")) f.nomineeLinkedin.value = qs.get("li").slice(0, 200);
   // Remember "about you" on this device so a second nomination is instant.
   const ME = "cc_me";
-  try { const m = JSON.parse(localStorage.getItem(ME) || "null"); if (m) for (const k of ["yourEmail", "yourLinkedin"]) if (m[k]) f[k].value = m[k]; } catch {}
-  if (me.user) { if (me.user.email && !f.yourEmail.value) f.yourEmail.value = me.user.email; if (me.user.linkedin && !f.yourLinkedin.value) f.yourLinkedin.value = "linkedin.com/in/" + me.user.linkedin; }
+  try { const m = JSON.parse(localStorage.getItem(ME) || "null"); if (m) if (m.yourLinkedin) f.yourLinkedin.value = m.yourLinkedin; } catch {}
+  if (me.user) { if (me.user.linkedin && !f.yourLinkedin.value) f.yourLinkedin.value = "linkedin.com/in/" + me.user.linkedin; }
   // Guess their name from the LinkedIn link so there's one less thing to type.
   const guess = () => { if (f.nomineeName.value.trim()) return; const m = f.nomineeLinkedin.value.match(/linkedin\.com\/in\/([^/?#]+)/i); if (!m) return; let sl; try { sl = decodeURIComponent(m[1]); } catch { return; } const words = sl.replace(/-[0-9a-f]{5,}$/i, "").split(/[-_]+/).filter(w => /^[\p{L}]+$/u.test(w)); if (words.length >= 2 && words.length <= 4) f.nomineeName.value = words.map(w => w[0].toUpperCase() + w.slice(1)).join(" "); };
   f.nomineeLinkedin.addEventListener("input", guess); guess();
@@ -112,7 +112,7 @@ CC.boot().then(({ me, cfg }) => {
     }
     if (!f.notSelf.checked) { msg.className = "msg err"; msg.textContent = "Confirm you're not nominating yourself."; return; }
     if (!/^\S+@\S+\.\S+$/.test(f.yourEmail.value.trim())) { msg.className = "msg err"; msg.textContent = "Add your email."; f.yourEmail.focus(); return; }
-    try { localStorage.setItem(ME, JSON.stringify({ yourEmail: v.yourEmail || "", yourLinkedin: v.yourLinkedin })); } catch {}
+    try { localStorage.setItem(ME, JSON.stringify({ yourLinkedin: v.yourLinkedin })); } catch {}
     btn.disabled = true; msg.textContent = "Cracking…";
     try {
       const d = await api("/nominate", { ...v, notSelf: f.notSelf.checked, showName: f.showName.checked, newsletter: f.newsletter.checked, turnstile: ts.token() });

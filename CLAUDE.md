@@ -45,4 +45,4 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 - Site-wide link preview image is `awards/og.png` (all pages). Next: per-nominee share images (egg + name + category).
 - Emails to nominees ("you've been nominated", "you made the shortlist") via Resend.
 - Clay webhook for contacts; newsletter tool hookup (ask which tool).
-- Nomination deadline date in the ticker once Khaled picks one.
+- Nominations auto-close Dec 31, 2026 11:59pm PT (`NOMINATIONS_CLOSE_AT` overrides; shown in ticker + rules).

@@ -1,4 +1,4 @@
-// Cracked Closers 2026 awards at crackedgtm.ai/awards
+// Cracked Closers awards at crackedgtm.ai/awards
 //
 // Public pages are static files in /awards. This handler adds sign-in (Google + LinkedIn),
 // nominations, backs, the leaderboard, "claim your egg" headshots, newsletter opt-ins and the admin queue.
@@ -225,7 +225,7 @@ async function syncNominees(st, env, ctx, ids) {
 
 /* ---------- email (Resend) ---------- */
 const escH = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const mailShell = body => `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;color:#0b0b0f"><div style="background:#e3170a;color:#ffd400;font:bold 22px Arial;padding:16px 20px;border:3px solid #0b0b0f">CRACKED CLOSERS '26</div><div style="padding:20px;border:3px solid #0b0b0f;border-top:0;background:#fff8e1;font-size:16px;line-height:1.5">${body}</div><p style="font-size:12px;color:#666;padding:8px 2px">Presented by <a href="https://crackedgtm.ai" style="color:#666">Cracked GTM</a>. Nominations close Dec 31.</p></div>`;
+const mailShell = body => `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;color:#0b0b0f"><div style="background:#e3170a;color:#ffd400;font:bold 22px Arial;padding:16px 20px;border:3px solid #0b0b0f">CRACKED CLOSERS</div><div style="padding:20px;border:3px solid #0b0b0f;border-top:0;background:#fff8e1;font-size:16px;line-height:1.5">${body}</div><p style="font-size:12px;color:#666;padding:8px 2px">Presented by <a href="https://crackedgtm.ai" style="color:#666">Cracked GTM</a>. Nominations close Dec 31.</p></div>`;
 const btn = (href, label) => `<p><a href="${escH(href)}" style="display:inline-block;background:#ffd400;color:#0b0b0f;border:3px solid #0b0b0f;padding:10px 18px;font-weight:bold;text-decoration:none">${escH(label)}</a></p>`;
 export async function sendEmail(env, { to, subject, html }) {
   if (!env.RESEND_API_KEY || !to) return false;
@@ -244,9 +244,9 @@ async function notifyApproved(st, env, id) {
   const page = `https://crackedgtm.ai${BASE}/n/${encodeURIComponent(id)}`;
   const noms = (await st.list("aw_nom")).filter(x => x.nomineeId === id && x.status !== "rejected");
   const awards = [...new Set(noms.map(x => CAT[x.cat]?.name).filter(Boolean))];
-  const award = awards.join(" and ") || "Cracked Closers 2026";
+  const award = awards.join(" and ") || "Cracked Closers";
   const first = String(n.name || "").split(" ")[0] || "you";
-  const li = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`I nominated ${n.name} for ${award} at Cracked Closers '26. Back them here: ${page}`)}`;
+  const li = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`I nominated ${n.name} for ${award} at Cracked Closers. Back them here: ${page}`)}`;
   const sent = new Set();
   for (const x of noms) {
     const to = String(x.nominatorEmail || "").toLowerCase();
@@ -254,7 +254,7 @@ async function notifyApproved(st, env, id) {
     sent.add(to);
     await sendEmail(env, { to, subject: `${n.name} is live for ${award}`, html: mailShell(`<p>Your nominee is on the board.</p><p><b>${escH(n.name)}</b> is up for <b>${escH(award)}</b>.</p><p>They need 2 backers to show on the leaderboard. Share their page and tag them.</p>${btn(page, "See their page")}${btn(li, "Share on LinkedIn")}`) });
   }
-  if (n.email) await sendEmail(env, { to: n.email, subject: `You've been nominated for ${award}`, html: mailShell(`<p>${escH(first)}, someone thinks you're cracked.</p><p>You've been nominated for <b>${escH(award)}</b> at Cracked Closers '26.</p><p>Get your people to back you. The more backers, the higher you climb.</p>${btn(page, "See your page")}<p>Claim your egg on that page to put your headshot in it.</p>`) });
+  if (n.email) await sendEmail(env, { to: n.email, subject: `You've been nominated for ${award}`, html: mailShell(`<p>${escH(first)}, someone thinks you're cracked.</p><p>You've been nominated for <b>${escH(award)}</b> at Cracked Closers.</p><p>Get your people to back you. The more backers, the higher you climb.</p>${btn(page, "See your page")}<p>Claim your egg on that page to put your headshot in it.</p>`) });
 }
 
 /* ---------- Beehiiv ---------- */
@@ -416,8 +416,8 @@ export async function handleAwards(req, env, ctx, url, st) {
     const n = id ? await st.get("aw_nominee", id) : null;
     if (!n || n.status !== "approved") return res;
     const noms = (await st.list("aw_nom")).filter(x => x.nomineeId === id && x.status !== "rejected");
-    const award = [...new Set(noms.map(x => CAT[x.cat]?.name).filter(Boolean))].join(" and ") || "Cracked Closers 2026";
-    const title = `Back ${n.name} for ${award}`, desc = `${n.name}${n.role ? `, ${n.role}` : ""}${n.company ? ` at ${n.company}` : ""}, is nominated for ${award} at Cracked Closers '26. Back them.`;
+    const award = [...new Set(noms.map(x => CAT[x.cat]?.name).filter(Boolean))].join(" and ") || "Cracked Closers";
+    const title = `Back ${n.name} for ${award}`, desc = `${n.name}${n.role ? `, ${n.role}` : ""}${n.company ? ` at ${n.company}` : ""}, is nominated for ${award} at Cracked Closers. Back them.`;
     const img = n.ogAt ? `https://crackedgtm.ai${BASE}/api/og/${encodeURIComponent(id)}.png?v=${encodeURIComponent(n.ogAt)}` : null;
     const url2 = `https://crackedgtm.ai${BASE}/n/${encodeURIComponent(id)}`;
     const set = (sel, v) => ({ element: el => el.setAttribute("content", v) });
@@ -425,7 +425,7 @@ export async function handleAwards(req, env, ctx, url, st) {
       .on('meta[property="og:title"]', set(0, title)).on('meta[name="twitter:title"]', set(0, title))
       .on('meta[property="og:description"]', set(0, desc)).on('meta[name="twitter:description"]', set(0, desc))
       .on('meta[property="og:url"]', set(0, url2))
-      .on("title", { element: el => el.setInnerContent(`${title} | Cracked Closers 2026`) });
+      .on("title", { element: el => el.setInnerContent(`${title} | Cracked Closers`) });
     if (img) rw = rw.on('meta[property="og:image"]', set(0, img)).on('meta[name="twitter:image"]', set(0, img));
     return rw.transform(res);
   }
@@ -578,7 +578,7 @@ async function api(req, env, ctx, url, st, route) {
     if (xh === null) return fail(400, "Their X link doesn't look right.");
     if (String(body.yourLinkedin || "").trim() && !myLi) return fail(400, "Your LinkedIn link doesn't look right (linkedin.com/in/...).");
     if (myX === null) return fail(400, "Your X/Twitter handle doesn't look right.");
-    if (why.length < 20) return fail(400, "Tell us the most cracked thing they ever did (a sentence or two).");
+    if (why.length < 20) return fail(400, "Tell us why you're cracking them (a sentence or two).");
     if (body.notSelf !== true) return fail(400, "Confirm you're not nominating yourself.");
 
     if (!user.email) {

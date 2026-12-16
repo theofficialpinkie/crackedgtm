@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Admin | Cracked Closers 2026</title>
+<title>Admin | Cracked Closers</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ td button.ok{background:#b9f6ca}td button.no{background:#ffcdd2}
 </style>
 </head>
 <body>
-<div class="bar" id="bar"><nav class="nav wrap"><a class="brand" href="/awards/"><span><b>Cracked Closers '26</b><small>by Cracked GTM</small></span></a></nav></div>
+<div class="bar" id="bar"><nav class="nav wrap"><a class="brand" href="/awards/"><span><b>Cracked Closers</b><small>by Cracked GTM</small></span></a></nav></div>
 <main><div class="wrap" id="main"><div class="panel">Loading…</div></div></main>
 <script src="/awards/awards.js"></script>
 <script>
@@ -154,10 +154,10 @@ async function makeOg(id, quiet) {
     const cat = D.cats.find(c => c.slug === best) || D.cats[0];
     const W = 1200, H = 630, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
     g.fillStyle = "#e3170a"; g.fillRect(0, 0, W, H);
-    g.save(); g.translate(900, 330); g.fillStyle = "#ffd400"; for (let k = 0; k < 26; k++) { g.rotate(Math.PI * 2 / 26); g.beginPath(); g.moveTo(0, 0); g.lineTo(1400, -60); g.lineTo(1400, 60); g.closePath(); g.fill(); } g.restore();
+    g.save(); g.translate(905, 350); g.rotate(-0.1); g.beginPath(); for (let k = 0; k < 28; k++) { const r = k % 2 ? 205 : 285, a = Math.PI * k / 14; g.lineTo(r * Math.cos(a), r * Math.sin(a)); } g.closePath(); g.fillStyle = "#0b0b0f"; g.translate(10, 10); g.fill(); g.translate(-10, -10); g.fillStyle = "#fff8e1"; g.fill(); g.lineWidth = 8; g.strokeStyle = "#0b0b0f"; g.stroke(); g.restore();
     g.fillStyle = "rgba(0,0,0,.16)"; for (let y = 0; y < H; y += 16) for (let x = 0; x < W; x += 16) { g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); }
     g.fillStyle = "#ffd400"; g.fillRect(0, 0, W, 56); g.fillStyle = "#0b0b0f"; g.fillRect(0, 56, W, 6);
-    g.font = "34px Bangers"; g.textBaseline = "middle"; g.fillText("CRACKED CLOSERS '26  ✸  NOMINEE  ✸  BACK THEM AT CRACKEDGTM.AI/AWARDS", 24, 30);
+    g.font = "34px Bangers"; g.textBaseline = "middle"; g.fillText("CRACKED CLOSERS  ✸  NOMINEE  ✸  BACK THEM AT CRACKEDGTM.AI/AWARDS", 24, 30);
     const svg = CC.egg({ cape: cat.cape }); const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="260" '));
     await img.decode(); const eh = 400, ew = eh * (img.naturalWidth || 1) / (img.naturalHeight || 1);
     g.save(); g.translate(905, 355); g.rotate(0.12); g.drawImage(img, -ew / 2, -eh / 2, ew, eh); g.restore();

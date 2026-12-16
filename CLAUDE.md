@@ -20,7 +20,7 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 **Product decisions (keep these)**
 - Comic-book superhero look: Bangers + Inter, red `#e3170a`, yellow `#ffd400`, navy `#0b1b4d`, black `#0b0b0f`, cream `#fff8e1`, thick black borders, hard drop shadows, halftone dots. Winners become superhero **eggs** (not cards).
 - Top bar modeled on Cosign/Webbys: scrolling yellow ticker, red starburst + "Cracked Closers '26 / by Cracked GTM", tabs (Categories, Leaderboard, Rules, Winners when live), Sign in, red "Nominate →".
-- **No sign-up to nominate or back.** Form asks for the nominee's LinkedIn, title and company (required), X (optional), name, award, and "What's the most cracked thing they ever did?"; plus the nominator's LinkedIn and email (both required; name guessed from the slug; newsletter is an opt-in checkbox). Backers: LinkedIn only. Identity = LinkedIn (`aw_user` id `li:<slug>`); contacts keyed by email, else `li:<slug>`. Sign-in (LinkedIn/X) is only for admin and claim-your-egg.
+- **No sign-up to nominate or back.** Form asks for the nominee's LinkedIn, title and company (required), X (optional), name, award, and "Why are you cracking them?"; plus the nominator's LinkedIn and email (both required; name guessed from the slug; newsletter is an opt-in checkbox). Backers: LinkedIn only. Identity = LinkedIn (`aw_user` id `li:<slug>`); contacts keyed by email, else `li:<slug>`. Sign-in (LinkedIn/X) is only for admin and claim-your-egg.
 - Hero has ONE big "Nominate a closer" button. No paste-a-LinkedIn box. Nominating must stay dead simple.
 - Four awards only (Dec 16): Founder-Led Sales GOAT (OG Egg), AE of the Year (Hard Boiled), SDR of the Year (Scrambler), Sales Leader of the Year (The Yolkfather; Head of Sales, VP or CRO). Plain "X of the Year" names; egg puns live in the badges. Puns in headings ("Pick your egg", "How it cracks", "No rotten eggs", "The pecking order", "The trophy is an egg."); forms and errors stay plain.
 - Anti-gaming (no sign-in): one nomination per LinkedIn per award; one back per network per nominee per award; self-noms blocked (LinkedIn match, name match vs sign-in, claimed egg); soft flags held for review; new nominees private until admin approves; 2+ backers to show on the board; rate limits; Origin check; Turnstile; `AWARDS_CLOSED=1` kill switch.
@@ -50,4 +50,6 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 ## Next up (not built)
 - Clay webhook for contacts.
 - Nominations auto-close Dec 31, 2026 11:59pm PT (`NOMINATIONS_CLOSE_AT` overrides; shown in ticker + rules).
+- Branding is just "Cracked Closers" (no '26 / 2026 in names). No radiating sunburst rays anywhere (read as Rising Sun flag); use halftone dots + jagged comic starbursts.
+- Luma: luma.com/j6k0xpy4 (private/unlisted, asks LinkedIn + X required).
 - Award show Fri Jan 22, 2027, in SF + livestream. Winners get a golden omelette trophy + a real omelette cooked by Khaled. RSVP button uses `AWARDS_SHOW_URL` (Luma link, var).

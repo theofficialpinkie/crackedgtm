@@ -38,8 +38,6 @@
   <form class="f" id="backForm" method="dialog" novalidate>
     <h2 id="dlgTitle">Back them</h2>
     <div id="whoFields" class="f" style="display:grid;gap:12px">
-      <label>Your name<input name="yourName" maxlength="80" autocomplete="name"></label>
-      <label>Your email<input name="yourEmail" type="email" maxlength="254" autocomplete="email"></label>
       <label>Your LinkedIn<input name="yourLinkedin" placeholder="linkedin.com/in/you" inputmode="url" autocomplete="off"></label>
     </div>
     <label><span>Why them? <span class="hint">optional, 280 characters</span></span><textarea name="note" maxlength="280"></textarea></label>
@@ -109,7 +107,7 @@ const dlg = document.getElementById("dlg"), bf = document.getElementById("backFo
 function openBack(cat) {
   backCat = cat; bf.reset(); dmsg.textContent = "";
   document.getElementById("whoFields").hidden = !!me.user;
-  try { const m = JSON.parse(localStorage.getItem("cc_me") || "null"); if (m) for (const k of ["yourName", "yourEmail", "yourLinkedin"]) if (m[k]) bf[k].value = m[k]; } catch {}
+  try { const m = JSON.parse(localStorage.getItem("cc_me") || "null"); if (m) if (m.yourLinkedin) bf.yourLinkedin.value = m.yourLinkedin; } catch {}
   document.getElementById("dlgTitle").textContent = "Back " + n.name + " for " + (cfg.cats.find(c => c.slug === cat)?.name || "");
   ts ||= CC.turnstile(me, document.getElementById("ts"));
   dlg.showModal();
@@ -117,8 +115,8 @@ function openBack(cat) {
 document.getElementById("cancel").addEventListener("click", () => dlg.close());
 bf.addEventListener("submit", async e => {
   e.preventDefault(); dmsg.className = "msg"; dmsg.textContent = "Backing…";
-  const who = { yourName: bf.yourName.value, yourEmail: bf.yourEmail.value, yourLinkedin: bf.yourLinkedin.value };
-  if (!me.user) { if (who.yourName.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(who.yourEmail) || !/linkedin\.com\/in\//i.test(who.yourLinkedin)) { dmsg.className = "msg err"; dmsg.textContent = "Add your name, email and LinkedIn link."; return; } try { localStorage.setItem("cc_me", JSON.stringify({ ...JSON.parse(localStorage.getItem("cc_me") || "{}"), ...who })); } catch {} }
+  const who = { yourLinkedin: bf.yourLinkedin.value };
+  if (!me.user) { if (!/linkedin\.com\/in\//i.test(who.yourLinkedin)) { dmsg.className = "msg err"; dmsg.textContent = "Add your LinkedIn link."; return; } try { localStorage.setItem("cc_me", JSON.stringify({ ...JSON.parse(localStorage.getItem("cc_me") || "{}"), ...who })); } catch {} }
   try { await api("/back", { handle: n.handle, category: backCat, note: bf.note.value, showName: bf.showName.checked, turnstile: ts.token(), ...who }); dlg.close(); load(); }
   catch (err) { dmsg.className = "msg err"; dmsg.textContent = err.message; ts.reset(); }
 });

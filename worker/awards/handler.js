@@ -150,11 +150,12 @@ async function subscribe(st, env, ctx, email, name, source) {
 
 /* ---------- contacts: one row per person who nominated or backed ---------- */
 async function upsertContact(st, env, ctx, user, action, detail) {
-  if (!user?.email) return;
-  const email = String(user.email).toLowerCase();
-  const had = await st.get("aw_contact", email);
-  const sub = await st.get("aw_sub", email);
-  const c = await st.put("aw_contact", email, {
+  const email = String(user?.email || "").toLowerCase();
+  const key = email || (user?.linkedin ? "li:" + user.linkedin : "");
+  if (!key) return;
+  const had = await st.get("aw_contact", key);
+  const sub = email ? await st.get("aw_sub", email) : null;
+  const c = await st.put("aw_contact", key, {
     email, name: user.name || had?.name || "", linkedin: user.linkedin || had?.linkedin || "", x: user.x || had?.x || "",
     provider: user.provider, uid: user.id,
     nominations: (had?.nominations || 0) + (action === "nominate" ? 1 : 0), backs: (had?.backs || 0) + (action === "back" ? 1 : 0),
@@ -165,20 +166,23 @@ async function upsertContact(st, env, ctx, user, action, detail) {
     body: JSON.stringify({ email: c.email, name: c.name, linkedin: c.linkedin ? `https://www.linkedin.com/in/${c.linkedin}` : "", x: c.x, action, detail, nominations: c.nominations, backs: c.backs, newsletter: c.newsletter, source: "cracked-closers" }) }).catch(() => {}));
 }
 
-/* ---------- no-sign-in actor: name + email + LinkedIn typed on the form ---------- */
+/* ---------- no-sign-in actor: just a LinkedIn link (email optional, for the newsletter) ---------- */
+export function nameFromSlug(slug) {
+  const w = String(slug || "").replace(/-[0-9a-f]{5,}$/i, "").split(/[-_]+/).filter(x => /^[\p{L}]+$/u.test(x));
+  return w.length ? w.slice(0, 4).map(x => x[0].toUpperCase() + x.slice(1)).join(" ") : String(slug || "");
+}
 async function formActor(st, body) {
-  const name = line(body.yourName, 80);
-  const email = String(body.yourEmail || "").trim().toLowerCase().slice(0, 254);
   const li = linkedinSlug(body.yourLinkedin);
-  const xh = xHandle(body.yourX);
-  if (name.length < 2) throw { status: 400, error: "Add your name." };
-  if (!validEmail(email)) throw { status: 400, error: "Add a real email so we can reach you." };
   if (!li) throw { status: 400, error: "Add your LinkedIn link (linkedin.com/in/...)." };
+  const em = String(body.yourEmail || "").trim().toLowerCase().slice(0, 254);
+  if (em && !validEmail(em)) throw { status: 400, error: "That email doesn't look right." };
+  const xh = xHandle(body.yourX);
   if (xh === null) throw { status: 400, error: "Your X link doesn't look right." };
-  const id = "e:" + email;
+  const id = "li:" + li;
   const prev = await st.get("aw_user", id);
-  if (prev?.banned) throw { status: 403, error: "This email can't submit." };
-  const u = { provider: "form", sub: email, email, emailVerified: false, name, picture: "", linkedin: li, x: xh || prev?.x || "", createdAt: prev?.createdAt || now(), banned: false };
+  if (prev?.banned) throw { status: 403, error: "This LinkedIn can't submit." };
+  const name = line(body.yourName, 80) || prev?.name || nameFromSlug(li);
+  const u = { provider: "form", sub: li, email: em || prev?.email || "", emailVerified: false, name, picture: "", linkedin: li, x: xh || prev?.x || "", createdAt: prev?.createdAt || now(), banned: false };
   await st.put("aw_user", id, u);
   return { id, ...u };
 }
@@ -485,8 +489,7 @@ async function api(req, env, ctx, url, st, route) {
     if (body.notSelf !== true) return fail(400, "Confirm you're not nominating yourself.");
     if (!user.email) {
       const em = String(body.yourEmail || "").trim().toLowerCase();
-      if (!validEmail(em)) return fail(400, "Add your email so we can reach you about the awards.");
-      user.email = em.slice(0, 254); user.emailVerified = false;
+      if (validEmail(em)) { user.email = em.slice(0, 254); user.emailVerified = false; }
     }
     const myLiAll = myLi || user.linkedin || "";
 

@@ -14,15 +14,16 @@ Cloudflare Worker (`dry-bird-b050`) + static assets from the repo root. **Every 
 Public awards site for sales people and sales leaders, run by Cracked GTM (Khaled + Priyanka).
 
 **Code**
-- `worker/awards/handler.js`: categories (`CATS`), Google + LinkedIn OIDC sign-in, sessions, nominate, back, leaderboard, nominee API, claim-your-egg headshots, newsletter, contacts, admin actions, CSV exports. Data kinds: `aw_user, aw_sess, aw_oauth, aw_nominee, aw_nom, aw_back, aw_photo, aw_sub, aw_contact, aw_setting, aw_audit, aw_rate`.
+- `worker/awards/handler.js`: categories (`CATS`), LinkedIn OIDC + X OAuth2 (PKCE) sign-in (Google only as hidden fallback), sessions, nominate, back, leaderboard, nominee API, claim-your-egg headshots, newsletter, contacts, admin actions, CSV exports. Data kinds: `aw_user, aw_sess, aw_oauth, aw_nominee, aw_nom, aw_back, aw_photo, aw_sub, aw_contact, aw_setting, aw_audit, aw_rate`.
 - `awards/`: `index.html` (landing + leaderboard + newsletter), `nominate.html`, `nominee.html` (served at `/awards/n/<linkedin-slug>`), `admin.html`, shared `awards.css` and `awards.js` (egg SVGs, header, API, Turnstile).
 
 **Product decisions (keep these)**
 - Comic-book superhero look: Bangers + Inter, red `#e3170a`, yellow `#ffd400`, navy `#0b1b4d`, black `#0b0b0f`, cream `#fff8e1`, thick black borders, hard drop shadows, halftone dots. Winners become superhero **eggs** (not cards).
 - Top bar modeled on Cosign/Webbys: scrolling yellow ticker, red starburst + "Cracked Closers '26 / by Cracked GTM", tabs (Categories, Leaderboard, Rules, Winners when live), Sign in, red "Nominate →".
-- Hero has ONE big "Nominate a closer" button. No paste-a-LinkedIn box. Nominating must stay dead simple: 5 required fields (their LinkedIn, name, category, why, relationship + not-self box); everything else optional under "Add more details".
-- Categories are plain "X of the Year" names; egg puns live in the badges: Founding AE (Golden Yolk), AE (Hard Boiled), SDR (Scrambler), GTM Engineer (Egghead), Rookie (Fresh Cracked), Sales Manager (Mother Hen), Sales Leader = Head of Sales/VP (The Yolkfather), CRO (Eggsecutive), Founder-Led Sales GOAT (OG Egg). Puns in headings ("Pick your egg", "How it cracks", "No rotten eggs", "The pecking order", "Winners get cracked"); forms and errors stay plain.
-- Anti-gaming: sign-in required; one nomination per person per category; self-noms blocked (LinkedIn match, name match vs sign-in, claimed egg); soft flags held for review; new nominees private until admin approves; 2+ backers to show on the board; rate limits; Origin check; Turnstile; `AWARDS_CLOSED=1` kill switch.
+- **No sign-up to nominate or back.** Form asks for the nominee's LinkedIn + X (both required), name, award, and "What's the most cracked thing they ever did?"; plus the nominator's name, email and LinkedIn (X optional). Identity = email (`aw_user` id `e:<email>`). Sign-in (LinkedIn/X) is only for admin and claim-your-egg.
+- Hero has ONE big "Nominate a closer" button. No paste-a-LinkedIn box. Nominating must stay dead simple.
+- Categories are plain "X of the Year" names; egg puns live in the badges: Founding AE (Golden Yolk), AE (Hard Boiled), SDR (Scrambler), GTM Engineer (Egghead), Rookie (Fresh Cracked), Sales Manager (Mother Hen), Sales Leader = Head of Sales/VP (The Yolkfather), CRO (Eggsecutive), Founder-Led Sales GOAT (OG Egg). Puns in headings ("Pick your egg", "How it cracks", "No rotten eggs", "The pecking order", "The trophy is an egg."); forms and errors stay plain.
+- Anti-gaming (no sign-in): one nomination per email per award; one back per network per nominee per award; self-noms blocked (LinkedIn match, name match vs sign-in, claimed egg); soft flags held for review; new nominees private until admin approves; 2+ backers to show on the board; rate limits; Origin check; Turnstile; `AWARDS_CLOSED=1` kill switch.
 - Every nominator/backer email is saved as a contact (`aw_contact`), exportable, optional `CONTACTS_WEBHOOK_URL`. Newsletter only for people who tick the box.
 - Headshots only via LinkedIn claim (admin approves) or admin upload; copied into our storage. Never hotlink LinkedIn images. Unclaimed nominees show a plain egg.
 - Write copy in Khaled's voice: short, punchy, direct. No corporate filler.
@@ -35,6 +36,7 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 - [x] Turnstile widget "Cracked Closers" for crackedgtm.ai, created in **Khaled@crackedgtm.ai's** Cloudflare account (no Turnstile access in Priyanka's). Site key `0x4AAAAAAAGx3Ho2-eCYfMdPv`.
 - [x] Worker `dry-bird-b050` lives in **Priyanka@feedz.co's** Cloudflare account. Set: `AWARDS_ADMIN_EMAILS` (khaled@crackedgtm.ai; add Priyanka), `TURNSTILE_SITE_KEY`, `LINKEDIN_CLIENT_ID`, `AWARDS_SALT` (secret).
 - [x] Existing API keys/tokens on the worker converted from plain Variables to Secrets. Rotate OpenAI + Kalpa keys (they were exposed in plain text).
+- [ ] X sign-in: create X developer app (OAuth 2.0 confidential client, callback `https://crackedgtm.ai/awards/auth/x/callback`), buy pay-per-use credits, set `X_CLIENT_ID` (var) + `X_CLIENT_SECRET` (secret).
 - [ ] **Khaled pastes** as Secrets: `LINKEDIN_CLIENT_SECRET` (LinkedIn app > Auth), `TURNSTILE_SECRET` (Turnstile widget page).
 - [ ] Merge PR #6 (deploys). Test sign-in, nominate, admin on production.
 

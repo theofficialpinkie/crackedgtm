@@ -34,11 +34,13 @@ ${ph ? `<image href="${esc(photo)}" x="30" y="18" width="160" height="230" prese
     return `<svg class="av" viewBox="0 0 52 60" aria-hidden="true"><defs><clipPath id="${id}"><path d="${E}"/></clipPath></defs><path d="${E}" fill="#fffdf4"/>${ph ? `<image href="${esc(photo)}" x="3" y="3" width="46" height="55" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>` : `<path d="M8 27 Q26 21 44 27 L42 34 Q26 30 10 34 Z" fill="#0b1b4d"/><text x="26" y="50" text-anchor="middle" font-family="Bangers,Impact" font-size="14" fill="#e3170a">${esc(ini)}</text>`}<path d="M12 13 L17 18 L21 14 L25 19 L29 14 L33 19 L38 14" fill="none" stroke="#0b0b0f" stroke-width="2.5" stroke-linejoin="round"/><path d="${E}" fill="none" stroke="#0b0b0f" stroke-width="3"/></svg>`;
   }
   const here = () => location.pathname + location.search;
+  const firstProvider = me => me.providers.linkedin ? "linkedin" : me.providers.x ? "x" : me.providers.google ? "google" : "";
   function signinButtons(me, next = here()) {
     const q = "?next=" + encodeURIComponent(next);
     const b = [];
     if (me.providers.linkedin) b.push(`<a class="btn" href="/awards/auth/linkedin${q}">Sign in with LinkedIn</a>`);
-    if (me.providers.google) b.push(`<a class="btn alt" href="/awards/auth/google${q}">Sign in with Google</a>`);
+    if (me.providers.x) b.push(`<a class="btn alt" href="/awards/auth/x${q}">Sign in with X</a>`);
+    if (me.providers.google && !me.providers.linkedin && !me.providers.x) b.push(`<a class="btn alt" href="/awards/auth/google${q}">Sign in with Google</a>`);
     return b.length ? `<div class="signin">${b.join("")}</div>` : `<p class="callout">Sign-in isn't switched on yet. Check back soon.</p>`;
   }
   const STAR = `<svg viewBox="-12 -12 324 324" aria-hidden="true"><polygon points="150,5 178,70 240,25 225,100 295,90 245,145 300,185 230,195 260,265 190,230 170,295 140,235 90,285 90,215 15,235 60,170 5,130 75,110 40,45 110,70" fill="#e3170a" stroke="#0b0b0f" stroke-width="16" stroke-linejoin="round"/></svg>`;
@@ -47,10 +49,10 @@ ${ph ? `<image href="${esc(photo)}" x="30" y="18" width="160" height="230" prese
     if (!el) return;
     const open = !cfg || cfg.nominationsOpen;
     const msg = !cfg || cfg.phase === "nominations" ? (open ? "Nominations are open" : "Nominations are closed") : cfg.phase === "judging" ? "The crew is picking winners" : "The 2026 class is in";
-    const tick = [msg, "9 awards", "Founding AEs to CROs", "No self-noms", "Winners get cracked"].map(t => `<span>${esc(t)}</span><i aria-hidden="true">✸</i>`).join("");
+    const tick = [msg, "9 awards", "Founding AEs to CROs", "No self-noms", "The trophy is an egg"].map(t => `<span>${esc(t)}</span><i aria-hidden="true">✸</i>`).join("");
     const who = me.user
       ? `<details class="acct"><summary>${me.user.picture ? `<img src="${esc(me.user.picture)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc((me.user.name || "?")[0])}</b>`}<span class="sr">Account</span></summary><div class="menu"><div class="nm">${esc(me.user.name || me.user.email)}</div>${me.admin ? `<a href="/awards/admin">Admin</a>` : ""}<a href="/awards/auth/logout">Sign out</a></div></details>`
-      : (me.providers.linkedin || me.providers.google) ? `<a class="signin-link" href="/awards/auth/${me.providers.linkedin ? "linkedin" : "google"}?next=${encodeURIComponent(here())}">Sign in</a>` : "";
+      : "";
     const cta = open ? `<a class="navcta" href="/awards/nominate">Nominate<span aria-hidden="true"> →</span></a>` : `<a class="navcta" href="/awards/#leaderboard">See the board</a>`;
     el.innerHTML = `
 <a class="ticker" href="${open ? "/awards/nominate" : "/awards/#leaderboard"}" aria-label="${esc(msg)}"><div class="track">${tick}${tick}${tick}${tick}</div></a>
@@ -71,6 +73,6 @@ ${ph ? `<image href="${esc(photo)}" x="30" y="18" width="160" height="230" prese
     return { token: () => tok, reset: () => { tok = ""; if (wid !== null) window.turnstile.reset(wid); } };
   }
   const SIGNIN_ERR = { expired: "That sign-in link expired. Try again.", failed: "Sign-in didn't go through. Try again.", unavailable: "That sign-in option isn't switched on yet." };
-  window.CC = { esc, api, egg, miniEgg, signinButtons, header, turnstile, SIGNIN_ERR,
+  window.CC = { esc, api, egg, miniEgg, signinButtons, header, turnstile, SIGNIN_ERR, firstProvider,
     boot: async () => { const [me, cfg] = await Promise.all([api("/me"), api("/config")]); header(me, cfg); return { me, cfg }; } };
 })();

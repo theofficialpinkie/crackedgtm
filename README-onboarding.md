@@ -64,7 +64,8 @@ Pages: `/awards/` (landing + live leaderboard + newsletter), `/awards/nominate`,
 |---|---|
 | `AWARDS_ADMIN_EMAILS` | Comma-separated emails allowed into `/awards/admin`. Must match the email you sign in with. |
 | `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET` | linkedin.com/developers > Create app > Products: add **Sign In with LinkedIn using OpenID Connect**. Auth tab > Authorized redirect URL: `https://crackedgtm.ai/awards/auth/linkedin/callback` |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | console.cloud.google.com > APIs & Services > Credentials > OAuth client ID (Web). Redirect URI: `https://crackedgtm.ai/awards/auth/google/callback`. Consent screen scopes: openid, email, profile. |
+| `X_CLIENT_ID` / `X_CLIENT_SECRET` | developer.x.com > Projects & Apps > your app > User authentication settings: OAuth 2.0, type **Web App (confidential client)**, permissions Read, callback `https://crackedgtm.ai/awards/auth/x/callback`, website `https://crackedgtm.ai`. Keys & tokens tab > OAuth 2.0 Client ID and Client Secret. Needs X API pay-per-use credits (each sign-in is one profile read). X doesn't share emails, so X users type theirs once on the form. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional fallback; hidden whenever LinkedIn or X is on.  console.cloud.google.com > APIs & Services > Credentials > OAuth client ID (Web). Redirect URI: `https://crackedgtm.ai/awards/auth/google/callback`. Consent screen scopes: openid, email, profile. |
 | `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET` | Cloudflare dashboard > Turnstile > Add widget for crackedgtm.ai. Bot check on every write. Strongly recommended before sharing the link. |
 | `AWARDS_SALT` | Any long random string. Used to hash IPs (raw IPs are never stored). |
 

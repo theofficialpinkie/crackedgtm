@@ -37,6 +37,11 @@
 <dialog id="dlg">
   <form class="f" id="backForm" method="dialog" novalidate>
     <h2 id="dlgTitle">Back them</h2>
+    <div id="whoFields" class="f" style="display:grid;gap:12px">
+      <label>Your name<input name="yourName" maxlength="80" autocomplete="name"></label>
+      <label>Your email<input name="yourEmail" type="email" maxlength="254" autocomplete="email"></label>
+      <label>Your LinkedIn<input name="yourLinkedin" placeholder="linkedin.com/in/you" inputmode="url" autocomplete="off"></label>
+    </div>
     <label>Why them? <span class="hint">optional, 280 characters</span><textarea name="note" maxlength="280"></textarea></label>
     <label class="check"><input type="checkbox" name="showName"> Show my name on their page.</label>
     <div id="ts"></div>
@@ -87,7 +92,7 @@ async function load() {
         <a target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(link)}">Share on X</a>
         <a target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}">Share on LinkedIn</a></div>
       <div class="cats">${catRows}</div>
-      ${me.user ? "" : `<p style="margin-top:16px;font-weight:700">Sign in to back them.</p>${CC.signinButtons(me)}`}
+
     </div>
   </div></section>
   <section class="sec"><div class="wrap"><h2>Why they're cracked</h2><p class="sub">What the people who know them say.</p>${quotes ? `<div class="quotes">${quotes}</div>` : `<div class="empty">No public reasons yet. Back them and say why.</div>`}</div></section>
@@ -102,8 +107,9 @@ async function load() {
 }
 const dlg = document.getElementById("dlg"), bf = document.getElementById("backForm"), dmsg = document.getElementById("dmsg");
 function openBack(cat) {
-  if (!me.user) { location.href = `/awards/auth/${me.providers.linkedin ? "linkedin" : "google"}?next=${encodeURIComponent(location.pathname)}`; return; }
   backCat = cat; bf.reset(); dmsg.textContent = "";
+  document.getElementById("whoFields").hidden = !!me.user;
+  try { const m = JSON.parse(localStorage.getItem("cc_me") || "null"); if (m) for (const k of ["yourName", "yourEmail", "yourLinkedin"]) if (m[k]) bf[k].value = m[k]; } catch {}
   document.getElementById("dlgTitle").textContent = "Back " + n.name + " for " + (cfg.cats.find(c => c.slug === cat)?.name || "");
   ts ||= CC.turnstile(me, document.getElementById("ts"));
   dlg.showModal();
@@ -111,7 +117,9 @@ function openBack(cat) {
 document.getElementById("cancel").addEventListener("click", () => dlg.close());
 bf.addEventListener("submit", async e => {
   e.preventDefault(); dmsg.className = "msg"; dmsg.textContent = "Backing…";
-  try { await api("/back", { handle: n.handle, category: backCat, note: bf.note.value, showName: bf.showName.checked, turnstile: ts.token() }); dlg.close(); load(); }
+  const who = { yourName: bf.yourName.value, yourEmail: bf.yourEmail.value, yourLinkedin: bf.yourLinkedin.value };
+  if (!me.user) { if (who.yourName.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(who.yourEmail) || !/linkedin\.com\/in\//i.test(who.yourLinkedin)) { dmsg.className = "msg err"; dmsg.textContent = "Add your name, email and LinkedIn link."; return; } try { localStorage.setItem("cc_me", JSON.stringify({ ...JSON.parse(localStorage.getItem("cc_me") || "{}"), ...who })); } catch {} }
+  try { await api("/back", { handle: n.handle, category: backCat, note: bf.note.value, showName: bf.showName.checked, turnstile: ts.token(), ...who }); dlg.close(); load(); }
   catch (err) { dmsg.className = "msg err"; dmsg.textContent = err.message; ts.reset(); }
 });
 CC.boot().then(d => { ({ me, cfg } = d); load(); }).catch(() => { main.innerHTML = `<div class="wrap" style="padding:60px 20px"><div class="panel">This page couldn't load. Refresh to try again.</div></div>`; });

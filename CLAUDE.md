@@ -30,10 +30,12 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 **Testing**: keep a harness that calls `handleAwards` with an in-memory Store (all flows: nominate, self-nom blocks, duplicates, backs, threshold, claims, photos, flags, rate limits, cross-origin, kill switch, frozen board, winners, exports, contacts, ban, merge, OAuth state). Also smoke-test with `npx wrangler dev --local-protocol https` (the Worker redirects http to https).
 
 ## Launch checklist (status as of Dec 15, 2026)
-- [x] LinkedIn Company Page "Cracked GTM" created (linkedin.com/company/crackedgtm, id 144266281)
-- [ ] LinkedIn developer app "Cracked GTM": form filled and tied to the page; Khaled must tick the API terms and click Create app. Then: Products > add "Sign In with LinkedIn using OpenID Connect"; Auth > add redirect URL `https://crackedgtm.ai/awards/auth/linkedin/callback`; copy Client ID.
-- [ ] Cloudflare (account Khaled@crackedgtm.ai, confirm it owns worker `dry-bird-b050`): Turnstile > Add widget "Cracked Closers", hostname `crackedgtm.ai`, Managed mode.
-- [ ] Worker variables (Settings > Variables and secrets): `AWARDS_ADMIN_EMAILS` (Khaled's + Priyanka's emails), `LINKEDIN_CLIENT_ID`, `TURNSTILE_SITE_KEY`, `AWARDS_SALT` (random). **Secrets Khaled pastes himself**: `LINKEDIN_CLIENT_SECRET`, `TURNSTILE_SECRET`. Optional: Google client ID/secret, `CONTACTS_WEBHOOK_URL`, `NEWSLETTER_WEBHOOK_URL`, `AWARDS_SLACK_WEBHOOK_URL`.
+- [x] LinkedIn Company Page "Cracked GTM" (linkedin.com/company/crackedgtm, id 144266281): starburst logo, "We place closers." banner, overview.
+- [x] LinkedIn app "Cracked GTM" (app 264656577, client ID `86tu8s4eost6m4`): Sign In with LinkedIn (OIDC) added; redirect `https://crackedgtm.ai/awards/auth/linkedin/callback`.
+- [x] Turnstile widget "Cracked Closers" for crackedgtm.ai, created in **Khaled@crackedgtm.ai's** Cloudflare account (no Turnstile access in Priyanka's). Site key `0x4AAAAAAAGx3Ho2-eCYfMdPv`.
+- [x] Worker `dry-bird-b050` lives in **Priyanka@feedz.co's** Cloudflare account. Set: `AWARDS_ADMIN_EMAILS` (khaled@crackedgtm.ai; add Priyanka), `TURNSTILE_SITE_KEY`, `LINKEDIN_CLIENT_ID`, `AWARDS_SALT` (secret).
+- [x] Existing API keys/tokens on the worker converted from plain Variables to Secrets. Rotate OpenAI + Kalpa keys (they were exposed in plain text).
+- [ ] **Khaled pastes** as Secrets: `LINKEDIN_CLIENT_SECRET` (LinkedIn app > Auth), `TURNSTILE_SECRET` (Turnstile widget page).
 - [ ] Merge PR #6 (deploys). Test sign-in, nominate, admin on production.
 
 ## Next up (not built)

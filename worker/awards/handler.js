@@ -63,7 +63,7 @@ export function linkedinSlug(u) {
   if (!m) return "";
   let slug; try { slug = decodeURIComponent(m[1]); } catch { return ""; }
   slug = slug.toLowerCase().trim();
-  return /^[\p{L}\p{N}_.-]{2,100}$/u.test(slug) ? slug : "";
+  return /^~?[\p{L}\p{N}\p{M}_.-]{2,100}$/u.test(slug) ? slug : "";
 }
 export function xHandle(s) {
   let h = String(s || "").trim();
@@ -173,7 +173,7 @@ async function upsertContact(st, env, ctx, user, action, detail) {
 
 /* ---------- no-sign-in actor: just a LinkedIn link (email optional, for the newsletter) ---------- */
 export function nameFromSlug(slug) {
-  const w = String(slug || "").replace(/-[0-9a-f]{5,}$/i, "").split(/[-_]+/).filter(x => /^[\p{L}]+$/u.test(x));
+  const w = String(slug || "").replace(/^~/, "").replace(/-[0-9a-f]{5,}$/i, "").split(/[-_]+/).filter(x => /^[\p{L}]+$/u.test(x));
   return w.length ? w.slice(0, 4).map(x => x[0].toUpperCase() + x.slice(1)).join(" ") : String(slug || "");
 }
 async function formActor(st, body) {

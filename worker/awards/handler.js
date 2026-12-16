@@ -455,7 +455,7 @@ async function api(req, env, ctx, url, st, route) {
     const closed = text(body.closed, 1000), why = text(body.why, 1000);
     if (name.length < 2) return fail(400, "Add the nominee's full name.");
     if (!slug) return fail(400, "Add the nominee's LinkedIn profile link (linkedin.com/in/...).");
-    if (xh === null) return fail(400, "That X/Twitter handle doesn't look right.");
+    if (!xh) return fail(400, xh === null ? "Their X link doesn't look right." : "Add their X link or @handle.");
     if (String(body.yourLinkedin || "").trim() && !myLi) return fail(400, "Your LinkedIn link doesn't look right (linkedin.com/in/...).");
     if (myX === null) return fail(400, "Your X/Twitter handle doesn't look right.");
     if (why.length < 20) return fail(400, "Tell us the most cracked thing they ever did (a sentence or two).");

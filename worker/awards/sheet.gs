@@ -11,8 +11,8 @@ function setup() {
 }
 
 const TABS = {
-  nomination: { name: 'Nominations', cols: [['submitted','Submitted'],['status','Status'],['award','Award'],['nominee','Nominee'],['nomineeTitle','Title'],['nomineeCompany','Company'],['nomineeLinkedin','Nominee LinkedIn'],['nomineeX','Nominee X'],['mostCracked','Most cracked thing'],['nominator','Nominator'],['nominatorEmail','Nominator email'],['nominatorLinkedin','Nominator LinkedIn'],['nominatorX','Nominator X'],['showName','Show name'],['flags','Flags'],['page','Nominee page']] },
-  back:       { name: 'Backs', cols: [['submitted','Submitted'],['status','Status'],['award','Award'],['nominee','Nominee'],['nomineeLinkedin','Nominee LinkedIn'],['backer','Backer'],['backerEmail','Backer email'],['note','Note'],['flags','Flags']] },
+  nomination: { name: 'Nominations', cols: [['submitted','Submitted'],['status','Status'],['award','Award'],['nominee','Nominee'],['nomineeTitle','Title'],['nomineeCompany','Company'],['nomineeLinkedin','Nominee LinkedIn'],['nomineeX','Nominee X'],['mostCracked','Most cracked thing'],['nominator','Nominator'],['nominatorEmail','Nominator email'],['nominatorLinkedin','Nominator LinkedIn'],['nominatorX','Nominator X'],['showName','Show name'],['flags','Flags'],['page','Nominee page'],['nomineeStatus','Nominee status'],['nomineeEmail','Nominee email'],['id','ID']], key: 'id' },
+  back:       { name: 'Backs', cols: [['submitted','Submitted'],['status','Status'],['award','Award'],['nominee','Nominee'],['nomineeLinkedin','Nominee LinkedIn'],['backer','Backer'],['backerEmail','Backer email'],['note','Note'],['flags','Flags'],['nomineeStatus','Nominee status'],['id','ID']], key: 'id' },
   contact:    { name: 'Contacts', key: 'linkedin', cols: [['linkedin','LinkedIn'],['name','Name'],['email','Email'],['x','X'],['nominations','Nominations'],['backs','Backs'],['lastAction','Last action'],['newsletter','Newsletter'],['firstSeen','First seen'],['lastSeen','Last seen']] },
   subscriber: { name: 'Newsletter', key: 'email', cols: [['signedUp','Signed up'],['email','Email'],['name','Name'],['source','Source']] },
 };
@@ -20,12 +20,17 @@ const TABS = {
 function tab_(def) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(def.name);
+  const heads = def.cols.map(c => c[1]);
   if (!sh) {
     sh = ss.insertSheet(def.name);
-    sh.getRange(1, 1, 1, def.cols.length).setValues([def.cols.map(c => c[1])]).setFontWeight('bold').setBackground('#ffd400');
+    sh.getRange(1, 1, 1, heads.length).setValues([heads]).setFontWeight('bold').setBackground('#ffd400');
     sh.setFrozenRows(1);
     const blank = ss.getSheetByName('Sheet1');
     if (blank && blank.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(blank);
+  } else {
+    // columns only ever get added at the end, so old rows keep their place
+    const cur = sh.getRange(1, 1, 1, heads.length).getValues()[0];
+    if (cur.join('|') !== heads.join('|')) sh.getRange(1, 1, 1, heads.length).setValues([heads]).setFontWeight('bold').setBackground('#ffd400');
   }
   return sh;
 }

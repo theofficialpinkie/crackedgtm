@@ -17,6 +17,10 @@
 //   AWARDS_MIN_BACKS         backers needed to appear on the public board (default 2)
 //   NEWSLETTER_WEBHOOK_URL   gets a POST {email, name, source} for every newsletter opt-in
 //   AWARDS_SLACK_WEBHOOK_URL gets a message for every new nomination
+//   RESEND_API_KEY           emails on nominee approval (nominators get a share kit; nominee too if their email was given)
+//   EMAIL_FROM               default "Cracked Closers <awards@crackedgtm.ai>" (domain must be verified in Resend)
+//   EMAIL_REPLY_TO           default khaled@crackedgtm.ai
+//   BEEHIIV_API_KEY + BEEHIIV_PUBLICATION_ID  newsletter opt-ins go to Beehiiv
 //   SHEET_WEBHOOK_URL + SHEET_TOKEN  Google Sheet sync (Apps Script web app, see awards-sheet.gs in README)
 //   CONTACTS_WEBHOOK_URL     gets a POST for every person who nominates or backs (email, name, LinkedIn, X,
 //                            what they did, newsletter opt-in), e.g. a Zapier/Make/Clay hook into your CRM
@@ -26,7 +30,7 @@ export const CATS = [
   { slug: "founder-led", name: "Founder-Led Sales GOAT", squad: "leaders", power: "OG EGG", cape: "#c2185b", desc: "The founder who still runs the deal and wins it. Chicken or the egg? Founder came first." },
   { slug: "ae", name: "AE of the Year", squad: "closers", power: "HARD BOILED", cape: "#e3170a", desc: "Carried a quota and crushed it. Founding AE or on a real sales team." },
   { slug: "sdr", name: "SDR of the Year", squad: "closers", power: "SCRAMBLER", cape: "#ff7a00", desc: "Booked the meetings that built the pipeline. Cold calls, cold email, no excuses." },
-  { slug: "sdr-manager", name: "SDR Manager of the Year", squad: "leaders", power: "MOTHER HEN", cape: "#8e44ad", desc: "Runs the SDR team. Their reps ramp fast, book the meetings and get promoted." },
+  { slug: "sales-leader", name: "Sales Leader of the Year", squad: "leaders", power: "THE YOLKFATHER", cape: "#0b1b4d", desc: "Head of Sales, VP or CRO. Built the team and scaled the number without breaking either." },
 ];
 const CAT = Object.fromEntries(CATS.map(c => [c.slug, c]));
 const RELS = ["founder", "manager", "peer", "customer", "investor", "report"];
@@ -143,7 +147,7 @@ async function subscribe(st, env, ctx, email, name, source) {
   await st.put("aw_sub", email, { email, name: line(name, 80) || had?.name || "", source: had?.source || source, firstAt: had?.firstAt || now() });
   const ct = await st.get("aw_contact", email);
   if (ct && !ct.newsletter) { const c2 = await st.put("aw_contact", email, { ...ct, newsletter: true }); sheetPush(env, ctx, "contact", [sheetRow("contact", c2)]); }
-  if (!had) sheetPush(env, ctx, "subscriber", [sheetRow("subscriber", { email, name: line(name, 80), source, firstAt: now() })]);
+  if (!had) { sheetPush(env, ctx, "subscriber", [sheetRow("subscriber", { email, name: line(name, 80), source, firstAt: now() })]); const b = beehiivAdd(env, email, source); if (ctx?.waitUntil) ctx.waitUntil(b); }
   if (!had && env.NEWSLETTER_WEBHOOK_URL) ctx.waitUntil(fetch(env.NEWSLETTER_WEBHOOK_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, name: line(name, 80), source }) }).catch(() => {}));
   return true;
 }
@@ -191,8 +195,8 @@ async function formActor(st, body) {
 const liUrl = slug => slug ? `https://www.linkedin.com/in/${slug}` : "";
 const xUrl = h => h ? `https://x.com/${h}` : "";
 function sheetRow(type, r, extra = {}) {
-  if (type === "nomination") return { submitted: r.createdAt || now(), status: r.status, award: CAT[r.cat]?.name || r.cat, nominee: extra.nomineeName || r.nomineeId, nomineeTitle: extra.nomineeTitle || "", nomineeCompany: extra.nomineeCompany || "", nomineeLinkedin: liUrl(r.nomineeId), nomineeX: xUrl(extra.nomineeX), mostCracked: r.why, nominator: r.nominatorName, nominatorEmail: r.nominatorEmail, nominatorLinkedin: liUrl(r.nominatorLinkedin), nominatorX: xUrl(r.nominatorX), showName: r.showName ? "yes" : "no", flags: (r.flags || []).join("; "), page: `https://crackedgtm.ai${BASE}/n/${encodeURIComponent(r.nomineeId)}` };
-  if (type === "back") return { submitted: r.createdAt || now(), status: r.status, award: CAT[r.cat]?.name || r.cat, nominee: extra.nomineeName || r.nomineeId, nomineeLinkedin: liUrl(r.nomineeId), backer: r.backerName, backerEmail: r.backerEmail, note: r.note || "", flags: (r.flags || []).join("; ") };
+  if (type === "nomination") return { submitted: r.createdAt || now(), status: r.status, award: CAT[r.cat]?.name || r.cat, nominee: extra.nomineeName || r.nomineeId, nomineeTitle: extra.nomineeTitle || "", nomineeCompany: extra.nomineeCompany || "", nomineeLinkedin: liUrl(r.nomineeId), nomineeX: xUrl(extra.nomineeX), nomineeEmail: extra.nomineeEmail || "", nomineeStatus: extra.nomineeStatus || "", id: r.id, mostCracked: r.why, nominator: r.nominatorName, nominatorEmail: r.nominatorEmail, nominatorLinkedin: liUrl(r.nominatorLinkedin), nominatorX: xUrl(r.nominatorX), showName: r.showName ? "yes" : "no", flags: (r.flags || []).join("; "), page: `https://crackedgtm.ai${BASE}/n/${encodeURIComponent(r.nomineeId)}` };
+  if (type === "back") return { submitted: r.createdAt || now(), status: r.status, award: CAT[r.cat]?.name || r.cat, nominee: extra.nomineeName || r.nomineeId, nomineeLinkedin: liUrl(r.nomineeId), backer: r.backerName, backerEmail: r.backerEmail, note: r.note || "", flags: (r.flags || []).join("; "), nomineeStatus: extra.nomineeStatus || "", id: r.id };
   if (type === "contact") return { email: r.email, name: r.name, linkedin: liUrl(r.linkedin), x: xUrl(r.x), nominations: r.nominations || 0, backs: r.backs || 0, lastAction: r.lastDetail || r.lastAction || "", newsletter: r.newsletter ? "yes" : "no", firstSeen: r.firstAt, lastSeen: r.lastAt };
   if (type === "subscriber") return { signedUp: r.firstAt, email: r.email, name: r.name || "", source: r.source || "" };
   return r;
@@ -203,6 +207,64 @@ function sheetPush(env, ctx, type, rows) {
     .then(r => r.ok).catch(() => false);
   if (ctx?.waitUntil) ctx.waitUntil(p);
   return p;
+}
+
+const nomExtra = n => ({ nomineeName: n?.name, nomineeTitle: n?.role, nomineeCompany: n?.company, nomineeX: n?.x, nomineeEmail: n?.email, nomineeStatus: n?.status });
+// Re-send every nomination and back for these nominees so the sheet matches admin decisions (rows upsert by ID).
+async function syncNominees(st, env, ctx, ids) {
+  if (!env.SHEET_WEBHOOK_URL || !env.SHEET_TOKEN) return;
+  const want = new Set(ids.filter(Boolean));
+  if (!want.size) return;
+  const nominees = new Map((await st.list("aw_nominee")).filter(n => want.has(n.id)).map(n => [n.id, n]));
+  const noms = (await st.list("aw_nom")).filter(r => want.has(r.nomineeId)).map(r => sheetRow("nomination", r, nomExtra(nominees.get(r.nomineeId))));
+  const backs = (await st.list("aw_back")).filter(r => want.has(r.nomineeId)).map(r => sheetRow("back", r, nomExtra(nominees.get(r.nomineeId))));
+  if (noms.length) sheetPush(env, ctx, "nomination", noms);
+  if (backs.length) sheetPush(env, ctx, "back", backs);
+}
+
+/* ---------- email (Resend) ---------- */
+const escH = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const mailShell = body => `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;color:#0b0b0f"><div style="background:#e3170a;color:#ffd400;font:bold 22px Arial;padding:16px 20px;border:3px solid #0b0b0f">CRACKED CLOSERS '26</div><div style="padding:20px;border:3px solid #0b0b0f;border-top:0;background:#fff8e1;font-size:16px;line-height:1.5">${body}</div><p style="font-size:12px;color:#666;padding:8px 2px">Presented by <a href="https://crackedgtm.ai" style="color:#666">Cracked GTM</a>. Nominations close Dec 31.</p></div>`;
+const btn = (href, label) => `<p><a href="${escH(href)}" style="display:inline-block;background:#ffd400;color:#0b0b0f;border:3px solid #0b0b0f;padding:10px 18px;font-weight:bold;text-decoration:none">${escH(label)}</a></p>`;
+export async function sendEmail(env, { to, subject, html }) {
+  if (!env.RESEND_API_KEY || !to) return false;
+  try {
+    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: env.EMAIL_FROM || "Cracked Closers <awards@crackedgtm.ai>", reply_to: env.EMAIL_REPLY_TO || "khaled@crackedgtm.ai", to: [to], subject, html }) });
+    return r.ok;
+  } catch { return false; }
+}
+// First time a nominee is approved: tell their nominators (share kit) and the nominee (if we have their email).
+async function notifyApproved(st, env, id) {
+  if (!env.RESEND_API_KEY) return;
+  const n = await st.get("aw_nominee", id);
+  if (!n || n.status !== "approved" || n.notifiedAt) return;
+  await st.put("aw_nominee", id, { ...n, notifiedAt: now() });
+  const page = `https://crackedgtm.ai${BASE}/n/${encodeURIComponent(id)}`;
+  const noms = (await st.list("aw_nom")).filter(x => x.nomineeId === id && x.status !== "rejected");
+  const awards = [...new Set(noms.map(x => CAT[x.cat]?.name).filter(Boolean))];
+  const award = awards.join(" and ") || "Cracked Closers 2026";
+  const first = String(n.name || "").split(" ")[0] || "you";
+  const li = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`I nominated ${n.name} for ${award} at Cracked Closers '26. Back them here: ${page}`)}`;
+  const sent = new Set();
+  for (const x of noms) {
+    const to = String(x.nominatorEmail || "").toLowerCase();
+    if (!to || sent.has(to) || to === n.email) continue;
+    sent.add(to);
+    await sendEmail(env, { to, subject: `${n.name} is live for ${award}`, html: mailShell(`<p>Your nominee is on the board.</p><p><b>${escH(n.name)}</b> is up for <b>${escH(award)}</b>.</p><p>They need 2 backers to show on the leaderboard. Share their page and tag them.</p>${btn(page, "See their page")}${btn(li, "Share on LinkedIn")}`) });
+  }
+  if (n.email) await sendEmail(env, { to: n.email, subject: `You've been nominated for ${award}`, html: mailShell(`<p>${escH(first)}, someone thinks you're cracked.</p><p>You've been nominated for <b>${escH(award)}</b> at Cracked Closers '26.</p><p>Get your people to back you. The more backers, the higher you climb.</p>${btn(page, "See your page")}<p>Claim your egg on that page to put your headshot in it.</p>`) });
+}
+
+/* ---------- Beehiiv ---------- */
+export async function beehiivAdd(env, email, source) {
+  if (!env.BEEHIIV_API_KEY || !env.BEEHIIV_PUBLICATION_ID || !email) return false;
+  try {
+    const r = await fetch(`https://api.beehiiv.com/v2/publications/${encodeURIComponent(env.BEEHIIV_PUBLICATION_ID)}/subscriptions`, { method: "POST",
+      headers: { authorization: `Bearer ${env.BEEHIIV_API_KEY}`, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ email, reactivate_existing: false, send_welcome_email: true, utm_source: "cracked-closers", utm_medium: source || "awards", referring_site: "https://crackedgtm.ai/awards" }) });
+    return r.ok;
+  } catch { return false; }
 }
 
 /* ---------- photos ---------- */
@@ -346,7 +408,26 @@ export async function handleAwards(req, env, ctx, url, st) {
   if (path === BASE) return Response.redirect(url.origin + BASE + "/", 301);
   if (path === BASE + "/leaderboard" || path === BASE + "/leaderboard/") return Response.redirect(url.origin + BASE + "/#leaderboard", 302);
   if (path === BASE + "/rules" || path === BASE + "/rules/") return Response.redirect(url.origin + BASE + "/#rules", 302);
-  if (/^\/awards\/n\/[^/]+\/?$/.test(path)) return page(BASE + "/nominee", { "cache-control": "no-store" });
+  if (/^\/awards\/n\/[^/]+\/?$/.test(path)) {
+    const res = await page(BASE + "/nominee", { "cache-control": "no-store" });
+    if (typeof HTMLRewriter === "undefined" || !res.ok) return res;
+    let id = ""; try { id = decodeURIComponent(path.split("/")[3] || "").toLowerCase(); } catch {}
+    const n = id ? await st.get("aw_nominee", id) : null;
+    if (!n || n.status !== "approved") return res;
+    const noms = (await st.list("aw_nom")).filter(x => x.nomineeId === id && x.status !== "rejected");
+    const award = [...new Set(noms.map(x => CAT[x.cat]?.name).filter(Boolean))].join(" and ") || "Cracked Closers 2026";
+    const title = `Back ${n.name} for ${award}`, desc = `${n.name}${n.role ? `, ${n.role}` : ""}${n.company ? ` at ${n.company}` : ""}, is nominated for ${award} at Cracked Closers '26. Back them.`;
+    const img = n.ogAt ? `https://crackedgtm.ai${BASE}/api/og/${encodeURIComponent(id)}.png?v=${encodeURIComponent(n.ogAt)}` : null;
+    const url2 = `https://crackedgtm.ai${BASE}/n/${encodeURIComponent(id)}`;
+    const set = (sel, v) => ({ element: el => el.setAttribute("content", v) });
+    let rw = new HTMLRewriter()
+      .on('meta[property="og:title"]', set(0, title)).on('meta[name="twitter:title"]', set(0, title))
+      .on('meta[property="og:description"]', set(0, desc)).on('meta[name="twitter:description"]', set(0, desc))
+      .on('meta[property="og:url"]', set(0, url2))
+      .on("title", { element: el => el.setInnerContent(`${title} | Cracked Closers 2026`) });
+    if (img) rw = rw.on('meta[property="og:image"]', set(0, img)).on('meta[name="twitter:image"]', set(0, img));
+    return rw.transform(res);
+  }
   if (path === BASE + "/admin" || path === BASE + "/admin/") return page(BASE + "/admin", { "cache-control": "no-store", "x-robots-tag": "noindex", "x-frame-options": "DENY" });
 
   const auth = path.match(/^\/awards\/auth\/(google|linkedin|x)(\/callback)?$/);
@@ -443,6 +524,15 @@ async function api(req, env, ctx, url, st, route) {
       youClaimed: !!(user && n.claimedBy === user.id), claimPending: !!(user && n.claimRequest?.uid === user.id),
     });
   }
+  m = route.match(/^\/og\/([^/]+?)(\.png)?$/);
+  if (m && req.method === "GET") {
+    const id = decodeURIComponent(m[1]).toLowerCase();
+    const n = await st.get("aw_nominee", id);
+    const og = n && (admin || n.status === "approved") ? await st.get("aw_og", id) : null;
+    if (!og) return Response.redirect(url.origin + BASE + "/og.png", 302);
+    const bytes = Uint8Array.from(atob(og.b64), c => c.charCodeAt(0));
+    return new Response(bytes, { headers: { "content-type": "image/png", "cache-control": "public, max-age=3600", "x-content-type-options": "nosniff" } });
+  }
   m = route.match(/^\/photo\/([^/]+)$/);
   if (m && req.method === "GET") {
     const id = decodeURIComponent(m[1]).toLowerCase();
@@ -474,6 +564,8 @@ async function api(req, env, ctx, url, st, route) {
     const rel = String(body.relationship || "");
     if (rel && !RELS.includes(rel)) return fail(400, "Pick how you know them.");
     const name = line(body.nomineeName, 80), company = line(body.company, 80), role = line(body.role, 80);
+    const nomineeEmail = String(body.nomineeEmail || "").trim().toLowerCase().slice(0, 254);
+    if (nomineeEmail && !validEmail(nomineeEmail)) return fail(400, "Their email doesn't look right.");
     const slug = linkedinSlug(body.nomineeLinkedin);
     const xh = xHandle(body.nomineeX);
     const myLi = linkedinSlug(body.yourLinkedin), myX = xHandle(body.yourX);
@@ -504,8 +596,8 @@ async function api(req, env, ctx, url, st, route) {
     if (prevNom) return fail(409, `You already nominated someone for ${CAT[cat].name}. One per category.`);
 
     let nominee = existing;
-    if (!nominee) nominee = await st.put("aw_nominee", slug, { name, company, role, x: xh || "", status: "pending", createdAt: now(), createdBy: user.id });
-    else if ((!nominee.x && xh) || (!nominee.company && company) || (!nominee.role && role)) nominee = await st.put("aw_nominee", slug, { ...nominee, x: nominee.x || xh || "", company: nominee.company || company, role: nominee.role || role });
+    if (!nominee) nominee = await st.put("aw_nominee", slug, { name, company, role, x: xh || "", email: nomineeEmail, status: "pending", createdAt: now(), createdBy: user.id });
+    else if ((!nominee.x && xh) || (!nominee.company && company) || (!nominee.role && role) || (!nominee.email && nomineeEmail)) nominee = await st.put("aw_nominee", slug, { ...nominee, x: nominee.x || xh || "", company: nominee.company || company, role: nominee.role || role, email: nominee.email || nomineeEmail });
 
     // Soft flags: still saved, but not counted until an admin approves
     const flags = [];
@@ -525,7 +617,8 @@ async function api(req, env, ctx, url, st, route) {
       status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now(),
     });
     { const { id: _uid, ...rest } = user; await st.put("aw_user", user.id, { ...rest, linkedin: myLiAll, x: user.provider === "x" ? user.x : (myX || user.x || "") }); }
-    sheetPush(env, ctx, "nomination", [sheetRow("nomination", savedNom, { nomineeName: nominee.name || name, nomineeTitle: role || nominee.role, nomineeCompany: company || nominee.company, nomineeX: nominee.x || xh })]);
+    sheetPush(env, ctx, "nomination", [sheetRow("nomination", savedNom, { nomineeName: nominee.name || name, nomineeTitle: role || nominee.role, nomineeCompany: company || nominee.company, nomineeX: nominee.x || xh, nomineeEmail: nominee.email, nomineeStatus: nominee.status })]);
+    if (nominee.status === "approved") ctx?.waitUntil?.(notifyApproved(st, env, slug));
     if (body.newsletter === true && user.email) await subscribe(st, env, ctx, user.email, user.name, "nomination");
     await upsertContact(st, env, ctx, { ...user, linkedin: myLiAll, x: myX || user.x || "" }, "nominate", `${name} for ${CAT[cat].name}`);
     bust();
@@ -601,7 +694,7 @@ async function api(req, env, ctx, url, st, route) {
         nominees: t.nominees.map(n => ({ ...n, scores: scores[n.id] || {}, photo: n.hasPhoto ? `${BASE}/api/photo/${encodeURIComponent(n.id)}?v=${encodeURIComponent(n.photoAt || "")}` : null })),
         nominations: t.noms, backs: t.backs,
         users: users.map(u => ({ id: u.id, name: u.name, email: u.email, provider: u.provider, banned: !!u.banned, createdAt: u.createdAt, linkedin: u.linkedin, x: u.x })),
-        subscribers: subs.length, contacts: (await st.list("aw_contact")).length, sheet: !!(env.SHEET_WEBHOOK_URL && env.SHEET_TOKEN), audit: auditLog,
+        subscribers: subs.length, contacts: (await st.list("aw_contact")).length, sheet: !!(env.SHEET_WEBHOOK_URL && env.SHEET_TOKEN), email: !!env.RESEND_API_KEY, beehiiv: !!(env.BEEHIIV_API_KEY && env.BEEHIIV_PUBLICATION_ID), audit: auditLog,
       });
     }
     if (route === "/admin/export" && req.method === "GET") {
@@ -623,6 +716,8 @@ async function api(req, env, ctx, url, st, route) {
         const n = await st.get("aw_nominee", id); if (!n) return fail(404, "Not found.");
         if (!["approved", "rejected", "pending"].includes(body.status)) return fail(400, "Bad status.");
         await st.put("aw_nominee", id, { ...n, status: body.status, approvedAt: body.status === "approved" ? (n.approvedAt || now()) : n.approvedAt });
+        await syncNominees(st, env, ctx, [id]);
+        if (body.status === "approved") ctx?.waitUntil?.(notifyApproved(st, env, id));
         return done({ status: body.status });
       }
       if (a === "nominee.edit") {
@@ -630,7 +725,8 @@ async function api(req, env, ctx, url, st, route) {
         const f = body.fields || {};
         const xh = f.x === undefined ? n.x : xHandle(f.x);
         if (xh === null) return fail(400, "Bad X handle.");
-        await st.put("aw_nominee", id, { ...n, name: f.name !== undefined ? line(f.name, 80) || n.name : n.name, company: f.company !== undefined ? line(f.company, 80) : n.company, role: f.role !== undefined ? line(f.role, 80) : n.role, x: xh || "" });
+        await st.put("aw_nominee", id, { ...n, name: f.name !== undefined ? line(f.name, 80) || n.name : n.name, company: f.company !== undefined ? line(f.company, 80) : n.company, role: f.role !== undefined ? line(f.role, 80) : n.role, x: xh || "", email: f.email !== undefined ? (validEmail(String(f.email).trim().toLowerCase()) ? String(f.email).trim().toLowerCase() : "") : (n.email || "") });
+        await syncNominees(st, env, ctx, [id]);
         return done(f);
       }
       if (a === "nom.status" || a === "back.status") {
@@ -638,6 +734,7 @@ async function api(req, env, ctx, url, st, route) {
         const r = await st.get(kind, id); if (!r) return fail(404, "Not found.");
         if (!["approved", "rejected", "flagged"].includes(body.status)) return fail(400, "Bad status.");
         await st.put(kind, id, { ...r, status: body.status });
+        await syncNominees(st, env, ctx, [r.nomineeId]);
         return done({ status: body.status });
       }
       if (a === "user.ban") {
@@ -647,6 +744,7 @@ async function api(req, env, ctx, url, st, route) {
           const noms = (await st.list("aw_nom")).filter(x => x.uid === id).map(x => ({ ...x, status: "rejected" }));
           const backs = (await st.list("aw_back")).filter(x => x.uid === id).map(x => ({ ...x, status: "rejected" }));
           await st.putMany("aw_nom", noms); await st.putMany("aw_back", backs);
+          await syncNominees(st, env, ctx, [...noms, ...backs].map(x => x.nomineeId));
         }
         return done({ banned: !!body.banned });
       }
@@ -687,14 +785,28 @@ async function api(req, env, ctx, url, st, route) {
         }
         await st.put("aw_nominee", to, { ...B, x: B.x || A.x || "", company: B.company || A.company, role: B.role || A.role });
         await st.del("aw_nominee", from);
+        await syncNominees(st, env, ctx, [to]);
         return done({ from, to, moved: noms.length + backs.length });
+      }
+      if (a === "beehiiv.backfill") {
+        if (!env.BEEHIIV_API_KEY || !env.BEEHIIV_PUBLICATION_ID) return fail(400, "Beehiiv isn't set up (BEEHIIV_API_KEY + BEEHIIV_PUBLICATION_ID).");
+        let sent = 0;
+        for (const r of await st.list("aw_sub")) if (await beehiivAdd(env, r.email, r.source)) sent++;
+        await audit(st, user, a, "beehiiv", { sent }); return json({ ok: true, sent });
+      }
+      if (a === "nominee.og") {
+        const n = await st.get("aw_nominee", id); if (!n) return fail(404, "Not found.");
+        if (typeof body.b64 !== "string" || body.b64.length > 1_400_000 || !/^[A-Za-z0-9+/=]+$/.test(body.b64)) return fail(400, "PNG under 1 MB.");
+        await st.put("aw_og", id, { b64: body.b64 });
+        await st.put("aw_nominee", id, { ...n, ogAt: now() });
+        return done({});
       }
       if (a === "sheet.backfill") {
         if (!env.SHEET_WEBHOOK_URL || !env.SHEET_TOKEN) return fail(400, "Google Sheet sync isn't set up (SHEET_WEBHOOK_URL + SHEET_TOKEN).");
         const nominees = new Map((await st.list("aw_nominee")).map(n => [n.id, n]));
         const sets = [
-          ["nomination", (await st.list("aw_nom")).map(r => sheetRow("nomination", r, { nomineeName: nominees.get(r.nomineeId)?.name, nomineeTitle: nominees.get(r.nomineeId)?.role, nomineeCompany: nominees.get(r.nomineeId)?.company, nomineeX: nominees.get(r.nomineeId)?.x }))],
-          ["back", (await st.list("aw_back")).map(r => sheetRow("back", r, { nomineeName: nominees.get(r.nomineeId)?.name }))],
+          ["nomination", (await st.list("aw_nom")).map(r => sheetRow("nomination", r, nomExtra(nominees.get(r.nomineeId))))],
+          ["back", (await st.list("aw_back")).map(r => sheetRow("back", r, nomExtra(nominees.get(r.nomineeId))))],
           ["contact", (await st.list("aw_contact")).map(r => sheetRow("contact", r))],
           ["subscriber", (await st.list("aw_sub")).map(r => sheetRow("subscriber", r))],
         ];

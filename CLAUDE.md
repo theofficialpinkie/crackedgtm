@@ -20,10 +20,10 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 **Product decisions (keep these)**
 - Comic-book superhero look: Bangers + Inter, red `#e3170a`, yellow `#ffd400`, navy `#0b1b4d`, black `#0b0b0f`, cream `#fff8e1`, thick black borders, hard drop shadows, halftone dots. Winners become superhero **eggs** (not cards).
 - Top bar modeled on Cosign/Webbys: scrolling yellow ticker, red starburst + "Cracked Closers '26 / by Cracked GTM", tabs (Categories, Leaderboard, Rules, Winners when live), Sign in, red "Nominate →".
-- **No sign-up to nominate or back.** Form asks for the nominee's LinkedIn + X (both required), name, award, and "What's the most cracked thing they ever did?"; plus the nominator's name, email and LinkedIn (X optional). Identity = email (`aw_user` id `e:<email>`). Sign-in (LinkedIn/X) is only for admin and claim-your-egg.
+- **No sign-up to nominate or back.** Form asks for the nominee's LinkedIn, title and company (required), X (optional), name, award, and "What's the most cracked thing they ever did?"; plus the nominator's LinkedIn and email (both required; name guessed from the slug; newsletter is an opt-in checkbox). Backers: LinkedIn only. Identity = LinkedIn (`aw_user` id `li:<slug>`); contacts keyed by email, else `li:<slug>`. Sign-in (LinkedIn/X) is only for admin and claim-your-egg.
 - Hero has ONE big "Nominate a closer" button. No paste-a-LinkedIn box. Nominating must stay dead simple.
 - Categories are plain "X of the Year" names; egg puns live in the badges: Founding AE (Golden Yolk), AE (Hard Boiled), SDR (Scrambler), GTM Engineer (Egghead), Rookie (Fresh Cracked), Sales Manager (Mother Hen), Sales Leader = Head of Sales/VP (The Yolkfather), CRO (Eggsecutive), Founder-Led Sales GOAT (OG Egg). Puns in headings ("Pick your egg", "How it cracks", "No rotten eggs", "The pecking order", "The trophy is an egg."); forms and errors stay plain.
-- Anti-gaming (no sign-in): one nomination per email per award; one back per network per nominee per award; self-noms blocked (LinkedIn match, name match vs sign-in, claimed egg); soft flags held for review; new nominees private until admin approves; 2+ backers to show on the board; rate limits; Origin check; Turnstile; `AWARDS_CLOSED=1` kill switch.
+- Anti-gaming (no sign-in): one nomination per LinkedIn per award; one back per network per nominee per award; self-noms blocked (LinkedIn match, name match vs sign-in, claimed egg); soft flags held for review; new nominees private until admin approves; 2+ backers to show on the board; rate limits; Origin check; Turnstile; `AWARDS_CLOSED=1` kill switch.
 - Every nominator/backer email is saved as a contact (`aw_contact`), exportable, optional `CONTACTS_WEBHOOK_URL`. Newsletter only for people who tick the box.
 - Headshots only via LinkedIn claim (admin approves) or admin upload; copied into our storage. Never hotlink LinkedIn images. Unclaimed nominees show a plain egg.
 - Write copy in Khaled's voice: short, punchy, direct. No corporate filler.
@@ -33,15 +33,16 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 ## Launch checklist (status as of Dec 15, 2026)
 - [x] LinkedIn Company Page "Cracked GTM" (linkedin.com/company/crackedgtm, id 144266281): starburst logo, "We place closers." banner, overview.
 - [x] LinkedIn app "Cracked GTM" (app 264656577, client ID `86tu8s4eost6m4`): Sign In with LinkedIn (OIDC) added; redirect `https://crackedgtm.ai/awards/auth/linkedin/callback`.
-- [x] Turnstile widget "Cracked Closers" for crackedgtm.ai, created in **Khaled@crackedgtm.ai's** Cloudflare account (no Turnstile access in Priyanka's). Site key `0x4AAAAAAAGx3Ho2-eCYfMdPv`.
+- [x] Turnstile widget "Cracked Closers" for crackedgtm.ai, created in **Khaled@crackedgtm.ai's** Cloudflare account (no Turnstile access in Priyanka's). Site key `0x4AAAAAAGx3Ho2-eCYfMdPv`.
 - [x] Worker `dry-bird-b050` lives in **Priyanka@feedz.co's** Cloudflare account. Set: `AWARDS_ADMIN_EMAILS` (khaled@crackedgtm.ai; add Priyanka), `TURNSTILE_SITE_KEY`, `LINKEDIN_CLIENT_ID`, `AWARDS_SALT` (secret).
 - [x] Existing API keys/tokens on the worker converted from plain Variables to Secrets. Rotate OpenAI + Kalpa keys (they were exposed in plain text).
 - [ ] X sign-in: create X developer app (OAuth 2.0 confidential client, callback `https://crackedgtm.ai/awards/auth/x/callback`), buy pay-per-use credits, set `X_CLIENT_ID` (var) + `X_CLIENT_SECRET` (secret).
 - [ ] **Khaled pastes** as Secrets: `LINKEDIN_CLIENT_SECRET` (LinkedIn app > Auth), `TURNSTILE_SECRET` (Turnstile widget page).
+- [ ] Google Sheet sync (PR #8): sheet in khaled@crackedgtm.ai, Apps Script `worker/awards/sheet.gs`, set `SHEET_WEBHOOK_URL` + `SHEET_TOKEN`.
 - [ ] Merge PR #6 (deploys). Test sign-in, nominate, admin on production.
 
 ## Next up (not built)
-- Per-nominee share images (OG PNG 1200×630: egg + name + category) for X/LinkedIn link previews.
+- Site-wide link preview image is `awards/og.png` (all pages). Next: per-nominee share images (egg + name + category).
 - Emails to nominees ("you've been nominated", "you made the shortlist") via Resend.
 - Clay webhook for contacts; newsletter tool hookup (ask which tool).
 - Nomination deadline date in the ticker once Khaled picks one.

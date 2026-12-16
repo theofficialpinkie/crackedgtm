@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nominee | Cracked Closers 2026</title>
+<meta name="description" content="A nominee for Cracked Closers 2026. Back them.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/awards/awards.css">
+<style>
+.hero{background:var(--red);color:#fff;border-bottom:6px solid var(--blk);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px;align-items:center;padding-top:40px;padding-bottom:48px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(52px,8vw,96px);color:var(--yel);-webkit-text-stroke:2px var(--blk);text-shadow:5px 5px 0 var(--blk)}
+.hero .meta{font-size:19px;font-weight:700;margin:10px 0 18px}
+.links{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.links a{font-weight:800;background:#fff;color:var(--blk);border:3px solid var(--blk);padding:6px 12px;text-decoration:none}
+.cats{display:grid;gap:14px}
+.ncat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;color:var(--blk);border:4px solid var(--blk);box-shadow:5px 5px 0 var(--blk);padding:12px 14px}
+.ncat b{font:24px Bangers,Impact,sans-serif;letter-spacing:.02em;font-weight:400}
+.ncat small{display:block;font-weight:600;opacity:.75}
+.quotes{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.q{background:var(--panel);border:4px solid var(--blk);box-shadow:5px 5px 0 var(--blk);padding:16px;margin:0}
+.q p{margin:0 0 8px;white-space:pre-line}
+.q footer{all:unset;font-size:13px;font-weight:700;opacity:.75}
+.claim .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+@media(max-width:700px){.claim .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"><nav class="nav wrap"><a class="brand" href="/awards/"><span><b>Cracked Closers '26</b><small>by Cracked GTM</small></span></a></nav></div>
+<main id="main"><div class="wrap" style="padding:60px 20px"><div class="panel">Loading…</div></div></main>
+<footer><div class="wrap"><div class="bang">Cracked Closers 2026</div><a class="btn sm" href="/awards/nominate">Nominate a closer</a></div></footer>
+
+<dialog id="dlg">
+  <form class="f" id="backForm" method="dialog" novalidate>
+    <h2 id="dlgTitle">Back them</h2>
+    <label>Why them? <span class="hint">optional, 280 characters</span><textarea name="note" maxlength="280"></textarea></label>
+    <label class="check"><input type="checkbox" name="showName"> Show my name on their page.</label>
+    <div id="ts"></div>
+    <p class="msg" id="dmsg" aria-live="polite"></p>
+    <div class="signin"><button class="btn red sm" type="submit" value="go">Back them</button><button class="btn alt sm" type="button" id="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<script src="/awards/awards.js"></script>
+<script>
+{
+const { esc, api, egg } = CC;
+const main = document.getElementById("main");
+const handle = decodeURIComponent(location.pathname.replace(/^\/awards\/n\//, "").replace(/\/$/, ""));
+const REL = { founder: "their founder", manager: "their manager", peer: "a teammate", report: "someone they managed", customer: "a customer", investor: "an investor" };
+let me, cfg, n, ts, backCat = null;
+
+async function load() {
+  try { n = await api("/nominee/" + encodeURIComponent(handle)); }
+  catch { main.innerHTML = `<div class="wrap" style="padding:60px 20px"><div class="panel"><h2>Not on the board</h2><p>This nominee isn't public yet, or the link is wrong. <a href="/awards/#leaderboard">See the pecking order.</a></p></div></div>`; return; }
+  document.title = `${n.name} | Cracked Closers 2026`;
+  const top = n.cats.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99))[0];
+  const link = location.origin + "/awards/n/" + encodeURIComponent(n.handle);
+  const shareText = `${n.name} is up for ${top ? top.name : "Cracked Closers 2026"} at Cracked Closers 2026. Back them:`;
+  const catRows = n.cats.map(c => {
+    const done = n.youBacked.includes(c.slug);
+    const status = c.onBoard ? (c.rank ? `#${c.rank} on the board` : "On the board") : `Needs ${cfg.minBacks} backers to make the board`;
+    const btn = !cfg.nominationsOpen ? "" : done ? `<span class="badge" style="background:#00a05a">Backed</span>` : n.youClaimed ? "" : `<button class="btn sm" data-back="${esc(c.slug)}">Back them</button>`;
+    return `<div class="ncat"><div><b>${esc(c.name)}</b><small>${esc(c.power)} · ${status}${c.backs != null ? ` · ${c.backs} back${c.backs === 1 ? "" : "s"}` : ""}</small></div>${btn}</div>`;
+  }).join("");
+  const quotes = n.quotes.map(q => { const c = cfg.cats.find(x => x.slug === q.cat); return `<blockquote class="q"><p>${esc(q.why)}</p><footer>${q.by ? esc(q.by) : "Anonymous backer"}${q.rel ? `, ${esc(REL[q.rel] || "")}` : ""} · ${esc(c?.name || "")}</footer></blockquote>`; }).join("");
+  let claim;
+  if (n.youClaimed) claim = `<div><h2>This is your egg</h2><p>Your headshot comes from your LinkedIn sign-in and updates when you change it there.</p></div>${n.photo ? `<button class="btn alt sm" id="rmPhoto">Remove my photo</button>` : ""}`;
+  else if (n.claimed) claim = `<div><h2>Egg claimed</h2><p>${esc(n.name)} claimed this page.</p></div>`;
+  else if (n.claimPending) claim = `<div><h2>Claim pending</h2><p>The crew is checking it's you. Your headshot goes in the egg once approved.</p></div>`;
+  else {
+    const isLi = me.user && me.user.provider === "linkedin";
+    claim = `<div><h2>Is this you? Claim your egg</h2><p>Sign in with LinkedIn to put your headshot inside your egg and get updates on your nomination.</p><p class="msg" id="cmsg"></p></div>${isLi ? `<button class="btn" id="claimBtn">Claim my egg</button>` : me.providers.linkedin ? `<a class="btn" href="/awards/auth/linkedin?next=${encodeURIComponent(location.pathname + "?claim=1")}">Sign in with LinkedIn</a>` : ""}`;
+  }
+  main.innerHTML = `
+  <section class="hero"><div class="wrap">
+    <div class="egg wob">${egg({ photo: n.photo, cape: top?.cape })}</div>
+    <div>
+      ${top ? `<span class="badge">${esc(top.power)}</span>` : ""}
+      <h1>${esc(n.name)}</h1>
+      <div class="meta">${esc([n.role, n.company].filter(Boolean).join(" · "))}</div>
+      <div class="links"><a href="${esc(n.linkedin)}" target="_blank" rel="noopener nofollow">LinkedIn</a>${n.x ? `<a href="${esc(n.x)}" target="_blank" rel="noopener nofollow">X</a>` : ""}
+        <a target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(link)}">Share on X</a>
+        <a target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}">Share on LinkedIn</a></div>
+      <div class="cats">${catRows}</div>
+      ${me.user ? "" : `<p style="margin-top:16px;font-weight:700">Sign in to back them.</p>${CC.signinButtons(me)}`}
+    </div>
+  </div></section>
+  <section class="sec"><div class="wrap"><h2>Why they're cracked</h2><p class="sub">What the people who know them say.</p>${quotes ? `<div class="quotes">${quotes}</div>` : `<div class="empty">No public reasons yet. Back them and say why.</div>`}</div></section>
+  <section class="sec claim halftone"><div class="wrap">${claim}</div></section>`;
+  if (n.status && n.status !== "approved") main.insertAdjacentHTML("afterbegin", `<p class="callout" style="margin:0">Admin view: this nominee is ${esc(n.status)} and not public.</p>`);
+  main.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => openBack(b.dataset.back)));
+  document.getElementById("claimBtn")?.addEventListener("click", async e => {
+    e.target.disabled = true;
+    try { await api("/claim", { handle: n.handle }); load(); } catch (err) { document.getElementById("cmsg").className = "msg err"; document.getElementById("cmsg").textContent = err.message; e.target.disabled = false; }
+  });
+  document.getElementById("rmPhoto")?.addEventListener("click", async () => { await api("/photo/remove", { handle: n.handle }).catch(() => {}); load(); });
+}
+const dlg = document.getElementById("dlg"), bf = document.getElementById("backForm"), dmsg = document.getElementById("dmsg");
+function openBack(cat) {
+  if (!me.user) { location.href = `/awards/auth/${me.providers.linkedin ? "linkedin" : "google"}?next=${encodeURIComponent(location.pathname)}`; return; }
+  backCat = cat; bf.reset(); dmsg.textContent = "";
+  document.getElementById("dlgTitle").textContent = "Back " + n.name + " for " + (cfg.cats.find(c => c.slug === cat)?.name || "");
+  ts ||= CC.turnstile(me, document.getElementById("ts"));
+  dlg.showModal();
+}
+document.getElementById("cancel").addEventListener("click", () => dlg.close());
+bf.addEventListener("submit", async e => {
+  e.preventDefault(); dmsg.className = "msg"; dmsg.textContent = "Backing…";
+  try { await api("/back", { handle: n.handle, category: backCat, note: bf.note.value, showName: bf.showName.checked, turnstile: ts.token() }); dlg.close(); load(); }
+  catch (err) { dmsg.className = "msg err"; dmsg.textContent = err.message; ts.reset(); }
+});
+CC.boot().then(d => { ({ me, cfg } = d); load(); }).catch(() => { main.innerHTML = `<div class="wrap" style="padding:60px 20px"><div class="panel">This page couldn't load. Refresh to try again.</div></div>`; });
+}
+</script>
+</body>
+</html>

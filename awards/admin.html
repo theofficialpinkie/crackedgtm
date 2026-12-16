@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin | Cracked Closers 2026</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/awards/awards.css">
+<style>
+main .wrap{padding-top:28px;padding-bottom:60px;display:grid;gap:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px}
+.kpi{background:var(--panel);border:4px solid var(--blk);box-shadow:4px 4px 0 var(--blk);padding:12px}
+.kpi b{display:block;font:40px Bangers,Impact,sans-serif;font-weight:400;color:var(--red)}
+.kpi span{font-size:13px;font-weight:700}
+.ctrls{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+.ctrls label{display:grid;gap:4px;font-weight:700;font-size:13px}
+.ctrls select{font:15px Inter,sans-serif;padding:10px;border:3px solid var(--blk);min-height:44px;background:light-dark(#fff,#0e1430);color:var(--ink)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 14px;font:20px Bangers,Impact,sans-serif;border:3px solid var(--blk);background:#fff;color:var(--blk);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--yel)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:4px solid var(--blk);font-size:14px}
+th,td{border-bottom:2px solid light-dark(#ddd,#2a3260);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--blk);color:#f4f1e8;font-weight:700;white-space:nowrap}
+td .acts{display:flex;gap:6px;flex-wrap:wrap}
+td button,.mini{font:700 13px Inter,sans-serif;min-height:36px;padding:0 10px;border:2px solid var(--blk);background:#fff;color:var(--blk);cursor:pointer}
+td button.ok{background:#b9f6ca}td button.no{background:#ffcdd2}
+.pill{display:inline-block;font-weight:800;font-size:12px;padding:2px 8px;border:2px solid var(--blk)}
+.pill.approved{background:#b9f6ca;color:#0b0b0f}.pill.pending{background:#fff59d;color:#0b0b0f}.pill.flagged{background:#ffcc80;color:#0b0b0f}.pill.rejected{background:#ffcdd2;color:#0b0b0f}
+.long{max-width:360px;white-space:pre-line}
+.flag{color:var(--red);font-weight:700;font-size:12px}
+.photo{width:44px;height:44px;object-fit:cover;border:2px solid var(--blk)}
+.f2 input{font:14px Inter,sans-serif;padding:6px;border:2px solid var(--blk);width:100%;min-width:120px}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"><nav class="nav wrap"><a class="brand" href="/awards/"><span><b>Cracked Closers '26</b><small>by Cracked GTM</small></span></a></nav></div>
+<main><div class="wrap" id="main"><div class="panel">Loading…</div></div></main>
+<script src="/awards/awards.js"></script>
+<script>
+{
+const { esc, api } = CC;
+const main = document.getElementById("main");
+let D, tab = "nominees", me;
+const pill = s => `<span class="pill ${esc(s)}">${esc(s)}</span>`;
+const when = s => s ? new Date(s).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+const catName = slug => D.cats.find(c => c.slug === slug)?.name || slug;
+const li = slug => slug ? `<a href="https://www.linkedin.com/in/${encodeURIComponent(slug)}" target="_blank" rel="noopener">${esc(slug)}</a>` : "";
+async function act(body) { try { await api("/admin/action", body); await load(); } catch (e) { alert(e.message); } }
+
+function render() {
+  const s = D.settings, nom = D.nominees, pendingN = nom.filter(n => n.status === "pending").length, claims = nom.filter(n => n.claimRequest).length;
+  const flagged = D.nominations.filter(x => x.status === "flagged").length + D.backs.filter(x => x.status === "flagged").length;
+  main.innerHTML = `
+  <h2 style="font-size:52px">Admin</h2>
+  <div class="kpis">
+    <div class="kpi"><b>${nom.filter(n => n.status === "approved").length}</b><span>Approved nominees</span></div>
+    <div class="kpi"><b>${pendingN}</b><span>Nominees to review</span></div>
+    <div class="kpi"><b>${flagged}</b><span>Flagged entries</span></div>
+    <div class="kpi"><b>${claims}</b><span>Claim requests</span></div>
+    <div class="kpi"><b>${D.nominations.length}</b><span>Nominations</span></div>
+    <div class="kpi"><b>${D.backs.length}</b><span>Backs</span></div>
+    <div class="kpi"><b>${D.contacts}</b><span>Contacts (emails)</span></div>
+    <div class="kpi"><b>${D.subscribers}</b><span>Newsletter</span></div>
+  </div>
+  <div class="panel ctrls">
+    <label>Nominations<select id="sOpen"><option value="true">Open</option><option value="false">Closed (kill switch)</option></select></label>
+    <label>Leaderboard<select id="sLb"><option value="live">Live</option><option value="frozen">Frozen (no counts)</option><option value="hidden">Hidden</option></select></label>
+    <label>Phase<select id="sPhase"><option value="nominations">Nominations</option><option value="judging">Judging</option><option value="winners">Winners live</option></select></label>
+    <button class="btn sm" id="saveS">Save settings</button>
+  </div>
+  <div class="tabs" role="tablist">${[["nominees", `Nominees (${pendingN} new)`], ["claims", `Claims (${claims})`], ["nominations", "Nominations"], ["backs", "Backs"], ["winners", "Winners"], ["users", "Users"], ["exports", "Exports"], ["audit", "Activity"]].map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${tab === k}">${l}</button>`).join("")}</div>
+  <div id="pane"></div>`;
+  document.getElementById("sOpen").value = String(s.nominationsOpen); document.getElementById("sLb").value = s.leaderboard; document.getElementById("sPhase").value = s.phase;
+  document.getElementById("saveS").onclick = () => act({ action: "settings", nominationsOpen: document.getElementById("sOpen").value === "true", leaderboard: document.getElementById("sLb").value, phase: document.getElementById("sPhase").value });
+  main.querySelector(".tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; render(); } };
+  pane();
+}
+function pane() {
+  const p = document.getElementById("pane");
+  const order = { pending: 0, flagged: 1, approved: 2, rejected: 3 };
+  if (tab === "nominees") {
+    const rows = D.nominees.slice().sort((a, b) => order[a.status] - order[b.status] || String(b.createdAt).localeCompare(String(a.createdAt)));
+    p.innerHTML = `<div class="scroll"><table class="f2"><thead><tr><th>Status</th><th>Photo</th><th>Name</th><th>Company</th><th>Role</th><th>LinkedIn</th><th>X</th><th>Backs</th><th>Actions</th></tr></thead><tbody>${rows.map(n => `<tr data-id="${esc(n.id)}">
+      <td>${pill(n.status)}</td><td>${n.photo ? `<img class="photo" src="${esc(n.photo)}" alt="">${n.photoPublic ? "" : "<br><small>hidden</small>"}` : ""}</td>
+      <td><input data-f="name" value="${esc(n.name)}"></td><td><input data-f="company" value="${esc(n.company || "")}"></td><td><input data-f="role" value="${esc(n.role || "")}"></td>
+      <td>${li(n.id)}</td><td><input data-f="x" value="${esc(n.x || "")}"></td>
+      <td>${Object.entries(n.scores || {}).map(([c, v]) => `${esc(catName(c))}: <b>${v}</b>`).join("<br>")}</td>
+      <td><div class="acts"><button class="ok" data-a="approved">Approve</button><button class="no" data-a="rejected">Reject</button><button data-a="save">Save edits</button><a class="mini" href="/awards/n/${encodeURIComponent(n.id)}" target="_blank">View</a>
+      ${n.photo ? `<button data-a="photo">${n.photoPublic ? "Hide photo" : "Show photo"}</button>` : ""}<label class="mini" style="display:inline-flex;align-items:center">Upload photo<input type="file" accept="image/jpeg,image/png,image/webp" data-a="upload" hidden></label>
+      <button data-a="merge">Merge into…</button></div></td></tr>`).join("") || `<tr><td colspan="9">No nominees yet.</td></tr>`}</tbody></table></div>`;
+    p.querySelectorAll("tr[data-id]").forEach(tr => {
+      const id = tr.dataset.id;
+      tr.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => {
+        const a = b.dataset.a;
+        if (a === "approved" || a === "rejected") return act({ action: "nominee.status", id, status: a });
+        if (a === "save") return act({ action: "nominee.edit", id, fields: Object.fromEntries([...tr.querySelectorAll("input[data-f]")].map(i => [i.dataset.f, i.value])) });
+        if (a === "photo") return act({ action: "photo.public", id, value: !D.nominees.find(n => n.id === id).photoPublic });
+        if (a === "merge") { const to = prompt("Merge this nominee into which LinkedIn slug? (the one to keep)"); if (to) act({ action: "merge", from: id, to: to.trim().toLowerCase() }); }
+      });
+      tr.querySelector("input[data-a=upload]").onchange = e => {
+        const file = e.target.files[0]; if (!file) return;
+        if (file.size > 500000) return alert("Under 500 KB please.");
+        const r = new FileReader(); r.onload = () => act({ action: "photo.upload", id, type: file.type, b64: String(r.result).split(",")[1], public: confirm("Show this photo publicly now?") }); r.readAsDataURL(file);
+      };
+    });
+  }
+  if (tab === "claims") {
+    const rows = D.nominees.filter(n => n.claimRequest);
+    p.innerHTML = `<div class="scroll"><table><thead><tr><th>Nominee</th><th>Signed in as</th><th>Their LinkedIn photo</th><th>Name match</th><th>Actions</th></tr></thead><tbody>${rows.map(n => `<tr data-id="${esc(n.id)}"><td>${esc(n.name)}<br>${li(n.id)}</td><td>${esc(n.claimRequest.name)}<br>${esc(n.claimRequest.email)}<br><small>${when(n.claimRequest.at)}</small></td><td>${n.claimRequest.picture ? `<img class="photo" src="${esc(n.claimRequest.picture)}" alt="" referrerpolicy="no-referrer">` : "none"}</td><td>${n.claimRequest.nameMatch ? "Yes" : "<span class='flag'>No, check carefully</span>"}</td><td><div class="acts"><button class="ok" data-a="claim.approve">Approve claim</button><button class="no" data-a="claim.reject">Reject</button></div></td></tr>`).join("") || `<tr><td colspan="5">No claim requests.</td></tr>`}</tbody></table></div>`;
+    p.querySelectorAll("tr[data-id]").forEach(tr => tr.querySelectorAll("button").forEach(b => b.onclick = () => act({ action: b.dataset.a, id: tr.dataset.id })));
+  }
+  if (tab === "nominations" || tab === "backs") {
+    const isN = tab === "nominations", list = (isN ? D.nominations : D.backs).slice().sort((a, b) => order[a.status] - order[b.status] || String(b.createdAt).localeCompare(String(a.createdAt)));
+    const nn = id => D.nominees.find(n => n.id === id);
+    p.innerHTML = `<div class="scroll"><table><thead><tr><th>Status</th><th>When</th><th>Nominee</th><th>Category</th><th>${isN ? "From" : "Backer"}</th>${isN ? "<th>Relationship</th><th>What they closed</th><th>Why them</th>" : "<th>Note</th>"}<th>Flags</th><th>Actions</th></tr></thead><tbody>${list.map(x => `<tr data-id="${esc(x.id)}"><td>${pill(x.status)}</td><td>${when(x.createdAt)}</td><td>${esc(nn(x.nomineeId)?.name || x.nomineeId)}<br>${nn(x.nomineeId) ? pill(nn(x.nomineeId).status) : ""}</td><td>${esc(catName(x.cat))}</td>
+      <td>${esc(isN ? x.nominatorName : x.backerName)}<br><small>${esc(isN ? x.nominatorEmail : x.backerEmail)}</small>${isN ? `<br>${li(x.nominatorLinkedin)}${x.nominatorX ? ` · @${esc(x.nominatorX)}` : ""}` : ""}</td>
+      ${isN ? `<td>${esc(x.relationship)}</td><td class="long">${esc(x.closed)}</td><td class="long">${esc(x.why)}</td>` : `<td class="long">${esc(x.note || "")}</td>`}
+      <td>${(x.flags || []).map(f => `<div class="flag">${esc(f)}</div>`).join("")}</td>
+      <td><div class="acts"><button class="ok" data-s="approved">Approve</button><button class="no" data-s="rejected">Reject</button><button data-ban="${esc(x.uid)}">Ban user</button></div></td></tr>`).join("") || `<tr><td colspan="10">Nothing yet.</td></tr>`}</tbody></table></div>`;
+    p.querySelectorAll("tr[data-id]").forEach(tr => tr.querySelectorAll("button").forEach(b => b.onclick = () => b.dataset.ban ? (confirm("Ban this user and reject everything they submitted?") && act({ action: "user.ban", id: b.dataset.ban, banned: true })) : act({ action: isN ? "nom.status" : "back.status", id: tr.dataset.id, status: b.dataset.s })));
+  }
+  if (tab === "winners") {
+    const ok = D.nominees.filter(n => n.status === "approved");
+    p.innerHTML = `<div class="panel"><p>Pick a winner per category, then set Phase to "Winners live" to show the winners wall.</p>${D.cats.map(c => { const cur = D.settings.winners?.[c.slug] || ""; const ranked = ok.filter(n => n.scores?.[c.slug]).sort((a, b) => b.scores[c.slug] - a.scores[c.slug]); return `<div class="ctrls" style="margin-bottom:12px"><label>${esc(c.name)}<select data-cat="${esc(c.slug)}"><option value="">No winner yet</option>${ranked.map(n => `<option value="${esc(n.id)}" ${n.id === cur ? "selected" : ""}>${esc(n.name)} (${n.scores[c.slug]} backs)</option>`).join("")}</select></label></div>`; }).join("")}</div>`;
+    p.querySelectorAll("select[data-cat]").forEach(s => s.onchange = () => act({ action: "winner", cat: s.dataset.cat, nomineeId: s.value || null }));
+  }
+  if (tab === "users") {
+    p.innerHTML = `<div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Via</th><th>LinkedIn</th><th>Joined</th><th></th></tr></thead><tbody>${D.users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.provider)}</td><td>${li(u.linkedin)}</td><td>${when(u.createdAt)}</td><td><button data-id="${esc(u.id)}" data-b="${u.banned ? "" : "1"}">${u.banned ? "Unban" : "Ban"}</button></td></tr>`).join("")}</tbody></table></div>`;
+    p.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => act({ action: "user.ban", id: b.dataset.id, banned: !!b.dataset.b }));
+  }
+  if (tab === "exports") p.innerHTML = `<div class="panel signin">${["contacts", "nominations", "nominees", "backs", "subscribers"].map(w => `<a class="btn sm" href="/awards/api/admin/export?what=${w}">${w[0].toUpperCase() + w.slice(1)} CSV</a>`).join("")}</div>`;
+  if (tab === "audit") p.innerHTML = `<div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>${D.audit.map(a => `<tr><td>${when(a.updatedAt)}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.target)}</td><td><code>${esc(JSON.stringify(a.details))}</code></td></tr>`).join("") || `<tr><td colspan="5">No activity yet.</td></tr>`}</tbody></table></div>`;
+}
+async function load() { D = await api("/admin/data"); render(); }
+CC.boot().then(async d => {
+  me = d.me;
+  if (!me.user) { main.innerHTML = `<div class="panel"><h2>Admin sign-in</h2>${CC.signinButtons(me)}</div>`; return; }
+  if (!me.admin) { main.innerHTML = `<div class="panel"><h2>Not an admin</h2><p>${esc(me.user.email)} isn't on the admin list. Add it to AWARDS_ADMIN_EMAILS in Cloudflare.</p></div>`; return; }
+  await load();
+}).catch(e => { main.innerHTML = `<div class="panel">${esc(e.message)}</div>`; });
+}
+</script>
+</body>
+</html>

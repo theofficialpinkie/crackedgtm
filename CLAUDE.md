@@ -42,7 +42,7 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 - [ ] Merge PR #6 (deploys). Test sign-in, nominate, admin on production.
 
 ## Next up (not built)
-- Per-nominee share images (OG PNG 1200×630: egg + name + category) for X/LinkedIn link previews.
+- Site-wide link preview image is `awards/og.png` (all pages). Next: per-nominee share images (egg + name + category).
 - Emails to nominees ("you've been nominated", "you made the shortlist") via Resend.
 - Clay webhook for contacts; newsletter tool hookup (ask which tool).
 - Nomination deadline date in the ticker once Khaled picks one.

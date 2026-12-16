@@ -102,7 +102,7 @@ async function load() {
 }
 const dlg = document.getElementById("dlg"), bf = document.getElementById("backForm"), dmsg = document.getElementById("dmsg");
 function openBack(cat) {
-  if (!me.user) { location.href = `/awards/auth/${me.providers.linkedin ? "linkedin" : "google"}?next=${encodeURIComponent(location.pathname)}`; return; }
+  if (!me.user) { const pv = CC.firstProvider(me); if (pv) location.href = `/awards/auth/${pv}?next=${encodeURIComponent(location.pathname)}`; return; }
   backCat = cat; bf.reset(); dmsg.textContent = "";
   document.getElementById("dlgTitle").textContent = "Back " + n.name + " for " + (cfg.cats.find(c => c.slug === cat)?.name || "");
   ts ||= CC.turnstile(me, document.getElementById("ts"));

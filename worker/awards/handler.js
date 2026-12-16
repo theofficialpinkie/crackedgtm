@@ -8,6 +8,7 @@
 //   AWARDS_ADMIN_EMAILS      comma-separated emails that can open /awards/admin (required for admin)
 //   GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET       Google sign-in
 //   LINKEDIN_CLIENT_ID / LINKEDIN_CLIENT_SECRET   LinkedIn sign-in ("Sign In with LinkedIn using OpenID Connect")
+//   X_CLIENT_ID / X_CLIENT_SECRET                 X sign-in (OAuth 2.0, confidential client; needs X API pay-per-use credits)
 //   TURNSTILE_SITE_KEY / TURNSTILE_SECRET         Cloudflare Turnstile bot check (strongly recommended)
 //   AWARDS_SALT              random string used to hash IPs (recommended)
 // Optional:
@@ -206,6 +207,12 @@ const PROVIDERS = {
     token: "https://oauth2.googleapis.com/token", id: env => env.GOOGLE_CLIENT_ID, secret: env => env.GOOGLE_CLIENT_SECRET,
     userinfo: "https://openidconnect.googleapis.com/v1/userinfo",
   },
+  x: {
+    on: env => !!(env.X_CLIENT_ID && env.X_CLIENT_SECRET),
+    auth: (env, redirect, state, challenge) => "https://x.com/i/oauth2/authorize?" + new URLSearchParams({ response_type: "code", client_id: env.X_CLIENT_ID, redirect_uri: redirect, scope: "users.read tweet.read", state, code_challenge: challenge, code_challenge_method: "S256" }),
+    token: "https://api.x.com/2/oauth2/token", id: env => env.X_CLIENT_ID, secret: env => env.X_CLIENT_SECRET, pkce: true, basic: true,
+    userinfo: "https://api.x.com/2/users/me?user.fields=profile_image_url",
+  },
   linkedin: {
     on: env => !!(env.LINKEDIN_CLIENT_ID && env.LINKEDIN_CLIENT_SECRET),
     auth: (env, redirect, state) => "https://www.linkedin.com/oauth/v2/authorization?" + new URLSearchParams({ response_type: "code", client_id: env.LINKEDIN_CLIENT_ID, redirect_uri: redirect, state, scope: "openid profile email" }),
@@ -222,8 +229,10 @@ async function oauthStart(url, env, st, name) {
   const p = PROVIDERS[name];
   if (!p.on(env)) return fail(503, `${name} sign-in isn't set up yet.`);
   const state = rand(24);
-  await st.put("aw_oauth", await sha(state), { provider: name, next: safeNext(url.searchParams.get("next")), exp: Date.now() + 600e3 });
-  return redirectTo(p.auth(env, `${url.origin}${BASE}/auth/${name}/callback`, state), [`${STATE_COOKIE}=${state}; Max-Age=600; ${cookieAttrs}`]);
+  const verifier = p.pkce ? rand(48) : "";
+  const challenge = p.pkce ? b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(verifier)))) : "";
+  await st.put("aw_oauth", await sha(state), { provider: name, next: safeNext(url.searchParams.get("next")), exp: Date.now() + 600e3, verifier });
+  return redirectTo(p.auth(env, `${url.origin}${BASE}/auth/${name}/callback`, state, challenge), [`${STATE_COOKIE}=${state}; Max-Age=600; ${cookieAttrs}`]);
 }
 async function oauthCallback(req, url, env, st, name) {
   const p = PROVIDERS[name];
@@ -235,12 +244,20 @@ async function oauthCallback(req, url, env, st, name) {
   const saved = await st.get("aw_oauth", sid);
   await st.del("aw_oauth", sid);
   if (!saved || saved.provider !== name || saved.exp < Date.now() || !code) return back("expired");
-  const tr = await fetch(p.token, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
-    body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: `${url.origin}${BASE}/auth/${name}/callback`, client_id: p.id(env), client_secret: p.secret(env) }) }).catch(() => null);
+  const form = { grant_type: "authorization_code", code, redirect_uri: `${url.origin}${BASE}/auth/${name}/callback`, client_id: p.id(env) };
+  if (p.pkce) form.code_verifier = saved.verifier || "";
+  if (!p.basic) form.client_secret = p.secret(env);
+  const th = { "content-type": "application/x-www-form-urlencoded", accept: "application/json" };
+  if (p.basic) th.authorization = "Basic " + btoa(`${p.id(env)}:${p.secret(env)}`);
+  const tr = await fetch(p.token, { method: "POST", headers: th, body: new URLSearchParams(form) }).catch(() => null);
   const tok = tr && tr.ok ? await tr.json().catch(() => null) : null;
   if (!tok?.access_token) return back("failed");
   const ur = await fetch(p.userinfo, { headers: { authorization: `Bearer ${tok.access_token}` } }).catch(() => null);
-  const info = ur && ur.ok ? await ur.json().catch(() => null) : null;
+  let info = ur && ur.ok ? await ur.json().catch(() => null) : null;
+  if (name === "x" && info?.data?.id) {
+    const d = info.data;
+    info = { sub: d.id, name: d.name || d.username, picture: String(d.profile_image_url || "").replace("_normal.", "_400x400."), username: d.username };
+  }
   if (!info?.sub) return back("failed");
   const uid = `${name}:${info.sub}`;
   const prev = await st.get("aw_user", uid);
@@ -249,7 +266,9 @@ async function oauthCallback(req, url, env, st, name) {
     emailVerified: info.email_verified === true || info.email_verified === "true",
     name: line(info.name || [info.given_name, info.family_name].filter(Boolean).join(" "), 100),
     picture: /^https:\/\//.test(info.picture || "") ? String(info.picture).slice(0, 2000) : "",
-    createdAt: prev?.createdAt || now(), banned: !!prev?.banned, linkedin: prev?.linkedin || "", x: prev?.x || "",
+    createdAt: prev?.createdAt || now(), banned: !!prev?.banned, linkedin: prev?.linkedin || "",
+    x: name === "x" && /^[A-Za-z0-9_]{1,15}$/.test(info.username || "") ? info.username : (prev?.x || ""),
+    ...(name === "x" && !info.email && prev?.email ? { email: prev.email, emailVerified: !!prev.emailVerified } : {}),
   });
   // Claimed nominees re-sync their LinkedIn headshot whenever it changes.
   if (name === "linkedin" && user.picture && prev?.picture !== user.picture) {
@@ -287,7 +306,7 @@ export async function handleAwards(req, env, ctx, url, st) {
   if (/^\/awards\/n\/[^/]+\/?$/.test(path)) return page(BASE + "/nominee", { "cache-control": "no-store" });
   if (path === BASE + "/admin" || path === BASE + "/admin/") return page(BASE + "/admin", { "cache-control": "no-store", "x-robots-tag": "noindex", "x-frame-options": "DENY" });
 
-  const auth = path.match(/^\/awards\/auth\/(google|linkedin)(\/callback)?$/);
+  const auth = path.match(/^\/awards\/auth\/(google|linkedin|x)(\/callback)?$/);
   if (auth) return auth[2] ? oauthCallback(req, url, env, st, auth[1]) : oauthStart(url, env, st, auth[1]);
   if (path === BASE + "/auth/logout") {
     const tok = cookieOf(req, COOKIE);
@@ -329,7 +348,7 @@ async function api(req, env, ctx, url, st, route) {
   if (route === "/me" && req.method === "GET") {
     return json({
       user: user ? { name: user.name, email: user.email, provider: user.provider, picture: user.picture, linkedin: user.linkedin, x: user.x, banned: !!user.banned } : null,
-      admin, providers: { google: PROVIDERS.google.on(env), linkedin: PROVIDERS.linkedin.on(env) },
+      admin, providers: { linkedin: PROVIDERS.linkedin.on(env), x: PROVIDERS.x.on(env), google: PROVIDERS.google.on(env) },
       turnstileSiteKey: env.TURNSTILE_SECRET ? (env.TURNSTILE_SITE_KEY || "") : "",
     });
   }
@@ -421,6 +440,11 @@ async function api(req, env, ctx, url, st, route) {
     if (myX === null) return fail(400, "Your X/Twitter handle doesn't look right.");
     if (why.length < 20) return fail(400, "Tell us why they're cracked (a sentence or two).");
     if (body.notSelf !== true) return fail(400, "Confirm you're not nominating yourself.");
+    if (!user.email) {
+      const em = String(body.yourEmail || "").trim().toLowerCase();
+      if (!validEmail(em)) return fail(400, "Add your email so we can reach you about the awards.");
+      user.email = em.slice(0, 254); user.emailVerified = false;
+    }
 
     // Hard self-nomination blocks
     if ((myLi && slug === myLi) || (user.linkedin && slug === user.linkedin) || sameName(name, user.name)) return fail(400, "No self-noms. Nominate someone else.");
@@ -438,7 +462,7 @@ async function api(req, env, ctx, url, st, route) {
     const flags = [];
     const domain = String(user.email || "").split("@")[1] || "";
     if (DISPOSABLE.includes(domain)) flags.push("disposable email");
-    if (!user.emailVerified) flags.push("unverified email");
+    if (!user.emailVerified && user.provider !== "x") flags.push("unverified email");
     const allNoms = await st.list("aw_nom");
     const mine = allNoms.filter(x => x.uid === user.id);
     if (Date.now() - Date.parse(user.createdAt) < 864e5 && mine.length >= 2) flags.push("new account nominating in 3+ categories");
@@ -451,7 +475,7 @@ async function api(req, env, ctx, url, st, route) {
       nominatorName: user.name, nominatorEmail: user.email, nominatorLinkedin: myLi, nominatorX: myX || "",
       status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now(),
     });
-    await st.put("aw_user", user.id, { ...user, linkedin: myLi || user.linkedin || "", x: myX || user.x || "" });
+    await st.put("aw_user", user.id, { ...user, linkedin: myLi || user.linkedin || "", x: user.provider === "x" ? user.x : (myX || user.x || "") });
     if (body.newsletter === true && user.email) await subscribe(st, env, ctx, user.email, user.name, "nomination");
     await upsertContact(st, env, ctx, { ...user, linkedin: myLi || user.linkedin || "", x: myX || user.x || "" }, "nominate", `${name} for ${CAT[cat].name}`);
     bust();
@@ -473,7 +497,7 @@ async function api(req, env, ctx, url, st, route) {
     const backId = `${user.id}~${id}~${cat}`;
     if (await st.get("aw_back", backId) || t.noms.some(x => x.uid === user.id && x.nomineeId === id && x.cat === cat)) return fail(409, "You already backed them here.");
     const flags = [];
-    if (!user.emailVerified) flags.push("unverified email");
+    if (!user.emailVerified && user.provider !== "x") flags.push("unverified email");
     if (DISPOSABLE.includes(String(user.email || "").split("@")[1] || "")) flags.push("disposable email");
     if (t.backs.filter(b => b.nomineeId === id && b.ipHash === ip).length >= 2) flags.push("same network backing the same person");
     const tenMin = Date.now() - 600e3;

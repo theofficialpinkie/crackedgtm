@@ -51,3 +51,37 @@ Sessions last 12 hours; `/fortune/logout` revokes. Contacts, logins and phone au
 ```
 curl -X POST -H "Authorization: Bearer $FORTUNE_ADMIN_TOKEN" https://crackedgtm.ai/fortune/api/voice-check
 ```
+
+# Cracked Closers 2026 awards (crackedgtm.ai/awards)
+
+Public awards site. People sign in with LinkedIn or Google, nominate someone else, back nominees, and climb a per-category leaderboard. Winners become superhero eggs. Code: `worker/awards/handler.js` (API, sign-in, anti-gaming) and `awards/` (pages). Data lives in the same Durable Object under kinds `aw_*`.
+
+Pages: `/awards/` (landing + live leaderboard + newsletter), `/awards/nominate`, `/awards/n/<linkedin-slug>` (nominee page, back + claim + share), `/awards/admin`.
+
+## Setup (Cloudflare > Workers > dry-bird-b050 > Settings > Variables and secrets)
+
+| Name | What |
+|---|---|
+| `AWARDS_ADMIN_EMAILS` | Comma-separated emails allowed into `/awards/admin`. Must match the email you sign in with. |
+| `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET` | linkedin.com/developers > Create app > Products: add **Sign In with LinkedIn using OpenID Connect**. Auth tab > Authorized redirect URL: `https://crackedgtm.ai/awards/auth/linkedin/callback` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | console.cloud.google.com > APIs & Services > Credentials > OAuth client ID (Web). Redirect URI: `https://crackedgtm.ai/awards/auth/google/callback`. Consent screen scopes: openid, email, profile. |
+| `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET` | Cloudflare dashboard > Turnstile > Add widget for crackedgtm.ai. Bot check on every write. Strongly recommended before sharing the link. |
+| `AWARDS_SALT` | Any long random string. Used to hash IPs (raw IPs are never stored). |
+
+Optional: `AWARDS_CLOSED=1` (instant kill switch for every write), `AWARDS_MIN_BACKS` (default 2), `NEWSLETTER_WEBHOOK_URL` (POST `{email,name,source}` per new subscriber, e.g. a Zapier/Make hook into Beehiiv or Substack), `AWARDS_SLACK_WEBHOOK_URL` (ping per nomination and claim).
+
+Nothing works until at least one sign-in provider is set. With none, the pages say sign-in isn't on yet.
+
+## How it stays clean
+- Sign-in required for every nomination and back. One nomination per person per category, one back per person per nominee per category.
+- Self-noms blocked: nominee LinkedIn vs yours, name match against your sign-in name, and anyone who claimed that egg.
+- Soft flags (saved but not counted until approved): disposable or unverified email, copy-pasted reasons, same network stuffing one nominee, bursts of backs, brand-new accounts nominating everywhere.
+- New nominees stay private until approved in admin. Nominees need 2+ backers to show on the board.
+- Rate limits per user and per hashed IP. Writes must come from crackedgtm.ai (Origin check). Turnstile when configured.
+- Public responses never include nominator emails, LinkedIns or IP hashes. "What they closed" stays private to admins.
+
+## Claim your egg (headshots)
+A nominee signs in with LinkedIn on their page and requests a claim. You approve it in admin (Claims tab shows their LinkedIn photo and whether the name matches). On approval the headshot is copied into our own storage and shown inside their egg; it re-syncs when they sign in again with a new photo. No LinkedIn image URLs are ever served. Admins can also upload a photo per nominee.
+
+## Running the awards
+Admin > settings: Nominations open/closed, Leaderboard live/frozen (no counts)/hidden, Phase nominations/judging/winners. Winners tab picks a winner per category; Phase "winners live" shows the winners wall on the landing page. Exports tab: CSVs of nominations (with nominator details), nominees, backs, newsletter subscribers.

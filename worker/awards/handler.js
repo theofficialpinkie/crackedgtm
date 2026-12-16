@@ -1,0 +1,616 @@
+// Cracked Closers 2026 awards at crackedgtm.ai/awards
+//
+// Public pages are static files in /awards. This handler adds sign-in (Google + LinkedIn),
+// nominations, backs, the leaderboard, "claim your egg" headshots, newsletter opt-ins and the admin queue.
+// Data lives in the same Durable Object (SQLite) as the onboarding tool, under kinds prefixed "aw_".
+//
+// Worker secrets / vars (Cloudflare > Workers > dry-bird-b050 > Settings > Variables and secrets):
+//   AWARDS_ADMIN_EMAILS      comma-separated emails that can open /awards/admin (required for admin)
+//   GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET       Google sign-in
+//   LINKEDIN_CLIENT_ID / LINKEDIN_CLIENT_SECRET   LinkedIn sign-in ("Sign In with LinkedIn using OpenID Connect")
+//   TURNSTILE_SITE_KEY / TURNSTILE_SECRET         Cloudflare Turnstile bot check (strongly recommended)
+//   AWARDS_SALT              random string used to hash IPs (recommended)
+// Optional:
+//   AWARDS_CLOSED=1          kill switch: blocks every nomination, back and claim immediately
+//   AWARDS_MIN_BACKS         backers needed to appear on the public board (default 2)
+//   NEWSLETTER_WEBHOOK_URL   gets a POST {email, name, source} for every newsletter opt-in
+//   AWARDS_SLACK_WEBHOOK_URL gets a message for every new nomination
+
+const BASE = "/awards";
+export const CATS = [
+  { slug: "founding-ae", name: "Founding AE of the Year", squad: "closers", power: "GOLDEN YOLK", cape: "#d4a017", desc: "First sales hire, solo rep. No playbook, no pipeline, no brand. Built it anyway." },
+  { slug: "ae", name: "AE of the Year", squad: "closers", power: "HARD BOILED", cape: "#e3170a", desc: "Carried a quota on a real sales team and crushed it." },
+  { slug: "sdr", name: "SDR of the Year", squad: "closers", power: "SCRAMBLER", cape: "#ff7a00", desc: "Booked the meetings that built the pipeline. Cold calls, cold email, no excuses." },
+  { slug: "gtm-engineer", name: "GTM Engineer of the Year", squad: "closers", power: "EGGHEAD", cape: "#00a05a", desc: "Built the systems, automations and data that made the whole team faster." },
+  { slug: "rookie", name: "Rookie of the Year", squad: "closers", power: "FRESH CRACKED", cape: "#1e88e5", desc: "First year in sales. Already closing like a veteran." },
+  { slug: "sales-manager", name: "Sales Manager of the Year", squad: "leaders", power: "MOTHER HEN", cape: "#8e44ad", desc: "Front-line manager. Their reps keep hitting quota and getting promoted." },
+  { slug: "sales-leader", name: "Sales Leader of the Year", squad: "leaders", power: "THE YOLKFATHER", cape: "#0b1b4d", desc: "Head of Sales or VP. Built the team and scaled the number without breaking either." },
+  { slug: "cro", name: "CRO of the Year", squad: "leaders", power: "EGGSECUTIVE", cape: "#111111", desc: "Owned all of revenue. Sales, success and the board deck." },
+  { slug: "founder-led", name: "Founder-Led Sales GOAT", squad: "leaders", power: "OG EGG", cape: "#c2185b", desc: "The founder who still runs the deal and wins it. Chicken or the egg? Founder came first." },
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.slug, c]));
+const RELS = ["founder", "manager", "peer", "customer", "investor", "report"];
+const COOKIE = "aw_session", STATE_COOKIE = "aw_state";
+const SESSION_DAYS = 30;
+const USER_WRITES_PER_HOUR = 10, IP_WRITES_PER_HOUR = 30;
+const DISPOSABLE = ["mailinator.com", "guerrillamail.com", "10minutemail.com", "tempmail.com", "temp-mail.org", "yopmail.com", "trashmail.com", "sharklasers.com", "getnada.com", "dispostable.com", "maildrop.cc", "throwawaymail.com"];
+const DEFAULT_SETTINGS = { nominationsOpen: true, leaderboard: "live", phase: "nominations", winners: {} };
+
+const enc = new TextEncoder();
+const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const rand = (n = 24) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(String(s))))].map(b => b.toString(16).padStart(2, "0")).join("");
+const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
+const fail = (status, error) => json({ error }, status);
+const cookieOf = (req, name) => { const c = (req.headers.get("cookie") || "").split(/;\s*/).find(x => x.startsWith(name + "=")); return c ? c.slice(name.length + 1) : ""; };
+const cookieAttrs = `Path=${BASE}; HttpOnly; Secure; SameSite=Lax`;
+const now = () => new Date().toISOString();
+const text = (s, max) => String(s ?? "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/\r/g, "").trim().slice(0, max);
+const line = (s, max) => text(s, max).replace(/\s+/g, " ");
+const safeNext = s => (typeof s === "string" && s.startsWith(BASE + "/") && !s.startsWith("//") && !s.includes("\\")) ? s.slice(0, 300) : BASE + "/";
+
+/* ---------- input helpers ---------- */
+export function linkedinSlug(u) {
+  let s = String(u || "").trim();
+  if (!s) return "";
+  s = s.replace(/^https?:\/\//i, "").replace(/^([a-z]{2,3}\.)?(www\.)?/i, "");
+  const m = s.match(/^linkedin\.com\/in\/([^/?#\s]+)/i);
+  if (!m) return "";
+  let slug; try { slug = decodeURIComponent(m[1]); } catch { return ""; }
+  slug = slug.toLowerCase().trim();
+  return /^[\p{L}\p{N}_.-]{2,100}$/u.test(slug) ? slug : "";
+}
+export function xHandle(s) {
+  let h = String(s || "").trim();
+  if (!h) return "";
+  h = h.replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, "").replace(/^@/, "").split(/[/?#\s]/)[0];
+  return /^[A-Za-z0-9_]{1,15}$/.test(h) ? h : null;
+}
+const normName = s => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ").trim();
+function lev(a, b) {
+  if (a === b) return 0;
+  const d = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; }
+  }
+  return d[b.length];
+}
+export function sameName(a, b) {
+  const x = normName(a), y = normName(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  return x.length >= 6 && y.length >= 6 && lev(x, y) <= 2;
+}
+const validEmail = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i.test(e);
+
+/* ---------- settings, sessions, rate limits ---------- */
+async function settings(st, env) {
+  const s = { ...DEFAULT_SETTINGS, ...(await st.get("aw_setting", "main") || {}) };
+  if (env.AWARDS_CLOSED === "1" || env.AWARDS_CLOSED === "true") s.nominationsOpen = false;
+  return s;
+}
+async function currentUser(req, st) {
+  const tok = cookieOf(req, COOKIE);
+  if (!tok || tok.length > 100) return null;
+  const sess = await st.get("aw_sess", await sha("s:" + tok));
+  if (!sess || sess.exp < Date.now()) return null;
+  return await st.get("aw_user", sess.uid);
+}
+const adminEmails = env => String(env.AWARDS_ADMIN_EMAILS || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+const isAdmin = (u, env) => !!(u && u.emailVerified && !u.banned && adminEmails(env).includes(String(u.email || "").toLowerCase()));
+const ipOf = req => req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+const ipHash = async (req, env) => (await sha((env.AWARDS_SALT || "cracked-closers") + "|" + ipOf(req))).slice(0, 32);
+
+async function limited(st, keys) {
+  const hour = new Date().toISOString().slice(0, 13);
+  for (const [key, max] of keys) {
+    const r = await st.get("aw_rate", `${key}:${hour}`);
+    if ((r?.n || 0) >= max) return true;
+  }
+  for (const [key] of keys) {
+    const id = `${key}:${hour}`;
+    const r = await st.get("aw_rate", id);
+    await st.put("aw_rate", id, { n: (r?.n || 0) + 1 });
+  }
+  if (Math.random() < 0.02) await st.delKindBefore("aw_rate", new Date(Date.now() - 2 * 3600e3).toISOString());
+  return false;
+}
+async function turnstileOk(env, token, req) {
+  if (!env.TURNSTILE_SECRET) return true; // not configured yet: allowed, see README
+  if (!token || typeof token !== "string" || token.length > 4096) return false;
+  const body = new FormData();
+  body.append("secret", env.TURNSTILE_SECRET); body.append("response", token); body.append("remoteip", ipOf(req));
+  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body }).catch(() => null);
+  const d = r ? await r.json().catch(() => null) : null;
+  return !!d?.success;
+}
+async function audit(st, actor, action, target, details = {}) {
+  await st.put("aw_audit", Date.now().toString(36) + "-" + rand(4), { actor: actor?.email || actor?.id || "system", action, target, details });
+}
+async function slack(env, ctx, msg) {
+  if (!env.AWARDS_SLACK_WEBHOOK_URL) return;
+  ctx.waitUntil(fetch(env.AWARDS_SLACK_WEBHOOK_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: msg }) }).catch(() => {}));
+}
+async function subscribe(st, env, ctx, email, name, source) {
+  email = String(email || "").trim().toLowerCase();
+  if (!validEmail(email)) return false;
+  const had = await st.get("aw_sub", email);
+  await st.put("aw_sub", email, { email, name: line(name, 80) || had?.name || "", source: had?.source || source, firstAt: had?.firstAt || now() });
+  if (!had && env.NEWSLETTER_WEBHOOK_URL) ctx.waitUntil(fetch(env.NEWSLETTER_WEBHOOK_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, name: line(name, 80), source }) }).catch(() => {}));
+  return true;
+}
+
+/* ---------- photos ---------- */
+async function fetchPhoto(src) {
+  if (!/^https:\/\//.test(String(src || ""))) return null;
+  const r = await fetch(src, { redirect: "follow" }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const type = (r.headers.get("content-type") || "").split(";")[0].trim();
+  if (!["image/jpeg", "image/png", "image/webp"].includes(type)) return null;
+  const buf = new Uint8Array(await r.arrayBuffer());
+  if (buf.length > 500_000) return null;
+  let s = ""; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  return { type, b64: btoa(s) };
+}
+
+/* ---------- tallies + leaderboard ---------- */
+let cache = null;
+const bust = () => { cache = null; };
+async function tallies(st) {
+  if (cache && cache.at > Date.now() - 15000) return cache;
+  const [nominees, noms, backs] = await Promise.all([st.list("aw_nominee"), st.list("aw_nom"), st.list("aw_back")]);
+  const approved = new Map(nominees.filter(n => n.status === "approved").map(n => [n.id, n]));
+  const board = {}; // cat -> nomineeId -> Set(uid)
+  const add = (cat, nid, uid) => { ((board[cat] ||= {})[nid] ||= new Set()).add(uid); };
+  for (const n of noms) if (n.status === "approved" && approved.has(n.nomineeId)) add(n.cat, n.nomineeId, n.uid);
+  for (const b of backs) if (b.status === "approved" && approved.has(b.nomineeId)) add(b.cat, b.nomineeId, b.uid);
+  cache = { at: Date.now(), nominees, approved, noms, backs, board };
+  return cache;
+}
+const minBacks = env => Math.max(1, Number(env.AWARDS_MIN_BACKS) || 2);
+function ranked(t, cat, env, all = false) {
+  const rows = Object.entries(t.board[cat] || {}).map(([nid, set]) => ({ n: t.approved.get(nid), backs: set.size }))
+    .filter(r => r.n && (all || r.backs >= minBacks(env)))
+    .sort((a, b) => b.backs - a.backs || String(a.n.approvedAt || "").localeCompare(String(b.n.approvedAt || "")));
+  return rows;
+}
+const photoUrl = n => n.photoPublic && n.hasPhoto ? `${BASE}/api/photo/${encodeURIComponent(n.id)}?v=${encodeURIComponent(n.photoAt || "")}` : null;
+const publicNominee = n => ({ handle: n.id, name: n.name, company: n.company || "", role: n.role || "", photo: photoUrl(n), claimed: !!n.claimedBy });
+
+/* ---------- OAuth ---------- */
+const PROVIDERS = {
+  google: {
+    on: env => !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+    auth: (env, redirect, state) => "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirect, response_type: "code", scope: "openid email profile", state, prompt: "select_account" }),
+    token: "https://oauth2.googleapis.com/token", id: env => env.GOOGLE_CLIENT_ID, secret: env => env.GOOGLE_CLIENT_SECRET,
+    userinfo: "https://openidconnect.googleapis.com/v1/userinfo",
+  },
+  linkedin: {
+    on: env => !!(env.LINKEDIN_CLIENT_ID && env.LINKEDIN_CLIENT_SECRET),
+    auth: (env, redirect, state) => "https://www.linkedin.com/oauth/v2/authorization?" + new URLSearchParams({ response_type: "code", client_id: env.LINKEDIN_CLIENT_ID, redirect_uri: redirect, state, scope: "openid profile email" }),
+    token: "https://www.linkedin.com/oauth/v2/accessToken", id: env => env.LINKEDIN_CLIENT_ID, secret: env => env.LINKEDIN_CLIENT_SECRET,
+    userinfo: "https://api.linkedin.com/v2/userinfo",
+  },
+};
+function redirectTo(location, cookies = []) {
+  const h = new Headers({ location, "cache-control": "no-store" });
+  for (const c of cookies) h.append("set-cookie", c);
+  return new Response(null, { status: 302, headers: h });
+}
+async function oauthStart(url, env, st, name) {
+  const p = PROVIDERS[name];
+  if (!p.on(env)) return fail(503, `${name} sign-in isn't set up yet.`);
+  const state = rand(24);
+  await st.put("aw_oauth", await sha(state), { provider: name, next: safeNext(url.searchParams.get("next")), exp: Date.now() + 600e3 });
+  return redirectTo(p.auth(env, `${url.origin}${BASE}/auth/${name}/callback`, state), [`${STATE_COOKIE}=${state}; Max-Age=600; ${cookieAttrs}`]);
+}
+async function oauthCallback(req, url, env, st, name) {
+  const p = PROVIDERS[name];
+  const state = url.searchParams.get("state") || "", code = url.searchParams.get("code") || "";
+  const back = msg => redirectTo(`${BASE}/?signin=${encodeURIComponent(msg)}`, [`${STATE_COOKIE}=; Max-Age=0; ${cookieAttrs}`]);
+  if (!p.on(env)) return back("unavailable");
+  if (!state || state !== cookieOf(req, STATE_COOKIE)) return back("expired");
+  const sid = await sha(state);
+  const saved = await st.get("aw_oauth", sid);
+  await st.del("aw_oauth", sid);
+  if (!saved || saved.provider !== name || saved.exp < Date.now() || !code) return back("expired");
+  const tr = await fetch(p.token, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+    body: new URLSearchParams({ grant_type: "authorization_code", code, redirect_uri: `${url.origin}${BASE}/auth/${name}/callback`, client_id: p.id(env), client_secret: p.secret(env) }) }).catch(() => null);
+  const tok = tr && tr.ok ? await tr.json().catch(() => null) : null;
+  if (!tok?.access_token) return back("failed");
+  const ur = await fetch(p.userinfo, { headers: { authorization: `Bearer ${tok.access_token}` } }).catch(() => null);
+  const info = ur && ur.ok ? await ur.json().catch(() => null) : null;
+  if (!info?.sub) return back("failed");
+  const uid = `${name}:${info.sub}`;
+  const prev = await st.get("aw_user", uid);
+  const user = await st.put("aw_user", uid, {
+    provider: name, sub: String(info.sub), email: String(info.email || "").toLowerCase().slice(0, 254),
+    emailVerified: info.email_verified === true || info.email_verified === "true",
+    name: line(info.name || [info.given_name, info.family_name].filter(Boolean).join(" "), 100),
+    picture: /^https:\/\//.test(info.picture || "") ? String(info.picture).slice(0, 2000) : "",
+    createdAt: prev?.createdAt || now(), banned: !!prev?.banned, linkedin: prev?.linkedin || "", x: prev?.x || "",
+  });
+  // Claimed nominees re-sync their LinkedIn headshot whenever it changes.
+  if (name === "linkedin" && user.picture && prev?.picture !== user.picture) {
+    const mine = (await st.list("aw_nominee")).filter(n => n.claimedBy === uid && n.photoSource === "linkedin_oidc");
+    for (const n of mine) {
+      const ph = await fetchPhoto(user.picture);
+      if (ph) { await st.put("aw_photo", n.id, ph); await st.put("aw_nominee", n.id, { ...n, hasPhoto: true, photoAt: now() }); }
+    }
+    bust();
+  }
+  const token = rand(32);
+  await st.put("aw_sess", await sha("s:" + token), { uid, exp: Date.now() + SESSION_DAYS * 864e5 });
+  return redirectTo(saved.next, [`${COOKIE}=${token}; Max-Age=${SESSION_DAYS * 86400}; ${cookieAttrs}`, `${STATE_COOKIE}=; Max-Age=0; ${cookieAttrs}`]);
+}
+
+/* ---------- CSV ---------- */
+const csvCell = v => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const csv = (rows, cols) => [cols.join(","), ...rows.map(r => cols.map(c => csvCell(r[c])).join(","))].join("\n");
+
+/* ---------- main handler ---------- */
+export async function handleAwards(req, env, ctx, url, st) {
+  const path = url.pathname;
+  const page = async (asset, extra = {}) => {
+    const res = await env.ASSETS.fetch(new Request(url.origin + asset, req));
+    const out = new Response(res.body, res);
+    out.headers.set("x-content-type-options", "nosniff");
+    out.headers.set("referrer-policy", "strict-origin-when-cross-origin");
+    for (const [k, v] of Object.entries(extra)) out.headers.set(k, v);
+    return out;
+  };
+
+  if (path === BASE) return Response.redirect(url.origin + BASE + "/", 301);
+  if (path === BASE + "/leaderboard" || path === BASE + "/leaderboard/") return Response.redirect(url.origin + BASE + "/#leaderboard", 302);
+  if (path === BASE + "/rules" || path === BASE + "/rules/") return Response.redirect(url.origin + BASE + "/#rules", 302);
+  if (/^\/awards\/n\/[^/]+\/?$/.test(path)) return page(BASE + "/nominee", { "cache-control": "no-store" });
+  if (path === BASE + "/admin" || path === BASE + "/admin/") return page(BASE + "/admin", { "cache-control": "no-store", "x-robots-tag": "noindex", "x-frame-options": "DENY" });
+
+  const auth = path.match(/^\/awards\/auth\/(google|linkedin)(\/callback)?$/);
+  if (auth) return auth[2] ? oauthCallback(req, url, env, st, auth[1]) : oauthStart(url, env, st, auth[1]);
+  if (path === BASE + "/auth/logout") {
+    const tok = cookieOf(req, COOKIE);
+    if (tok && tok.length <= 100) await st.del("aw_sess", await sha("s:" + tok));
+    return redirectTo(BASE + "/", [`${COOKIE}=; Max-Age=0; ${cookieAttrs}`]);
+  }
+
+  if (!path.startsWith(BASE + "/api/")) return page(path);
+
+  // Every write must come from our own pages.
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    const origin = req.headers.get("origin");
+    if (!origin || origin !== url.origin) return fail(403, "Bad origin.");
+  }
+  try {
+    return await api(req, env, ctx, url, st, path.slice((BASE + "/api").length));
+  } catch (e) {
+    if (e && e.status) return fail(e.status, e.error);
+    console.error("awards", e?.stack || e);
+    return fail(500, "Something broke. Try again.");
+  }
+}
+
+async function api(req, env, ctx, url, st, route) {
+  const user = await currentUser(req, st);
+  const admin = isAdmin(user, env);
+  const s = await settings(st, env);
+  const body = req.method === "POST" ? await req.json().catch(() => { throw { status: 400, error: "Bad request." }; }) : null;
+  const need = () => { if (!user) throw { status: 401, error: "Sign in first." }; if (user.banned) throw { status: 403, error: "This account can't submit." }; };
+  const writes = async () => {
+    if (!s.nominationsOpen) throw { status: 403, error: "Nominations are closed." };
+    if (!(await turnstileOk(env, body?.turnstile, req))) throw { status: 400, error: "Bot check failed. Refresh and try again." };
+    const ip = await ipHash(req, env);
+    if (await limited(st, [[`u:${user?.id || "anon"}`, USER_WRITES_PER_HOUR], [`ip:${ip}`, IP_WRITES_PER_HOUR]])) throw { status: 429, error: "Slow down. Try again in an hour." };
+    return ip;
+  };
+
+  /* ----- public reads ----- */
+  if (route === "/me" && req.method === "GET") {
+    return json({
+      user: user ? { name: user.name, email: user.email, provider: user.provider, picture: user.picture, linkedin: user.linkedin, x: user.x, banned: !!user.banned } : null,
+      admin, providers: { google: PROVIDERS.google.on(env), linkedin: PROVIDERS.linkedin.on(env) },
+      turnstileSiteKey: env.TURNSTILE_SECRET ? (env.TURNSTILE_SITE_KEY || "") : "",
+    });
+  }
+  if (route === "/config" && req.method === "GET") {
+    const t = await tallies(st);
+    const winners = s.phase === "winners" ? Object.fromEntries(Object.entries(s.winners || {}).map(([c, id]) => [c, t.approved.get(id) ? publicNominee(t.approved.get(id)) : null]).filter(([, v]) => v)) : {};
+    return json({ cats: CATS, relationships: RELS, phase: s.phase, nominationsOpen: s.nominationsOpen, leaderboard: s.leaderboard, minBacks: minBacks(env), winners }, 200, { "cache-control": "public, max-age=30" });
+  }
+  if (route === "/leaderboard" && req.method === "GET") {
+    const cat = url.searchParams.get("cat") || CATS[0].slug;
+    if (!CAT[cat]) return fail(400, "Unknown category.");
+    const state = admin ? "live" : s.leaderboard;
+    if (state === "hidden") return json({ cat, state, rows: [] });
+    const t = await tallies(st);
+    const rows = ranked(t, cat, env).slice(0, 50).map((r, i) => ({ rank: i + 1, ...publicNominee(r.n), backs: state === "frozen" ? null : r.backs }));
+    return json({ cat, state, rows }, 200, { "cache-control": admin ? "no-store" : "public, max-age=20" });
+  }
+  if (route === "/search" && req.method === "GET") {
+    const q = normName(url.searchParams.get("q")).slice(0, 60);
+    const slug = linkedinSlug(url.searchParams.get("linkedin"));
+    const t = await tallies(st);
+    let hits = [];
+    if (slug && t.approved.get(slug)) hits = [t.approved.get(slug)];
+    else if (q.length >= 3) hits = [...t.approved.values()].filter(n => normName(n.name).includes(q)).slice(0, 8);
+    return json({ results: hits.map(publicNominee) });
+  }
+  let m = route.match(/^\/nominee\/([^/]+)$/);
+  if (m && req.method === "GET") {
+    const id = decodeURIComponent(m[1]).toLowerCase();
+    const t = await tallies(st);
+    const n = t.approved.get(id) || (admin ? t.nominees.find(x => x.id === id) : null);
+    if (!n) return fail(404, "Not found.");
+    const cats = CATS.map(c => {
+      const all = ranked(t, c.slug, env, true);
+      const i = all.findIndex(r => r.n.id === id);
+      if (i < 0) return null;
+      const backs = all[i].backs, onBoard = backs >= minBacks(env);
+      const pub = all.filter(r => r.backs >= minBacks(env));
+      return { slug: c.slug, name: c.name, power: c.power, cape: c.cape, backs: s.leaderboard === "live" || admin ? backs : null, onBoard, rank: onBoard && s.leaderboard !== "hidden" ? pub.findIndex(r => r.n.id === id) + 1 : null };
+    }).filter(Boolean);
+    const quotes = t.noms.filter(x => x.nomineeId === id && x.status === "approved").map(x => ({ cat: x.cat, why: x.why, by: x.showName ? x.nominatorName : null, rel: x.relationship, at: x.updatedAt }))
+      .concat(t.backs.filter(x => x.nomineeId === id && x.status === "approved" && x.note).map(x => ({ cat: x.cat, why: x.note, by: x.showName ? x.backerName : null, rel: null, at: x.updatedAt })))
+      .sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 40);
+    const mineBacked = user ? t.backs.filter(b => b.uid === user.id && b.nomineeId === id).map(b => b.cat).concat(t.noms.filter(x => x.uid === user.id && x.nomineeId === id).map(x => x.cat)) : [];
+    return json({
+      ...publicNominee(n), linkedin: `https://www.linkedin.com/in/${encodeURIComponent(n.id)}`, x: n.x ? `https://x.com/${n.x}` : "",
+      status: admin ? n.status : undefined, cats, quotes, youBacked: [...new Set(mineBacked)],
+      youClaimed: !!(user && n.claimedBy === user.id), claimPending: !!(user && n.claimRequest?.uid === user.id),
+    });
+  }
+  m = route.match(/^\/photo\/([^/]+)$/);
+  if (m && req.method === "GET") {
+    const id = decodeURIComponent(m[1]).toLowerCase();
+    const n = await st.get("aw_nominee", id);
+    if (!n || (!admin && (n.status !== "approved" || !n.photoPublic))) return new Response("Not found", { status: 404 });
+    const ph = await st.get("aw_photo", id);
+    if (!ph) return new Response("Not found", { status: 404 });
+    const bytes = Uint8Array.from(atob(ph.b64), c => c.charCodeAt(0));
+    return new Response(bytes, { headers: { "content-type": ph.type, "cache-control": admin ? "no-store" : "public, max-age=3600", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" } });
+  }
+
+  /* ----- newsletter ----- */
+  if (route === "/subscribe" && req.method === "POST") {
+    if (!(await turnstileOk(env, body?.turnstile, req))) return fail(400, "Bot check failed. Refresh and try again.");
+    if (await limited(st, [[`sub:${await ipHash(req, env)}`, 10]])) return fail(429, "Slow down. Try again in an hour.");
+    const email = String(body?.email || "").trim().toLowerCase();
+    if (!validEmail(email)) return fail(400, "That email doesn't look right.");
+    await subscribe(st, env, ctx, email, body?.name, "awards-page");
+    return json({ ok: true });
+  }
+
+  /* ----- nominate ----- */
+  if (route === "/nominate" && req.method === "POST") {
+    need();
+    const ip = await writes();
+    const cat = String(body.category || "");
+    if (!CAT[cat]) return fail(400, "Pick a category.");
+    const rel = String(body.relationship || "");
+    if (!RELS.includes(rel)) return fail(400, "Tell us how you know them.");
+    const name = line(body.nomineeName, 80), company = line(body.company, 80), role = line(body.role, 80);
+    const slug = linkedinSlug(body.nomineeLinkedin);
+    const xh = xHandle(body.nomineeX);
+    const myLi = linkedinSlug(body.yourLinkedin), myX = xHandle(body.yourX);
+    const closed = text(body.closed, 1000), why = text(body.why, 1000);
+    if (name.length < 2) return fail(400, "Add the nominee's full name.");
+    if (!slug) return fail(400, "Add the nominee's LinkedIn profile link (linkedin.com/in/...).");
+    if (xh === null) return fail(400, "That X/Twitter handle doesn't look right.");
+    if (String(body.yourLinkedin || "").trim() && !myLi) return fail(400, "Your LinkedIn link doesn't look right (linkedin.com/in/...).");
+    if (myX === null) return fail(400, "Your X/Twitter handle doesn't look right.");
+    if (why.length < 20) return fail(400, "Tell us why they're cracked (a sentence or two).");
+    if (body.notSelf !== true) return fail(400, "Confirm you're not nominating yourself.");
+
+    // Hard self-nomination blocks
+    if ((myLi && slug === myLi) || (user.linkedin && slug === user.linkedin) || sameName(name, user.name)) return fail(400, "No self-noms. Nominate someone else.");
+    const existing = await st.get("aw_nominee", slug);
+    if (existing?.claimedBy === user.id) return fail(400, "No self-noms. Nominate someone else.");
+    const nomId = `${user.id}~${cat}`;
+    const prevNom = await st.get("aw_nom", nomId);
+    if (prevNom) return fail(409, `You already nominated someone for ${CAT[cat].name}. One per category.`);
+
+    let nominee = existing;
+    if (!nominee) nominee = await st.put("aw_nominee", slug, { name, company, role, x: xh || "", status: "pending", createdAt: now(), createdBy: user.id });
+    else if ((!nominee.x && xh) || (!nominee.company && company) || (!nominee.role && role)) nominee = await st.put("aw_nominee", slug, { ...nominee, x: nominee.x || xh || "", company: nominee.company || company, role: nominee.role || role });
+
+    // Soft flags: still saved, but not counted until an admin approves
+    const flags = [];
+    const domain = String(user.email || "").split("@")[1] || "";
+    if (DISPOSABLE.includes(domain)) flags.push("disposable email");
+    if (!user.emailVerified) flags.push("unverified email");
+    const allNoms = await st.list("aw_nom");
+    const mine = allNoms.filter(x => x.uid === user.id);
+    if (Date.now() - Date.parse(user.createdAt) < 864e5 && mine.length >= 2) flags.push("new account nominating in 3+ categories");
+    const sameText = allNoms.filter(x => normName(x.why) === normName(why)).length;
+    if (sameText >= 2) flags.push("copy-pasted reason");
+    if (allNoms.filter(x => x.ipHash === ip && x.nomineeId === slug).length >= 2) flags.push("same network nominating the same person");
+
+    await st.put("aw_nom", nomId, {
+      uid: user.id, nomineeId: slug, cat, relationship: rel, closed, why, showName: body.showName === true,
+      nominatorName: user.name, nominatorEmail: user.email, nominatorLinkedin: myLi, nominatorX: myX || "",
+      status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now(),
+    });
+    await st.put("aw_user", user.id, { ...user, linkedin: myLi || user.linkedin || "", x: myX || user.x || "" });
+    if (body.newsletter === true && user.email) await subscribe(st, env, ctx, user.email, user.name, "nomination");
+    bust();
+    slack(env, ctx, `New Cracked Closers nomination: ${name} for ${CAT[cat].name} by ${user.name}${flags.length ? ` (flagged: ${flags.join(", ")})` : ""}${nominee.status === "pending" ? " — nominee needs approval" : ""}`);
+    return json({ ok: true, handle: slug, nomineeStatus: nominee.status, flagged: flags.length > 0 });
+  }
+
+  /* ----- back someone already on the board ----- */
+  if (route === "/back" && req.method === "POST") {
+    need();
+    const ip = await writes();
+    const id = String(body.handle || "").toLowerCase(), cat = String(body.category || "");
+    if (!CAT[cat]) return fail(400, "Pick a category.");
+    const n = await st.get("aw_nominee", id);
+    if (!n || n.status !== "approved") return fail(404, "That nominee isn't on the board.");
+    if (n.claimedBy === user.id || sameName(n.name, user.name) || (user.linkedin && user.linkedin === id)) return fail(400, "You can't back yourself.");
+    const t = await tallies(st);
+    if (!t.noms.some(x => x.nomineeId === id && x.cat === cat)) return fail(400, "They haven't been nominated in that category.");
+    const backId = `${user.id}~${id}~${cat}`;
+    if (await st.get("aw_back", backId) || t.noms.some(x => x.uid === user.id && x.nomineeId === id && x.cat === cat)) return fail(409, "You already backed them here.");
+    const flags = [];
+    if (!user.emailVerified) flags.push("unverified email");
+    if (DISPOSABLE.includes(String(user.email || "").split("@")[1] || "")) flags.push("disposable email");
+    if (t.backs.filter(b => b.nomineeId === id && b.ipHash === ip).length >= 2) flags.push("same network backing the same person");
+    const tenMin = Date.now() - 600e3;
+    if (t.backs.filter(b => b.nomineeId === id && Date.parse(b.createdAt) > tenMin).length >= 5) flags.push("burst of backs");
+    await st.put("aw_back", backId, { uid: user.id, nomineeId: id, cat, note: text(body.note, 280), showName: body.showName === true, backerName: user.name, backerEmail: user.email, status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now() });
+    bust();
+    return json({ ok: true, flagged: flags.length > 0 });
+  }
+
+  /* ----- claim your egg ----- */
+  if (route === "/claim" && req.method === "POST") {
+    need();
+    if (!s.nominationsOpen && s.phase === "nominations") return fail(403, "Claims are paused.");
+    if (user.provider !== "linkedin") return fail(400, "Sign in with LinkedIn to claim your egg.");
+    const id = String(body.handle || "").toLowerCase();
+    const n = await st.get("aw_nominee", id);
+    if (!n || n.status !== "approved") return fail(404, "Not found.");
+    if (n.claimedBy) return fail(409, n.claimedBy === user.id ? "You already claimed this egg." : "This egg is already claimed.");
+    if (await limited(st, [[`claim:${user.id}`, 5]])) return fail(429, "Slow down. Try again in an hour.");
+    await st.put("aw_nominee", id, { ...n, claimRequest: { uid: user.id, name: user.name, email: user.email, picture: user.picture, at: now(), nameMatch: sameName(n.name, user.name) } });
+    bust();
+    slack(env, ctx, `Claim request: ${user.name} wants to claim ${n.name}'s egg.`);
+    return json({ ok: true });
+  }
+  if (route === "/photo/remove" && req.method === "POST") {
+    need();
+    const id = String(body.handle || "").toLowerCase();
+    const n = await st.get("aw_nominee", id);
+    if (!n || n.claimedBy !== user.id) return fail(403, "Only the person who claimed this egg can do that.");
+    await st.del("aw_photo", id);
+    await st.put("aw_nominee", id, { ...n, hasPhoto: false, photoPublic: false, photoSource: "", photoAt: now() });
+    bust();
+    return json({ ok: true });
+  }
+
+  /* ----- admin ----- */
+  if (route.startsWith("/admin")) {
+    if (!admin) return fail(user ? 403 : 401, user ? "Not an admin." : "Sign in first.");
+    if (route === "/admin/data" && req.method === "GET") {
+      const t = await tallies(st);
+      const users = await st.list("aw_user");
+      const subs = await st.list("aw_sub");
+      const auditLog = (await st.list("aw_audit")).slice(0, 100);
+      const scores = {};
+      for (const c of CATS) for (const r of ranked(t, c.slug, env, true)) (scores[r.n.id] ||= {})[c.slug] = r.backs;
+      return json({
+        settings: s, cats: CATS, minBacks: minBacks(env),
+        nominees: t.nominees.map(n => ({ ...n, scores: scores[n.id] || {}, photo: n.hasPhoto ? `${BASE}/api/photo/${encodeURIComponent(n.id)}?v=${encodeURIComponent(n.photoAt || "")}` : null })),
+        nominations: t.noms, backs: t.backs,
+        users: users.map(u => ({ id: u.id, name: u.name, email: u.email, provider: u.provider, banned: !!u.banned, createdAt: u.createdAt, linkedin: u.linkedin, x: u.x })),
+        subscribers: subs.length, audit: auditLog,
+      });
+    }
+    if (route === "/admin/export" && req.method === "GET") {
+      const what = url.searchParams.get("what");
+      let out;
+      if (what === "nominations") out = csv((await st.list("aw_nom")).map(x => ({ ...x, category: CAT[x.cat]?.name, flags: (x.flags || []).join("; ") })), ["createdAt", "status", "category", "nomineeId", "relationship", "closed", "why", "nominatorName", "nominatorEmail", "nominatorLinkedin", "nominatorX", "showName", "flags"]);
+      else if (what === "nominees") out = csv((await st.list("aw_nominee")).map(n => ({ ...n, linkedin: `https://www.linkedin.com/in/${n.id}` })), ["id", "status", "name", "company", "role", "linkedin", "x", "claimedBy", "createdAt"]);
+      else if (what === "backs") out = csv((await st.list("aw_back")).map(x => ({ ...x, category: CAT[x.cat]?.name, flags: (x.flags || []).join("; ") })), ["createdAt", "status", "category", "nomineeId", "backerName", "backerEmail", "note", "flags"]);
+      else if (what === "subscribers") out = csv(await st.list("aw_sub"), ["email", "name", "source", "firstAt"]);
+      else return fail(400, "Unknown export.");
+      return new Response(out, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="cracked-closers-${what}.csv"`, "cache-control": "no-store" } });
+    }
+    if (route === "/admin/action" && req.method === "POST") {
+      const a = String(body.action || "");
+      const id = String(body.id || "");
+      const done = async (detail) => { await audit(st, user, a, id, detail); bust(); return json({ ok: true }); };
+      if (a === "nominee.status") {
+        const n = await st.get("aw_nominee", id); if (!n) return fail(404, "Not found.");
+        if (!["approved", "rejected", "pending"].includes(body.status)) return fail(400, "Bad status.");
+        await st.put("aw_nominee", id, { ...n, status: body.status, approvedAt: body.status === "approved" ? (n.approvedAt || now()) : n.approvedAt });
+        return done({ status: body.status });
+      }
+      if (a === "nominee.edit") {
+        const n = await st.get("aw_nominee", id); if (!n) return fail(404, "Not found.");
+        const f = body.fields || {};
+        const xh = f.x === undefined ? n.x : xHandle(f.x);
+        if (xh === null) return fail(400, "Bad X handle.");
+        await st.put("aw_nominee", id, { ...n, name: f.name !== undefined ? line(f.name, 80) || n.name : n.name, company: f.company !== undefined ? line(f.company, 80) : n.company, role: f.role !== undefined ? line(f.role, 80) : n.role, x: xh || "" });
+        return done(f);
+      }
+      if (a === "nom.status" || a === "back.status") {
+        const kind = a === "nom.status" ? "aw_nom" : "aw_back";
+        const r = await st.get(kind, id); if (!r) return fail(404, "Not found.");
+        if (!["approved", "rejected", "flagged"].includes(body.status)) return fail(400, "Bad status.");
+        await st.put(kind, id, { ...r, status: body.status });
+        return done({ status: body.status });
+      }
+      if (a === "user.ban") {
+        const u = await st.get("aw_user", id); if (!u) return fail(404, "Not found.");
+        await st.put("aw_user", id, { ...u, banned: !!body.banned });
+        if (body.banned) {
+          const noms = (await st.list("aw_nom")).filter(x => x.uid === id).map(x => ({ ...x, status: "rejected" }));
+          const backs = (await st.list("aw_back")).filter(x => x.uid === id).map(x => ({ ...x, status: "rejected" }));
+          await st.putMany("aw_nom", noms); await st.putMany("aw_back", backs);
+        }
+        return done({ banned: !!body.banned });
+      }
+      if (a === "claim.approve" || a === "claim.reject") {
+        const n = await st.get("aw_nominee", id); if (!n?.claimRequest) return fail(404, "No claim.");
+        if (a === "claim.reject") { const { claimRequest: _c, ...rest } = n; await st.put("aw_nominee", id, rest); return done({}); }
+        const cr = n.claimRequest;
+        const u = await st.get("aw_user", cr.uid);
+        const ph = u?.picture ? await fetchPhoto(u.picture) : null;
+        if (ph) await st.put("aw_photo", id, ph);
+        const { claimRequest: _c, ...rest } = n;
+        await st.put("aw_nominee", id, { ...rest, claimedBy: cr.uid, claimedAt: now(), ...(ph ? { hasPhoto: true, photoPublic: true, photoSource: "linkedin_oidc", photoAt: now() } : {}) });
+        return done({ uid: cr.uid, photo: !!ph });
+      }
+      if (a === "photo.public") {
+        const n = await st.get("aw_nominee", id); if (!n) return fail(404, "Not found.");
+        await st.put("aw_nominee", id, { ...n, photoPublic: !!body.value });
+        return done({ value: !!body.value });
+      }
+      if (a === "photo.upload") {
+        const n = await st.get("aw_nominee", id); if (!n) return fail(404, "Not found.");
+        if (!["image/jpeg", "image/png", "image/webp"].includes(body.type) || typeof body.b64 !== "string" || body.b64.length > 700_000) return fail(400, "JPG, PNG or WebP under 500 KB.");
+        await st.put("aw_photo", id, { type: body.type, b64: body.b64 });
+        await st.put("aw_nominee", id, { ...n, hasPhoto: true, photoSource: "upload", photoAt: now(), photoPublic: !!body.public });
+        return done({});
+      }
+      if (a === "merge") {
+        const from = String(body.from || ""), to = String(body.to || "");
+        const A = await st.get("aw_nominee", from), B = await st.get("aw_nominee", to);
+        if (!A || !B || from === to) return fail(400, "Pick two different nominees.");
+        const noms = (await st.list("aw_nom")).filter(x => x.nomineeId === from).map(x => ({ ...x, nomineeId: to }));
+        await st.putMany("aw_nom", noms);
+        const backs = (await st.list("aw_back")).filter(x => x.nomineeId === from);
+        for (const b of backs) {
+          const nid = `${b.uid}~${to}~${b.cat}`;
+          if (!(await st.get("aw_back", nid))) await st.put("aw_back", nid, { ...b, nomineeId: to });
+          await st.del("aw_back", b.id);
+        }
+        await st.put("aw_nominee", to, { ...B, x: B.x || A.x || "", company: B.company || A.company, role: B.role || A.role });
+        await st.del("aw_nominee", from);
+        return done({ from, to, moved: noms.length + backs.length });
+      }
+      if (a === "settings") {
+        const next = { ...s };
+        if (typeof body.nominationsOpen === "boolean") next.nominationsOpen = body.nominationsOpen;
+        if (["live", "frozen", "hidden"].includes(body.leaderboard)) next.leaderboard = body.leaderboard;
+        if (["nominations", "judging", "winners"].includes(body.phase)) next.phase = body.phase;
+        const saved = await st.get("aw_setting", "main") || {};
+        await st.put("aw_setting", "main", { ...DEFAULT_SETTINGS, ...saved, nominationsOpen: next.nominationsOpen, leaderboard: next.leaderboard, phase: next.phase });
+        return done({ nominationsOpen: next.nominationsOpen, leaderboard: next.leaderboard, phase: next.phase });
+      }
+      if (a === "winner") {
+        const cat = String(body.cat || "");
+        if (!CAT[cat]) return fail(400, "Unknown category.");
+        const saved = await st.get("aw_setting", "main") || {};
+        const winners = { ...(saved.winners || {}) };
+        if (body.nomineeId) { const n = await st.get("aw_nominee", String(body.nomineeId)); if (!n || n.status !== "approved") return fail(400, "Pick an approved nominee."); winners[cat] = n.id; }
+        else delete winners[cat];
+        await st.put("aw_setting", "main", { ...DEFAULT_SETTINGS, ...saved, winners });
+        return done({ cat, nomineeId: body.nomineeId || null });
+      }
+      return fail(400, "Unknown action.");
+    }
+  }
+  return fail(404, "Not found.");
+}

@@ -9,6 +9,7 @@
 
 import { DurableObject } from "cloudflare:workers";
 import { handleFortune } from "./fortune/handler.js";
+import { handleAwards } from "./awards/handler.js";
 
 const DEFAULT_MODEL = "claude-sonnet-5-5";           // judgment steps: patterns, ICP, translation, source planning
 const DEFAULT_FAST_MODEL = "claude-haiku-4-5-20251001"; // volume steps: scoring, reading source pages
@@ -453,6 +454,9 @@ export default {
     try {
       // Fortune phone demo + brief (password-gated inside its own handler): crackedgtm.ai/fortune
       if (path === "/fortune" || path.startsWith("/fortune/")) return await handleFortune(req, env, ctx, url, store(env));
+
+      // Cracked Closers 2026 awards (public): crackedgtm.ai/awards
+      if (path === "/awards" || path.startsWith("/awards/")) return await handleAwards(req, env, ctx, url, store(env));
 
       if (path === "/api/crm/data") return await crmApi(req, env);
       if (path === "/api/crm/move") return await crmMove(req, env);

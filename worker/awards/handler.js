@@ -23,15 +23,10 @@
 
 const BASE = "/awards";
 export const CATS = [
-  { slug: "founding-ae", name: "Founding AE of the Year", squad: "closers", power: "GOLDEN YOLK", cape: "#d4a017", desc: "First sales hire, solo rep. No playbook, no pipeline, no brand. Built it anyway." },
-  { slug: "ae", name: "AE of the Year", squad: "closers", power: "HARD BOILED", cape: "#e3170a", desc: "Carried a quota on a real sales team and crushed it." },
-  { slug: "sdr", name: "SDR of the Year", squad: "closers", power: "SCRAMBLER", cape: "#ff7a00", desc: "Booked the meetings that built the pipeline. Cold calls, cold email, no excuses." },
-  { slug: "gtm-engineer", name: "GTM Engineer of the Year", squad: "closers", power: "EGGHEAD", cape: "#00a05a", desc: "Built the systems, automations and data that made the whole team faster." },
-  { slug: "rookie", name: "Rookie of the Year", squad: "closers", power: "FRESH CRACKED", cape: "#1e88e5", desc: "First year in sales. Already closing like a veteran." },
-  { slug: "sales-manager", name: "Sales Manager of the Year", squad: "leaders", power: "MOTHER HEN", cape: "#8e44ad", desc: "Front-line manager. Their reps keep hitting quota and getting promoted." },
-  { slug: "sales-leader", name: "Sales Leader of the Year", squad: "leaders", power: "THE YOLKFATHER", cape: "#0b1b4d", desc: "Head of Sales or VP. Built the team and scaled the number without breaking either." },
-  { slug: "cro", name: "CRO of the Year", squad: "leaders", power: "EGGSECUTIVE", cape: "#111111", desc: "Owned all of revenue. Sales, success and the board deck." },
   { slug: "founder-led", name: "Founder-Led Sales GOAT", squad: "leaders", power: "OG EGG", cape: "#c2185b", desc: "The founder who still runs the deal and wins it. Chicken or the egg? Founder came first." },
+  { slug: "ae", name: "AE of the Year", squad: "closers", power: "HARD BOILED", cape: "#e3170a", desc: "Carried a quota and crushed it. Founding AE or on a real sales team." },
+  { slug: "sdr", name: "SDR of the Year", squad: "closers", power: "SCRAMBLER", cape: "#ff7a00", desc: "Booked the meetings that built the pipeline. Cold calls, cold email, no excuses." },
+  { slug: "sdr-manager", name: "SDR Manager of the Year", squad: "leaders", power: "MOTHER HEN", cape: "#8e44ad", desc: "Runs the SDR team. Their reps ramp fast, book the meetings and get promoted." },
 ];
 const CAT = Object.fromEntries(CATS.map(c => [c.slug, c]));
 const RELS = ["founder", "manager", "peer", "customer", "investor", "report"];

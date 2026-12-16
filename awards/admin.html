@@ -84,20 +84,20 @@ function pane() {
   const order = { pending: 0, flagged: 1, approved: 2, rejected: 3 };
   if (tab === "nominees") {
     const rows = D.nominees.slice().sort((a, b) => order[a.status] - order[b.status] || String(b.createdAt).localeCompare(String(a.createdAt)));
-    p.innerHTML = `<div class="scroll"><table class="f2"><thead><tr><th>Status</th><th>Photo</th><th>Name</th><th>Company</th><th>Role</th><th>LinkedIn</th><th>X</th><th>Backs</th><th>Actions</th></tr></thead><tbody>${rows.map(n => `<tr data-id="${esc(n.id)}">
+    p.innerHTML = `<div class="scroll"><table class="f2"><thead><tr><th>Status</th><th>Photo</th><th>Name</th><th>Company</th><th>Role</th><th>LinkedIn</th><th>X</th><th>Email</th><th>Backs</th><th>Actions</th></tr></thead><tbody>${rows.map(n => `<tr data-id="${esc(n.id)}">
       <td>${pill(n.status)}</td><td>${n.photo ? `<img class="photo" src="${esc(n.photo)}" alt="">${n.photoPublic ? "" : "<br><small>hidden</small>"}` : ""}</td>
       <td><input data-f="name" value="${esc(n.name)}"></td><td><input data-f="company" value="${esc(n.company || "")}"></td><td><input data-f="role" value="${esc(n.role || "")}"></td>
-      <td>${li(n.id)}</td><td><input data-f="x" value="${esc(n.x || "")}"></td>
+      <td>${li(n.id)}</td><td><input data-f="x" value="${esc(n.x || "")}"></td><td><input data-f="email" type="email" value="${esc(n.email || "")}" placeholder="optional"></td>
       <td>${Object.entries(n.scores || {}).map(([c, v]) => `${esc(catName(c))}: <b>${v}</b>`).join("<br>")}</td>
       <td><div class="acts"><button class="ok" data-a="approved">Approve</button><button class="no" data-a="rejected">Reject</button><button data-a="save">Save edits</button><a class="mini" href="/awards/n/${encodeURIComponent(n.id)}" target="_blank">View</a>
       ${n.photo ? `<button data-a="photo">${n.photoPublic ? "Hide photo" : "Show photo"}</button>` : ""}<label class="mini" style="display:inline-flex;align-items:center">Upload photo<input type="file" accept="image/jpeg,image/png,image/webp" data-a="upload" hidden></label>
-      <button data-a="merge">Merge into…</button></div></td></tr>`).join("") || `<tr><td colspan="9">No nominees yet.</td></tr>`}</tbody></table></div>`;
+      <button data-a="merge">Merge into…</button></div></td></tr>`).join("") || `<tr><td colspan="10">No nominees yet.</td></tr>`}</tbody></table></div>`;
     p.querySelectorAll("tr[data-id]").forEach(tr => {
       const id = tr.dataset.id;
       tr.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => {
         const a = b.dataset.a;
-        if (a === "approved" || a === "rejected") return act({ action: "nominee.status", id, status: a });
-        if (a === "save") return act({ action: "nominee.edit", id, fields: Object.fromEntries([...tr.querySelectorAll("input[data-f]")].map(i => [i.dataset.f, i.value])) });
+        if (a === "approved" || a === "rejected") return act({ action: "nominee.status", id, status: a }).then(() => a === "approved" && makeOg(id));
+        if (a === "save") return act({ action: "nominee.edit", id, fields: Object.fromEntries([...tr.querySelectorAll("input[data-f]")].map(i => [i.dataset.f, i.value])) }).then(() => makeOg(id));
         if (a === "photo") return act({ action: "photo.public", id, value: !D.nominees.find(n => n.id === id).photoPublic });
         if (a === "merge") { const to = prompt("Merge this nominee into which LinkedIn slug? (the one to keep)"); if (to) act({ action: "merge", from: id, to: to.trim().toLowerCase() }); }
       });
@@ -135,11 +135,46 @@ function pane() {
   if (tab === "exports") {
     p.innerHTML = `<div class="panel signin">${["contacts", "nominations", "nominees", "backs", "subscribers"].map(w => `<a class="btn sm" href="/awards/api/admin/export?what=${w}">${w[0].toUpperCase() + w.slice(1)} CSV</a>`).join("")}</div>
     <div class="panel"><h3 style="font-size:28px">Google Sheet</h3><p>${D.sheet ? "Live sync is on. New nominations, backs, contacts and signups land in the sheet as they happen." : "Not connected. Set SHEET_WEBHOOK_URL and SHEET_TOKEN on the worker."}</p>${D.sheet ? `<button class="btn sm" id="backfill">Send everything to the sheet</button> <span id="bfmsg"></span>` : ""}</div>`;
+    p.insertAdjacentHTML("beforeend", `<div class="panel"><h3 style="font-size:28px">Emails</h3><p>${D.email ? "On. When you approve a nominee, their nominators get a share kit, and the nominee gets a heads-up if we have their email." : "Off. Set RESEND_API_KEY on the worker (and verify crackedgtm.ai in Resend)."}</p></div>
+    <div class="panel"><h3 style="font-size:28px">Beehiiv</h3><p>${D.beehiiv ? "On. Newsletter opt-ins go straight to Beehiiv." : "Off. Set BEEHIIV_API_KEY and BEEHIIV_PUBLICATION_ID on the worker."}</p>${D.beehiiv ? `<button class="btn sm" id="bhfill">Send all signups to Beehiiv</button> <span id="bhmsg"></span>` : ""}</div>
+    <div class="panel"><h3 style="font-size:28px">Share images</h3><p>Each approved nominee gets their own link preview image. Made automatically when you approve or edit them.</p><button class="btn sm" id="ogall">Remake all share images</button> <span id="ogmsg"></span></div>`);
+    document.getElementById("bhfill")?.addEventListener("click", async e => { e.target.disabled = true; document.getElementById("bhmsg").textContent = "Sending…"; try { const r = await api("/admin/action", { action: "beehiiv.backfill" }); document.getElementById("bhmsg").textContent = `Sent ${r.sent}.`; } catch (err) { document.getElementById("bhmsg").textContent = err.message; } e.target.disabled = false; });
+    document.getElementById("ogall").addEventListener("click", async e => { e.target.disabled = true; const ok = D.nominees.filter(n => n.status === "approved"); let i = 0; for (const n of ok) { document.getElementById("ogmsg").textContent = `Making ${++i} of ${ok.length}…`; await makeOg(n.id, true); } document.getElementById("ogmsg").textContent = `Done. ${ok.length} images.`; e.target.disabled = false; });
     document.getElementById("backfill")?.addEventListener("click", async e => { e.target.disabled = true; document.getElementById("bfmsg").textContent = "Sending…"; try { const r = await api("/admin/action", { action: "sheet.backfill" }); document.getElementById("bfmsg").textContent = `Sent ${r.sent} rows.`; } catch (err) { document.getElementById("bfmsg").textContent = err.message; } e.target.disabled = false; });
   }
   if (tab === "audit") p.innerHTML = `<div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>${D.audit.map(a => `<tr><td>${when(a.updatedAt)}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.target)}</td><td><code>${esc(JSON.stringify(a.details))}</code></td></tr>`).join("") || `<tr><td colspan="5">No activity yet.</td></tr>`}</tbody></table></div>`;
 }
 async function load() { D = await api("/admin/data"); render(); }
+// Draws a 1200x630 share image for one nominee in the browser and stores it on the site.
+async function makeOg(id, quiet) {
+  const n = D.nominees.find(x => x.id === id); if (!n || n.status !== "approved") return;
+  try {
+    await Promise.all([document.fonts.load("96px Bangers"), document.fonts.load("800 34px Inter")]);
+    const scores = n.scores || {}, best = Object.keys(scores).sort((a, b) => scores[b] - scores[a])[0] || (D.nominations.find(x => x.nomineeId === id) || {}).cat;
+    const cat = D.cats.find(c => c.slug === best) || D.cats[0];
+    const W = 1200, H = 630, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    g.fillStyle = "#e3170a"; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(900, 330); g.fillStyle = "#ffd400"; for (let k = 0; k < 26; k++) { g.rotate(Math.PI * 2 / 26); g.beginPath(); g.moveTo(0, 0); g.lineTo(1400, -60); g.lineTo(1400, 60); g.closePath(); g.fill(); } g.restore();
+    g.fillStyle = "rgba(0,0,0,.16)"; for (let y = 0; y < H; y += 16) for (let x = 0; x < W; x += 16) { g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); }
+    g.fillStyle = "#ffd400"; g.fillRect(0, 0, W, 56); g.fillStyle = "#0b0b0f"; g.fillRect(0, 56, W, 6);
+    g.font = "34px Bangers"; g.textBaseline = "middle"; g.fillText("CRACKED CLOSERS '26  ✸  NOMINEE  ✸  BACK THEM AT CRACKEDGTM.AI/AWARDS", 24, 30);
+    const svg = CC.egg({ cape: cat.cape }); const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="260" '));
+    await img.decode(); const eh = 400, ew = eh * (img.naturalWidth || 1) / (img.naturalHeight || 1);
+    g.save(); g.translate(905, 355); g.rotate(0.12); g.drawImage(img, -ew / 2, -eh / 2, ew, eh); g.restore();
+    const fit = (txt, max, size, font) => { let s = size; g.font = `${s}px ${font}`; while (g.measureText(txt).width > max && s > 40) { s -= 4; g.font = `${s}px ${font}`; } return s; };
+    const name = String(n.name || n.id).toUpperCase();
+    const ns = fit(name, 640, 120, "Bangers"); g.font = `${ns}px Bangers`; g.textBaseline = "alphabetic";
+    g.lineJoin = "round"; g.lineWidth = 12; g.strokeStyle = "#0b0b0f"; g.fillStyle = "#0b0b0f"; g.fillText(name, 72, 236); g.strokeText(name, 64, 228); g.fillStyle = "#ffd400"; g.fillText(name, 64, 228);
+    const sub = [n.role, n.company].filter(Boolean).join(" at "); if (sub) { g.font = "800 34px Inter"; g.fillStyle = "#0b0b0f"; g.fillText(sub, 67, 291); g.fillStyle = "#fff"; g.fillText(sub, 64, 288); }
+    g.font = "26px Bangers"; const pw = g.measureText(cat.power).width + 28; g.fillStyle = "#0b0b0f"; g.fillRect(70, 334, pw, 40); g.fillStyle = "#ffd400"; g.fillRect(64, 328, pw, 40); g.fillStyle = "#0b0b0f"; g.fillText(cat.power, 78, 358);
+    const an = "NOMINATED FOR " + cat.name.toUpperCase(); const as = fit(an, 680, 52, "Bangers"); g.font = `${as}px Bangers`; g.fillStyle = "#0b0b0f"; g.fillText(an, 67, 431); g.fillStyle = "#fff"; g.fillText(an, 64, 428);
+    g.fillStyle = "#0b0b0f"; g.fillRect(72, 486, 430, 74); g.fillStyle = "#ffd400"; g.fillRect(64, 478, 430, 74); g.lineWidth = 5; g.strokeStyle = "#0b0b0f"; g.strokeRect(64, 478, 430, 74);
+    g.font = "44px Bangers"; g.fillStyle = "#0b0b0f"; g.fillText("BACK THEM  →", 92, 530);
+    g.fillStyle = "#0b0b0f"; g.fillRect(760, 560, 410, 46); g.font = "26px Bangers"; g.fillStyle = "#ffd400"; g.fillText("PRESENTED BY CRACKED GTM", 778, 592);
+    const b64 = c.toDataURL("image/png").split(",")[1];
+    await api("/admin/action", { action: "nominee.og", id, b64 });
+  } catch (e) { if (!quiet) console.warn("share image failed", e); }
+}
 CC.boot().then(async d => {
   me = d.me;
   if (!me.user) { main.innerHTML = `<div class="panel"><h2>Admin sign-in</h2>${CC.signinButtons(me)}</div>`; return; }

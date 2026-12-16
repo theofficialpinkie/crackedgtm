@@ -22,7 +22,7 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 - Top bar modeled on Cosign/Webbys: scrolling yellow ticker, red starburst + "Cracked Closers '26 / by Cracked GTM", tabs (Categories, Leaderboard, Rules, Winners when live), Sign in, red "Nominate →".
 - **No sign-up to nominate or back.** Form asks for the nominee's LinkedIn, title and company (required), X (optional), name, award, and "What's the most cracked thing they ever did?"; plus the nominator's LinkedIn and email (both required; name guessed from the slug; newsletter is an opt-in checkbox). Backers: LinkedIn only. Identity = LinkedIn (`aw_user` id `li:<slug>`); contacts keyed by email, else `li:<slug>`. Sign-in (LinkedIn/X) is only for admin and claim-your-egg.
 - Hero has ONE big "Nominate a closer" button. No paste-a-LinkedIn box. Nominating must stay dead simple.
-- Four awards only (Dec 16): Founder-Led Sales GOAT (OG Egg), AE of the Year (Hard Boiled), SDR of the Year (Scrambler), SDR Manager of the Year (Mother Hen). Plain "X of the Year" names; egg puns live in the badges. Puns in headings ("Pick your egg", "How it cracks", "No rotten eggs", "The pecking order", "The trophy is an egg."); forms and errors stay plain.
+- Four awards only (Dec 16): Founder-Led Sales GOAT (OG Egg), AE of the Year (Hard Boiled), SDR of the Year (Scrambler), Sales Leader of the Year (The Yolkfather; Head of Sales, VP or CRO). Plain "X of the Year" names; egg puns live in the badges. Puns in headings ("Pick your egg", "How it cracks", "No rotten eggs", "The pecking order", "The trophy is an egg."); forms and errors stay plain.
 - Anti-gaming (no sign-in): one nomination per LinkedIn per award; one back per network per nominee per award; self-noms blocked (LinkedIn match, name match vs sign-in, claimed egg); soft flags held for review; new nominees private until admin approves; 2+ backers to show on the board; rate limits; Origin check; Turnstile; `AWARDS_CLOSED=1` kill switch.
 - Every nominator/backer email is saved as a contact (`aw_contact`), exportable, optional `CONTACTS_WEBHOOK_URL`. Newsletter only for people who tick the box.
 - Headshots only via LinkedIn claim (admin approves) or admin upload; copied into our storage. Never hotlink LinkedIn images. Unclaimed nominees show a plain egg.
@@ -41,8 +41,12 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 - [x] Google Sheet sync live: "Cracked Closers 2026 — Database" (khaled@crackedgtm.ai Drive, id 1TavRf7NPgzj_VAsTB7gqLJ6csCXqJ-P87gGzznv1poY), Apps Script web app from `worker/awards/sheet.gs`; `SHEET_WEBHOOK_URL` + `SHEET_TOKEN` are Secrets. Tested Dec 15.
 - [x] PRs #6, #7, #8 merged and live.
 
+## Built Dec 16 (PR awards-followups)
+- Sheet rows upsert by ID; admin approve/reject/edit/merge/ban re-syncs that nominee's rows (Nominee status column).
+- Emails via Resend on first nominee approval: nominators get a share kit, nominee gets "you've been nominated" if the optional nominee email was given. Needs `RESEND_API_KEY` (secret) + crackedgtm.ai verified in Resend. `EMAIL_FROM`, `EMAIL_REPLY_TO` optional.
+- Beehiiv: newsletter opt-ins POST to Beehiiv. Needs `BEEHIIV_API_KEY` (secret) + `BEEHIIV_PUBLICATION_ID`. Admin > Exports has a backfill button.
+- Per-nominee share images: drawn on a canvas in admin.html when you approve/edit a nominee, stored as `aw_og`, served at `/awards/api/og/<slug>.png`; nominee pages get per-nominee og tags via HTMLRewriter. Default `awards/og.png` otherwise.
+
 ## Next up (not built)
-- Site-wide link preview image is `awards/og.png` (all pages). Next: per-nominee share images (egg + name + category).
-- Emails to nominees ("you've been nominated", "you made the shortlist") via Resend.
-- Clay webhook for contacts; newsletter tool hookup (ask which tool).
+- Clay webhook for contacts.
 - Nominations auto-close Dec 31, 2026 11:59pm PT (`NOMINATIONS_CLOSE_AT` overrides; shown in ticker + rules).

@@ -12,6 +12,7 @@
 //   TURNSTILE_SITE_KEY / TURNSTILE_SECRET         Cloudflare Turnstile bot check (strongly recommended)
 //   AWARDS_SALT              random string used to hash IPs (recommended)
 // Optional:
+//   NOMINATIONS_CLOSE_AT     ISO time nominations auto-close (default end of Dec 31, 2026 Pacific)
 //   AWARDS_CLOSED=1          kill switch: blocks every nomination, back and claim immediately
 //   AWARDS_MIN_BACKS         backers needed to appear on the public board (default 2)
 //   NEWSLETTER_WEBHOOK_URL   gets a POST {email, name, source} for every newsletter opt-in
@@ -89,9 +90,13 @@ export function sameName(a, b) {
 const validEmail = e => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i.test(e);
 
 /* ---------- settings, sessions, rate limits ---------- */
+const DEFAULT_CLOSE = "2027-01-01T08:00:00Z"; // Dec 31, 2026 11:59pm Pacific
+const closesAt = env => { const t = Date.parse(env.NOMINATIONS_CLOSE_AT || ""); return Number.isFinite(t) ? new Date(t).toISOString() : DEFAULT_CLOSE; };
 async function settings(st, env) {
   const s = { ...DEFAULT_SETTINGS, ...(await st.get("aw_setting", "main") || {}) };
   if (env.AWARDS_CLOSED === "1" || env.AWARDS_CLOSED === "true") s.nominationsOpen = false;
+  s.closesAt = closesAt(env);
+  if (s.phase === "nominations" && Date.now() >= Date.parse(s.closesAt)) s.nominationsOpen = false;
   return s;
 }
 async function currentUser(req, st) {
@@ -399,7 +404,7 @@ async function api(req, env, ctx, url, st, route) {
   if (route === "/config" && req.method === "GET") {
     const t = await tallies(st);
     const winners = s.phase === "winners" ? Object.fromEntries(Object.entries(s.winners || {}).map(([c, id]) => [c, t.approved.get(id) ? publicNominee(t.approved.get(id)) : null]).filter(([, v]) => v)) : {};
-    return json({ cats: CATS, relationships: RELS, phase: s.phase, nominationsOpen: s.nominationsOpen, leaderboard: s.leaderboard, minBacks: minBacks(env), winners }, 200, { "cache-control": "public, max-age=30" });
+    return json({ cats: CATS, relationships: RELS, phase: s.phase, nominationsOpen: s.nominationsOpen, closesAt: s.closesAt, leaderboard: s.leaderboard, minBacks: minBacks(env), winners }, 200, { "cache-control": "public, max-age=30" });
   }
   if (route === "/leaderboard" && req.method === "GET") {
     const cat = url.searchParams.get("cat") || CATS[0].slug;

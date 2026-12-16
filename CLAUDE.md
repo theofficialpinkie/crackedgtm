@@ -34,12 +34,12 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 - [x] LinkedIn Company Page "Cracked GTM" (linkedin.com/company/crackedgtm, id 144266281): starburst logo, "We place closers." banner, overview.
 - [x] LinkedIn app "Cracked GTM" (app 264656577, client ID `86tu8s4eost6m4`): Sign In with LinkedIn (OIDC) added; redirect `https://crackedgtm.ai/awards/auth/linkedin/callback`.
 - [x] Turnstile widget "Cracked Closers" for crackedgtm.ai, created in **Khaled@crackedgtm.ai's** Cloudflare account (no Turnstile access in Priyanka's). Site key `0x4AAAAAAGx3Ho2-eCYfMdPv`.
-- [x] Worker `dry-bird-b050` lives in **Priyanka@feedz.co's** Cloudflare account. Set: `AWARDS_ADMIN_EMAILS` (khaled@crackedgtm.ai; add Priyanka), `TURNSTILE_SITE_KEY`, `LINKEDIN_CLIENT_ID`, `AWARDS_SALT` (secret).
+- [x] Worker `dry-bird-b050` lives in **Priyanka@feedz.co's** Cloudflare account. Set: `AWARDS_ADMIN_EMAILS` (khaled@crackedgtm.ai, alameldin.khaled@gmail.com = Khaled's LinkedIn email; add Priyanka), `TURNSTILE_SITE_KEY`, `LINKEDIN_CLIENT_ID`, `AWARDS_SALT` (secret).
 - [x] Existing API keys/tokens on the worker converted from plain Variables to Secrets. Rotate OpenAI + Kalpa keys (they were exposed in plain text).
 - [ ] X sign-in: create X developer app (OAuth 2.0 confidential client, callback `https://crackedgtm.ai/awards/auth/x/callback`), buy pay-per-use credits, set `X_CLIENT_ID` (var) + `X_CLIENT_SECRET` (secret).
-- [ ] **Khaled pastes** as Secrets: `LINKEDIN_CLIENT_SECRET` (LinkedIn app > Auth), `TURNSTILE_SECRET` (Turnstile widget page).
-- [ ] Google Sheet sync (PR #8): sheet in khaled@crackedgtm.ai, Apps Script `worker/awards/sheet.gs`, set `SHEET_WEBHOOK_URL` + `SHEET_TOKEN`.
-- [ ] Merge PR #6 (deploys). Test sign-in, nominate, admin on production.
+- [x] `LINKEDIN_CLIENT_SECRET` and `TURNSTILE_SECRET` set (LinkedIn admin sign-in tested Dec 15).
+- [x] Google Sheet sync live: "Cracked Closers 2026 — Database" (khaled@crackedgtm.ai Drive, id 1TavRf7NPgzj_VAsTB7gqLJ6csCXqJ-P87gGzznv1poY), Apps Script web app from `worker/awards/sheet.gs`; `SHEET_WEBHOOK_URL` + `SHEET_TOKEN` are Secrets. Tested Dec 15.
+- [x] PRs #6, #7, #8 merged and live.
 
 ## Next up (not built)
 - Site-wide link preview image is `awards/og.png` (all pages). Next: per-nominee share images (egg + name + category).

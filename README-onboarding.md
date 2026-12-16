@@ -89,7 +89,7 @@ Admin > settings: Nominations open/closed, Leaderboard live/frozen (no counts)/h
 
 ## Google Sheet sync (awards)
 Every nomination, back, contact and newsletter signup is also pushed to a Google Sheet ("Cracked Closers 2026 — Database").
-1. Open the sheet > Extensions > Apps Script. Paste `worker/awards/sheet.gs`, set `TOKEN` to a long random string.
+1. Open the sheet > Extensions > Apps Script. Paste `worker/awards/sheet.gs`. Run `setup()` once: it creates the tabs and logs a random token.
 2. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Authorize. Copy the `/exec` URL.
-3. On the worker: `SHEET_WEBHOOK_URL` = that URL, `SHEET_TOKEN` = the same random string (both as Secrets).
+3. On the worker: `SHEET_WEBHOOK_URL` = that URL, `SHEET_TOKEN` = the logged token (both as Secrets).
 4. /awards/admin > Exports > "Send everything to the sheet" to backfill. Tabs (Nominations, Backs, Contacts, Newsletter) are created on first write. Contacts and Newsletter upsert by email.

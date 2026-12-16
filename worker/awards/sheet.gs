@@ -1,7 +1,14 @@
 // Cracked Closers -> Google Sheet sync.
-// Paste into the sheet: Extensions > Apps Script. Set TOKEN to the same value as the worker's SHEET_TOKEN.
-// Deploy > New deployment > Web app: Execute as "Me", Who has access "Anyone". Copy the /exec URL into SHEET_WEBHOOK_URL.
-const TOKEN = 'PASTE_SHEET_TOKEN_HERE';
+// 1. Paste into the sheet: Extensions > Apps Script.
+// 2. Run setup() once. It makes a random token and logs it. Paste that into the worker's SHEET_TOKEN secret.
+// 3. Deploy > New deployment > Web app: Execute as "Me", Who has access "Anyone". Copy the /exec URL into SHEET_WEBHOOK_URL.
+function setup() {
+  const props = PropertiesService.getScriptProperties();
+  let t = props.getProperty('TOKEN');
+  if (!t) { t = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); props.setProperty('TOKEN', t); }
+  Object.keys(TABS).forEach(k => tab_(TABS[k]));
+  Logger.log('SHEET_TOKEN = ' + t);
+}
 
 const TABS = {
   nomination: { name: 'Nominations', cols: [['submitted','Submitted'],['status','Status'],['award','Award'],['nominee','Nominee'],['nomineeLinkedin','Nominee LinkedIn'],['nomineeX','Nominee X'],['mostCracked','Most cracked thing'],['nominator','Nominator'],['nominatorEmail','Nominator email'],['nominatorLinkedin','Nominator LinkedIn'],['nominatorX','Nominator X'],['showName','Show name'],['flags','Flags'],['page','Nominee page']] },
@@ -26,7 +33,8 @@ function tab_(def) {
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad json' }); }
-  if (!d || d.token !== TOKEN) return out_({ ok: false, error: 'unauthorized' });
+  const TOKEN = PropertiesService.getScriptProperties().getProperty('TOKEN');
+  if (!TOKEN || !d || d.token !== TOKEN) return out_({ ok: false, error: 'unauthorized' });
   const def = TABS[d.type];
   if (!def) return out_({ ok: false, error: 'unknown type' });
   const lock = LockService.getScriptLock();

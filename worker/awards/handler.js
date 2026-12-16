@@ -13,6 +13,7 @@
 //   AWARDS_SALT              random string used to hash IPs (recommended)
 // Optional:
 //   NOMINATIONS_CLOSE_AT     ISO time nominations auto-close (default end of Dec 31, 2026 Pacific)
+//   AWARDS_SHOW_URL          Luma link for the Jan 22 award show (shows an RSVP button)
 //   AWARDS_CLOSED=1          kill switch: blocks every nomination, back and claim immediately
 //   AWARDS_MIN_BACKS         backers needed to appear on the public board (default 2)
 //   NEWSLETTER_WEBHOOK_URL   gets a POST {email, name, source} for every newsletter opt-in
@@ -480,7 +481,7 @@ async function api(req, env, ctx, url, st, route) {
   if (route === "/config" && req.method === "GET") {
     const t = await tallies(st);
     const winners = s.phase === "winners" ? Object.fromEntries(Object.entries(s.winners || {}).map(([c, id]) => [c, t.approved.get(id) ? publicNominee(t.approved.get(id)) : null]).filter(([, v]) => v)) : {};
-    return json({ cats: CATS, relationships: RELS, phase: s.phase, nominationsOpen: s.nominationsOpen, closesAt: s.closesAt, leaderboard: s.leaderboard, minBacks: minBacks(env), winners }, 200, { "cache-control": "public, max-age=30" });
+    return json({ cats: CATS, relationships: RELS, phase: s.phase, nominationsOpen: s.nominationsOpen, closesAt: s.closesAt, leaderboard: s.leaderboard, minBacks: minBacks(env), winners, show: { date: "2027-01-23T02:00:00Z", rsvp: /^https:\/\/(lu\.ma|luma\.com)\//.test(env.AWARDS_SHOW_URL || "") ? env.AWARDS_SHOW_URL : "" } }, 200, { "cache-control": "public, max-age=30" });
   }
   if (route === "/leaderboard" && req.method === "GET") {
     const cat = url.searchParams.get("cat") || CATS[0].slug;

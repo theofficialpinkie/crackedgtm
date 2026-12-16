@@ -50,3 +50,4 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 ## Next up (not built)
 - Clay webhook for contacts.
 - Nominations auto-close Dec 31, 2026 11:59pm PT (`NOMINATIONS_CLOSE_AT` overrides; shown in ticker + rules).
+- Award show Fri Jan 22, 2027, in SF + livestream. Winners get a golden omelette trophy + a real omelette cooked by Khaled. RSVP button uses `AWARDS_SHOW_URL` (Luma link, var).

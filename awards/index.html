@@ -55,6 +55,7 @@
 .cardsec .egg{transform:rotate(-3deg)}
 @media(max-width:820px){.cardsec .wrap,.news .wrap{grid-template-columns:minmax(0,1fr)}}
 .winners{background:var(--yel);color:var(--blk)}
+.show{background:var(--navy);color:#fff;text-align:center}.show h2{color:var(--yel)}.show .sub{color:#fff;margin-left:auto;margin-right:auto}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:28px}
 .wgrid a{text-decoration:none}
 .wgrid .egg{width:100%}
@@ -106,7 +107,7 @@
       <div class="step"><div class="n">1</div><h3>Nominate</h3><p>No sign-up. Paste their LinkedIn, add their title and company, pick an award, tell us the most cracked thing they ever did.</p></div>
       <div class="step"><div class="n">2</div><h3>Back it up</h3><p>Tell us what they closed and why they deserve it. Receipts win. Everyone else can back them too.</p></div>
       <div class="step"><div class="n">3</div><h3>Hatch the shortlist</h3><p>Nominees with at least two independent backers make the board. The Cracked GTM crew reviews every one.</p></div>
-      <div class="step"><div class="n">4</div><h3>Egg drop</h3><p>Winners get announced as their own cracked superhero egg.</p></div>
+      <div class="step"><div class="n">4</div><h3>Egg drop</h3><p>Winners get cracked live at the award show on Jan 22. In SF and on the stream.</p></div>
     </div>
   </div>
 </section>
@@ -126,7 +127,7 @@
     <h2>No rotten eggs</h2>
     <p class="sub">Every hero needs a code.</p>
     <ul>
-      <li><b>Closes Dec 31.</b>Nominations close at 11:59pm Pacific on December 31, 2026. Winners announced after.</li>
+      <li><b>Closes Dec 31.</b>Nominations close at 11:59pm Pacific on December 31, 2026. Winners crowned live on January 22.</li>
       <li><b>Don't egg yourself on.</b>No self-noms. Entries where the nominator and nominee match get tossed.</li>
       <li><b>One per category.</b>One nomination per person per award. Your real email and LinkedIn required.</li>
       <li><b>Two to qualify.</b>A nominee needs at least two independent backers to show up on the board.</li>
@@ -140,11 +141,19 @@
 <section class="sec cardsec halftone">
   <div class="wrap">
     <div>
-      <h2>The trophy is an egg.</h2>
-      <p class="sub">Every winner becomes their own superhero egg. Cape, mask, crack and all, with their name and category. Nominees who claim their egg get their headshot inside it.</p>
+      <h2>The trophy is a golden omelette.</h2>
+      <p class="sub">Every winner takes home a golden omelette. And a real one, cooked by Khaled. They also become their own superhero egg. Cape, mask, crack and all.</p>
       <a class="btn alt" href="/awards/nominate">Nominate a closer</a>
     </div>
     <div class="egg wob" id="sampleEgg"></div>
+  </div>
+</section>
+
+<section class="sec show" id="show">
+  <div class="wrap">
+    <h2>The award show</h2>
+    <p class="sub"><b>Friday, January 22, 2027.</b> Live in San Francisco and on the stream. Winners get cracked on stage.</p>
+    <a class="btn big" id="rsvp" href="#show">Save the date</a>
   </div>
 </section>
 
@@ -186,6 +195,7 @@ CC.boot().then(({ me, cfg }) => {
   const squads = [["closers", "The Closers", "Carry the bag. Close the deal."], ["leaders", "The Leaders", "Built the team. Owned the number."]];
   document.getElementById("catgrid").innerHTML = squads.map(([k, h, s]) => `<h3 class="squad">${h}</h3><p class="squadsub">${s}</p><div class="grid">${cfg.cats.filter(c => c.squad === k).map(c => `<div class="cat"><span class="pow">${esc(c.power)}</span><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p>${cfg.nominationsOpen ? `<a class="btn sm go" href="/awards/nominate?cat=${encodeURIComponent(c.slug)}">Nominate someone</a>` : ""}</div>`).join("")}</div>`).join("");
 
+  if (cfg.show && cfg.show.rsvp) { const r = document.getElementById("rsvp"); r.textContent = "RSVP for the show"; r.href = cfg.show.rsvp; r.target = "_blank"; r.rel = "noopener"; }
   if (!cfg.nominationsOpen) { const c = document.getElementById("cta"); c.textContent = cfg.phase === "winners" ? "See the winners" : "See the leaderboard"; c.href = cfg.phase === "winners" ? "#winners" : "#leaderboard"; }
 
   const wins = Object.entries(cfg.winners || {});

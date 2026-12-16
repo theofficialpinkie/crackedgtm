@@ -63,6 +63,7 @@ function render() {
     <div class="kpi"><b>${claims}</b><span>Claim requests</span></div>
     <div class="kpi"><b>${D.nominations.length}</b><span>Nominations</span></div>
     <div class="kpi"><b>${D.backs.length}</b><span>Backs</span></div>
+    <div class="kpi"><b>${D.contacts}</b><span>Contacts (emails)</span></div>
     <div class="kpi"><b>${D.subscribers}</b><span>Newsletter</span></div>
   </div>
   <div class="panel ctrls">
@@ -131,7 +132,7 @@ function pane() {
     p.innerHTML = `<div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Via</th><th>LinkedIn</th><th>Joined</th><th></th></tr></thead><tbody>${D.users.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.provider)}</td><td>${li(u.linkedin)}</td><td>${when(u.createdAt)}</td><td><button data-id="${esc(u.id)}" data-b="${u.banned ? "" : "1"}">${u.banned ? "Unban" : "Ban"}</button></td></tr>`).join("")}</tbody></table></div>`;
     p.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => act({ action: "user.ban", id: b.dataset.id, banned: !!b.dataset.b }));
   }
-  if (tab === "exports") p.innerHTML = `<div class="panel signin">${["nominations", "nominees", "backs", "subscribers"].map(w => `<a class="btn sm" href="/awards/api/admin/export?what=${w}">${w[0].toUpperCase() + w.slice(1)} CSV</a>`).join("")}</div>`;
+  if (tab === "exports") p.innerHTML = `<div class="panel signin">${["contacts", "nominations", "nominees", "backs", "subscribers"].map(w => `<a class="btn sm" href="/awards/api/admin/export?what=${w}">${w[0].toUpperCase() + w.slice(1)} CSV</a>`).join("")}</div>`;
   if (tab === "audit") p.innerHTML = `<div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>${D.audit.map(a => `<tr><td>${when(a.updatedAt)}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.target)}</td><td><code>${esc(JSON.stringify(a.details))}</code></td></tr>`).join("") || `<tr><td colspan="5">No activity yet.</td></tr>`}</tbody></table></div>`;
 }
 async function load() { D = await api("/admin/data"); render(); }

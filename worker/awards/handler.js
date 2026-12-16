@@ -15,6 +15,8 @@
 //   AWARDS_MIN_BACKS         backers needed to appear on the public board (default 2)
 //   NEWSLETTER_WEBHOOK_URL   gets a POST {email, name, source} for every newsletter opt-in
 //   AWARDS_SLACK_WEBHOOK_URL gets a message for every new nomination
+//   CONTACTS_WEBHOOK_URL     gets a POST for every person who nominates or backs (email, name, LinkedIn, X,
+//                            what they did, newsletter opt-in), e.g. a Zapier/Make/Clay hook into your CRM
 
 const BASE = "/awards";
 export const CATS = [
@@ -137,8 +139,26 @@ async function subscribe(st, env, ctx, email, name, source) {
   if (!validEmail(email)) return false;
   const had = await st.get("aw_sub", email);
   await st.put("aw_sub", email, { email, name: line(name, 80) || had?.name || "", source: had?.source || source, firstAt: had?.firstAt || now() });
+  const ct = await st.get("aw_contact", email);
+  if (ct && !ct.newsletter) await st.put("aw_contact", email, { ...ct, newsletter: true });
   if (!had && env.NEWSLETTER_WEBHOOK_URL) ctx.waitUntil(fetch(env.NEWSLETTER_WEBHOOK_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, name: line(name, 80), source }) }).catch(() => {}));
   return true;
+}
+
+/* ---------- contacts: one row per person who nominated or backed ---------- */
+async function upsertContact(st, env, ctx, user, action, detail) {
+  if (!user?.email) return;
+  const email = String(user.email).toLowerCase();
+  const had = await st.get("aw_contact", email);
+  const sub = await st.get("aw_sub", email);
+  const c = await st.put("aw_contact", email, {
+    email, name: user.name || had?.name || "", linkedin: user.linkedin || had?.linkedin || "", x: user.x || had?.x || "",
+    provider: user.provider, uid: user.id,
+    nominations: (had?.nominations || 0) + (action === "nominate" ? 1 : 0), backs: (had?.backs || 0) + (action === "back" ? 1 : 0),
+    lastAction: action, lastDetail: detail, newsletter: !!sub, firstAt: had?.firstAt || now(), lastAt: now(),
+  });
+  if (env.CONTACTS_WEBHOOK_URL) ctx.waitUntil(fetch(env.CONTACTS_WEBHOOK_URL, { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: c.email, name: c.name, linkedin: c.linkedin ? `https://www.linkedin.com/in/${c.linkedin}` : "", x: c.x, action, detail, nominations: c.nominations, backs: c.backs, newsletter: c.newsletter, source: "cracked-closers" }) }).catch(() => {}));
 }
 
 /* ---------- photos ---------- */
@@ -433,6 +453,7 @@ async function api(req, env, ctx, url, st, route) {
     });
     await st.put("aw_user", user.id, { ...user, linkedin: myLi || user.linkedin || "", x: myX || user.x || "" });
     if (body.newsletter === true && user.email) await subscribe(st, env, ctx, user.email, user.name, "nomination");
+    await upsertContact(st, env, ctx, { ...user, linkedin: myLi || user.linkedin || "", x: myX || user.x || "" }, "nominate", `${name} for ${CAT[cat].name}`);
     bust();
     slack(env, ctx, `New Cracked Closers nomination: ${name} for ${CAT[cat].name} by ${user.name}${flags.length ? ` (flagged: ${flags.join(", ")})` : ""}${nominee.status === "pending" ? " — nominee needs approval" : ""}`);
     return json({ ok: true, handle: slug, nomineeStatus: nominee.status, flagged: flags.length > 0 });
@@ -458,6 +479,7 @@ async function api(req, env, ctx, url, st, route) {
     const tenMin = Date.now() - 600e3;
     if (t.backs.filter(b => b.nomineeId === id && Date.parse(b.createdAt) > tenMin).length >= 5) flags.push("burst of backs");
     await st.put("aw_back", backId, { uid: user.id, nomineeId: id, cat, note: text(body.note, 280), showName: body.showName === true, backerName: user.name, backerEmail: user.email, status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now() });
+    await upsertContact(st, env, ctx, user, "back", `${n.name} for ${CAT[cat].name}`);
     bust();
     return json({ ok: true, flagged: flags.length > 0 });
   }
@@ -503,7 +525,7 @@ async function api(req, env, ctx, url, st, route) {
         nominees: t.nominees.map(n => ({ ...n, scores: scores[n.id] || {}, photo: n.hasPhoto ? `${BASE}/api/photo/${encodeURIComponent(n.id)}?v=${encodeURIComponent(n.photoAt || "")}` : null })),
         nominations: t.noms, backs: t.backs,
         users: users.map(u => ({ id: u.id, name: u.name, email: u.email, provider: u.provider, banned: !!u.banned, createdAt: u.createdAt, linkedin: u.linkedin, x: u.x })),
-        subscribers: subs.length, audit: auditLog,
+        subscribers: subs.length, contacts: (await st.list("aw_contact")).length, audit: auditLog,
       });
     }
     if (route === "/admin/export" && req.method === "GET") {
@@ -513,6 +535,7 @@ async function api(req, env, ctx, url, st, route) {
       else if (what === "nominees") out = csv((await st.list("aw_nominee")).map(n => ({ ...n, linkedin: `https://www.linkedin.com/in/${n.id}` })), ["id", "status", "name", "company", "role", "linkedin", "x", "claimedBy", "createdAt"]);
       else if (what === "backs") out = csv((await st.list("aw_back")).map(x => ({ ...x, category: CAT[x.cat]?.name, flags: (x.flags || []).join("; ") })), ["createdAt", "status", "category", "nomineeId", "backerName", "backerEmail", "note", "flags"]);
       else if (what === "subscribers") out = csv(await st.list("aw_sub"), ["email", "name", "source", "firstAt"]);
+      else if (what === "contacts") out = csv((await st.list("aw_contact")).map(c => ({ ...c, linkedin: c.linkedin ? `https://www.linkedin.com/in/${c.linkedin}` : "", x: c.x ? `https://x.com/${c.x}` : "" })), ["email", "name", "linkedin", "x", "nominations", "backs", "lastAction", "lastDetail", "newsletter", "provider", "firstAt", "lastAt"]);
       else return fail(400, "Unknown export.");
       return new Response(out, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="cracked-closers-${what}.csv"`, "cache-control": "no-store" } });
     }

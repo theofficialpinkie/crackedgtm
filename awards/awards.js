@@ -52,7 +52,7 @@ ${ph ? `<image href="${esc(photo)}" x="30" y="18" width="160" height="230" prese
     const tick = [msg, "9 awards", "Founding AEs to CROs", "No self-noms", "The trophy is an egg"].map(t => `<span>${esc(t)}</span><i aria-hidden="true">✸</i>`).join("");
     const who = me.user
       ? `<details class="acct"><summary>${me.user.picture ? `<img src="${esc(me.user.picture)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc((me.user.name || "?")[0])}</b>`}<span class="sr">Account</span></summary><div class="menu"><div class="nm">${esc(me.user.name || me.user.email)}</div>${me.admin ? `<a href="/awards/admin">Admin</a>` : ""}<a href="/awards/auth/logout">Sign out</a></div></details>`
-      : firstProvider(me) ? `<a class="signin-link" href="/awards/auth/${firstProvider(me)}?next=${encodeURIComponent(here())}">Sign in</a>` : "";
+      : "";
     const cta = open ? `<a class="navcta" href="/awards/nominate">Nominate<span aria-hidden="true"> →</span></a>` : `<a class="navcta" href="/awards/#leaderboard">See the board</a>`;
     el.innerHTML = `
 <a class="ticker" href="${open ? "/awards/nominate" : "/awards/#leaderboard"}" aria-label="${esc(msg)}"><div class="track">${tick}${tick}${tick}${tick}</div></a>

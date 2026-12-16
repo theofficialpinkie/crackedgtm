@@ -162,6 +162,24 @@ async function upsertContact(st, env, ctx, user, action, detail) {
     body: JSON.stringify({ email: c.email, name: c.name, linkedin: c.linkedin ? `https://www.linkedin.com/in/${c.linkedin}` : "", x: c.x, action, detail, nominations: c.nominations, backs: c.backs, newsletter: c.newsletter, source: "cracked-closers" }) }).catch(() => {}));
 }
 
+/* ---------- no-sign-in actor: name + email + LinkedIn typed on the form ---------- */
+async function formActor(st, body) {
+  const name = line(body.yourName, 80);
+  const email = String(body.yourEmail || "").trim().toLowerCase().slice(0, 254);
+  const li = linkedinSlug(body.yourLinkedin);
+  const xh = xHandle(body.yourX);
+  if (name.length < 2) throw { status: 400, error: "Add your name." };
+  if (!validEmail(email)) throw { status: 400, error: "Add a real email so we can reach you." };
+  if (!li) throw { status: 400, error: "Add your LinkedIn link (linkedin.com/in/...)." };
+  if (xh === null) throw { status: 400, error: "Your X link doesn't look right." };
+  const id = "e:" + email;
+  const prev = await st.get("aw_user", id);
+  if (prev?.banned) throw { status: 403, error: "This email can't submit." };
+  const u = { provider: "form", sub: email, email, emailVerified: false, name, picture: "", linkedin: li, x: xh || prev?.x || "", createdAt: prev?.createdAt || now(), banned: false };
+  await st.put("aw_user", id, u);
+  return { id, ...u };
+}
+
 /* ---------- photos ---------- */
 async function fetchPhoto(src) {
   if (!/^https:\/\//.test(String(src || ""))) return null;
@@ -336,13 +354,14 @@ async function api(req, env, ctx, url, st, route) {
   const s = await settings(st, env);
   const body = req.method === "POST" ? await req.json().catch(() => { throw { status: 400, error: "Bad request." }; }) : null;
   const need = () => { if (!user) throw { status: 401, error: "Sign in first." }; if (user.banned) throw { status: 403, error: "This account can't submit." }; };
-  const writes = async () => {
+  const writes = async (who) => {
     if (!s.nominationsOpen) throw { status: 403, error: "Nominations are closed." };
     if (!(await turnstileOk(env, body?.turnstile, req))) throw { status: 400, error: "Bot check failed. Refresh and try again." };
     const ip = await ipHash(req, env);
-    if (await limited(st, [[`u:${user?.id || "anon"}`, USER_WRITES_PER_HOUR], [`ip:${ip}`, IP_WRITES_PER_HOUR]])) throw { status: 429, error: "Slow down. Try again in an hour." };
+    if (await limited(st, [[`u:${who || "anon"}`, USER_WRITES_PER_HOUR], [`ip:${ip}`, IP_WRITES_PER_HOUR]])) throw { status: 429, error: "Slow down. Try again in an hour." };
     return ip;
   };
+  const actorFor = async () => { if (user && !user.banned) return user; if (user?.banned) throw { status: 403, error: "This account can't submit." }; return await formActor(st, body); };
 
   /* ----- public reads ----- */
   if (route === "/me" && req.method === "GET") {
@@ -422,12 +441,13 @@ async function api(req, env, ctx, url, st, route) {
 
   /* ----- nominate ----- */
   if (route === "/nominate" && req.method === "POST") {
-    need();
-    const ip = await writes();
+    if (!s.nominationsOpen) return fail(403, "Nominations are closed.");
+    const user = await actorFor();
+    const ip = await writes(user.id);
     const cat = String(body.category || "");
     if (!CAT[cat]) return fail(400, "Pick a category.");
     const rel = String(body.relationship || "");
-    if (!RELS.includes(rel)) return fail(400, "Tell us how you know them.");
+    if (rel && !RELS.includes(rel)) return fail(400, "Pick how you know them.");
     const name = line(body.nomineeName, 80), company = line(body.company, 80), role = line(body.role, 80);
     const slug = linkedinSlug(body.nomineeLinkedin);
     const xh = xHandle(body.nomineeX);
@@ -438,16 +458,17 @@ async function api(req, env, ctx, url, st, route) {
     if (xh === null) return fail(400, "That X/Twitter handle doesn't look right.");
     if (String(body.yourLinkedin || "").trim() && !myLi) return fail(400, "Your LinkedIn link doesn't look right (linkedin.com/in/...).");
     if (myX === null) return fail(400, "Your X/Twitter handle doesn't look right.");
-    if (why.length < 20) return fail(400, "Tell us why they're cracked (a sentence or two).");
+    if (why.length < 20) return fail(400, "Tell us the most cracked thing they ever did (a sentence or two).");
     if (body.notSelf !== true) return fail(400, "Confirm you're not nominating yourself.");
     if (!user.email) {
       const em = String(body.yourEmail || "").trim().toLowerCase();
       if (!validEmail(em)) return fail(400, "Add your email so we can reach you about the awards.");
       user.email = em.slice(0, 254); user.emailVerified = false;
     }
+    const myLiAll = myLi || user.linkedin || "";
 
     // Hard self-nomination blocks
-    if ((myLi && slug === myLi) || (user.linkedin && slug === user.linkedin) || sameName(name, user.name)) return fail(400, "No self-noms. Nominate someone else.");
+    if ((myLiAll && slug === myLiAll) || sameName(name, user.name)) return fail(400, "No self-noms. Nominate someone else.");
     const existing = await st.get("aw_nominee", slug);
     if (existing?.claimedBy === user.id) return fail(400, "No self-noms. Nominate someone else.");
     const nomId = `${user.id}~${cat}`;
@@ -462,7 +483,7 @@ async function api(req, env, ctx, url, st, route) {
     const flags = [];
     const domain = String(user.email || "").split("@")[1] || "";
     if (DISPOSABLE.includes(domain)) flags.push("disposable email");
-    if (!user.emailVerified && user.provider !== "x") flags.push("unverified email");
+    if (!user.emailVerified && !["x", "form"].includes(user.provider)) flags.push("unverified email");
     const allNoms = await st.list("aw_nom");
     const mine = allNoms.filter(x => x.uid === user.id);
     if (Date.now() - Date.parse(user.createdAt) < 864e5 && mine.length >= 2) flags.push("new account nominating in 3+ categories");
@@ -472,12 +493,12 @@ async function api(req, env, ctx, url, st, route) {
 
     await st.put("aw_nom", nomId, {
       uid: user.id, nomineeId: slug, cat, relationship: rel, closed, why, showName: body.showName === true,
-      nominatorName: user.name, nominatorEmail: user.email, nominatorLinkedin: myLi, nominatorX: myX || "",
+      nominatorName: user.name, nominatorEmail: user.email, nominatorLinkedin: myLiAll, nominatorX: myX || user.x || "",
       status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now(),
     });
-    await st.put("aw_user", user.id, { ...user, linkedin: myLi || user.linkedin || "", x: user.provider === "x" ? user.x : (myX || user.x || "") });
+    { const { id: _uid, ...rest } = user; await st.put("aw_user", user.id, { ...rest, linkedin: myLiAll, x: user.provider === "x" ? user.x : (myX || user.x || "") }); }
     if (body.newsletter === true && user.email) await subscribe(st, env, ctx, user.email, user.name, "nomination");
-    await upsertContact(st, env, ctx, { ...user, linkedin: myLi || user.linkedin || "", x: myX || user.x || "" }, "nominate", `${name} for ${CAT[cat].name}`);
+    await upsertContact(st, env, ctx, { ...user, linkedin: myLiAll, x: myX || user.x || "" }, "nominate", `${name} for ${CAT[cat].name}`);
     bust();
     slack(env, ctx, `New Cracked Closers nomination: ${name} for ${CAT[cat].name} by ${user.name}${flags.length ? ` (flagged: ${flags.join(", ")})` : ""}${nominee.status === "pending" ? " — nominee needs approval" : ""}`);
     return json({ ok: true, handle: slug, nomineeStatus: nominee.status, flagged: flags.length > 0 });
@@ -485,8 +506,9 @@ async function api(req, env, ctx, url, st, route) {
 
   /* ----- back someone already on the board ----- */
   if (route === "/back" && req.method === "POST") {
-    need();
-    const ip = await writes();
+    if (!s.nominationsOpen) return fail(403, "Nominations are closed.");
+    const user = await actorFor();
+    const ip = await writes(user.id);
     const id = String(body.handle || "").toLowerCase(), cat = String(body.category || "");
     if (!CAT[cat]) return fail(400, "Pick a category.");
     const n = await st.get("aw_nominee", id);
@@ -497,9 +519,9 @@ async function api(req, env, ctx, url, st, route) {
     const backId = `${user.id}~${id}~${cat}`;
     if (await st.get("aw_back", backId) || t.noms.some(x => x.uid === user.id && x.nomineeId === id && x.cat === cat)) return fail(409, "You already backed them here.");
     const flags = [];
-    if (!user.emailVerified && user.provider !== "x") flags.push("unverified email");
+    if (!user.emailVerified && !["x", "form"].includes(user.provider)) flags.push("unverified email");
     if (DISPOSABLE.includes(String(user.email || "").split("@")[1] || "")) flags.push("disposable email");
-    if (t.backs.filter(b => b.nomineeId === id && b.ipHash === ip).length >= 2) flags.push("same network backing the same person");
+    if (t.backs.some(b => b.nomineeId === id && b.cat === cat && b.ipHash === ip && b.status !== "rejected")) return fail(409, "Someone on this network already backed them here.");
     const tenMin = Date.now() - 600e3;
     if (t.backs.filter(b => b.nomineeId === id && Date.parse(b.createdAt) > tenMin).length >= 5) flags.push("burst of backs");
     await st.put("aw_back", backId, { uid: user.id, nomineeId: id, cat, note: text(body.note, 280), showName: body.showName === true, backerName: user.name, backerEmail: user.email, status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now() });

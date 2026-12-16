@@ -20,10 +20,8 @@
 .hero .kick{font:24px Bangers,Impact,sans-serif;letter-spacing:.05em}
 .hero h1{font-size:clamp(64px,11vw,140px);color:var(--yel);-webkit-text-stroke:3px var(--blk);text-shadow:7px 7px 0 var(--blk);transform:rotate(-2deg);margin-top:6px}
 .hero .lede{font-size:clamp(18px,2.2vw,22px);max-width:34em;font-weight:600;margin:22px 0 28px}
-.quick{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;background:#fff;border:4px solid var(--blk);box-shadow:8px 8px 0 var(--blk);padding:10px;max-width:640px}
-.quick input,.quick select{font:16px Inter,sans-serif;min-height:52px;padding:0 12px;border:3px solid var(--blk);background:#fff;color:var(--blk);width:100%}
-.quick .btn{box-shadow:none}
-@media(max-width:620px){.quick{grid-template-columns:minmax(0,1fr)}}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.btn.big{min-height:68px;padding:0 40px;font-size:36px;box-shadow:8px 8px 0 var(--blk)}
 .seeboard{display:inline-block;margin-top:14px;font-weight:800;color:#fff}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .cat .go{margin-top:14px}
@@ -65,13 +63,7 @@
       <div class="kick">Cracked GTM presents</div>
       <h1>Cracked<br>Closers<br>2026</h1>
       <p class="lede">Growth got awards. Marketing got awards. Posters got awards. The people who actually close the revenue got skipped. Fine. The closers got something to say.</p>
-      <form class="quick" id="quick" action="/awards/nominate">
-        <label class="sr" for="qLi">Their LinkedIn</label>
-        <input id="qLi" name="li" placeholder="Paste a closer's LinkedIn" inputmode="url" autocomplete="off">
-        <label class="sr" for="qCat">Category</label>
-        <select id="qCat" name="cat"><option value="">Pick an award</option></select>
-        <button class="btn" type="submit" id="cta">Nominate</button>
-      </form>
+      <div class="ctas"><a class="btn big" id="cta" href="/awards/nominate">Nominate a closer</a></div>
       <a class="seeboard" href="#leaderboard">or see the pecking order →</a>
       <small>For founding AEs, early sales hires and the sales leaders who built the team.</small>
       <p class="callout" id="signinMsg" hidden></p>
@@ -183,8 +175,7 @@ CC.boot().then(({ me, cfg }) => {
   const squads = [["closers", "The Closers", "Carry the bag. Close the deal."], ["leaders", "The Leaders", "Built the team. Owned the number."]];
   document.getElementById("catgrid").innerHTML = squads.map(([k, h, s]) => `<h3 class="squad">${h}</h3><p class="squadsub">${s}</p><div class="grid">${cfg.cats.filter(c => c.squad === k).map(c => `<div class="cat"><span class="pow">${esc(c.power)}</span><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p>${cfg.nominationsOpen ? `<a class="btn sm go" href="/awards/nominate?cat=${encodeURIComponent(c.slug)}">Nominate someone</a>` : ""}</div>`).join("")}</div>`).join("");
 
-  document.getElementById("qCat").insertAdjacentHTML("beforeend", cfg.cats.map(c => `<option value="${esc(c.slug)}">${esc(c.name)}</option>`).join(""));
-  if (!cfg.nominationsOpen) document.getElementById("quick").outerHTML = `<a class="btn" href="${cfg.phase === "winners" ? "#winners" : "#leaderboard"}">${cfg.phase === "winners" ? "See the winners" : "Nominations closed. See the board"}</a>`;
+  if (!cfg.nominationsOpen) { const c = document.getElementById("cta"); c.textContent = cfg.phase === "winners" ? "See the winners" : "See the leaderboard"; c.href = cfg.phase === "winners" ? "#winners" : "#leaderboard"; }
 
   const wins = Object.entries(cfg.winners || {});
   if (cfg.phase === "winners" && wins.length) {

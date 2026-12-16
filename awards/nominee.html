@@ -2,22 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta property="og:title" content="Back them for Cracked Closers 2026">
-<meta property="og:description" content="A nominee for Cracked Closers 2026. Back them so they climb the board.">
+<meta property="og:title" content="Back them for Cracked Closers">
+<meta property="og:description" content="A nominee for Cracked Closers. Back them so they climb the board.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Cracked Closers 2026">
+<meta property="og:site_name" content="Cracked Closers">
 <meta property="og:url" content="https://crackedgtm.ai/awards">
 <meta property="og:image" content="https://crackedgtm.ai/awards/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Cracked Closers '26. The awards for the people who actually close.">
+<meta property="og:image:alt" content="Cracked Closers. The awards for the people who actually close.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Back them for Cracked Closers 2026">
-<meta name="twitter:description" content="A nominee for Cracked Closers 2026. Back them so they climb the board.">
+<meta name="twitter:title" content="Back them for Cracked Closers">
+<meta name="twitter:description" content="A nominee for Cracked Closers. Back them so they climb the board.">
 <meta name="twitter:image" content="https://crackedgtm.ai/awards/og.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nominee | Cracked Closers 2026</title>
-<meta name="description" content="A nominee for Cracked Closers 2026. Back them.">
+<title>Nominee | Cracked Closers</title>
+<meta name="description" content="A nominee for Cracked Closers. Back them.">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -43,9 +43,9 @@
 </style>
 </head>
 <body>
-<div class="bar" id="bar"><nav class="nav wrap"><a class="brand" href="/awards/"><span><b>Cracked Closers '26</b><small>by Cracked GTM</small></span></a></nav></div>
+<div class="bar" id="bar"><nav class="nav wrap"><a class="brand" href="/awards/"><span><b>Cracked Closers</b><small>by Cracked GTM</small></span></a></nav></div>
 <main id="main"><div class="wrap" style="padding:60px 20px"><div class="panel">Loading…</div></div></main>
-<footer><div class="wrap"><div><div class="bang">Cracked Closers 2026</div><div>Presented by <a href="/">Cracked GTM</a>. Follow us on <a href="https://www.linkedin.com/company/crackedgtm/" target="_blank" rel="noopener">LinkedIn</a>.</div></div><div class="signin"><a class="btn sm" href="/awards/nominate">Nominate a closer</a><a class="btn sm alt" href="/">Visit Cracked GTM →</a></div></div></footer>
+<footer><div class="wrap"><div><div class="bang">Cracked Closers</div><div>Presented by <a href="/">Cracked GTM</a>. Follow us on <a href="https://www.linkedin.com/company/crackedgtm/" target="_blank" rel="noopener">LinkedIn</a>.</div></div><div class="signin"><a class="btn sm" href="/awards/nominate">Nominate a closer</a><a class="btn sm alt" href="/">Visit Cracked GTM →</a></div></div></footer>
 
 <dialog id="dlg">
   <form class="f" id="backForm" method="dialog" novalidate>
@@ -73,10 +73,10 @@ let me, cfg, n, ts, backCat = null;
 async function load() {
   try { n = await api("/nominee/" + encodeURIComponent(handle)); }
   catch { main.innerHTML = `<div class="wrap" style="padding:60px 20px"><div class="panel"><h2>Not on the board</h2><p>This nominee isn't public yet, or the link is wrong. <a href="/awards/#leaderboard">See the pecking order.</a></p></div></div>`; return; }
-  document.title = `${n.name} | Cracked Closers 2026`;
+  document.title = `${n.name} | Cracked Closers`;
   const top = n.cats.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99))[0];
   const link = location.origin + "/awards/n/" + encodeURIComponent(n.handle);
-  const shareText = `${n.name} is up for ${top ? top.name : "Cracked Closers 2026"} at Cracked Closers 2026. Back them:`;
+  const shareText = `${n.name} is up for ${top ? top.name : "Cracked Closers"} at Cracked Closers. Back them:`;
   const catRows = n.cats.map(c => {
     const done = n.youBacked.includes(c.slug);
     const status = c.onBoard ? (c.rank ? `#${c.rank} on the board` : "On the board") : `Needs ${cfg.minBacks} backers to make the board`;

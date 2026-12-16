@@ -50,4 +50,6 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 ## Next up (not built)
 - Clay webhook for contacts.
 - Nominations auto-close Dec 31, 2026 11:59pm PT (`NOMINATIONS_CLOSE_AT` overrides; shown in ticker + rules).
+- Branding is just "Cracked Closers" (no '26 / 2026 in names). No radiating sunburst rays anywhere (read as Rising Sun flag); use halftone dots + jagged comic starbursts.
+- Luma: luma.com/j6k0xpy4 (private/unlisted, asks LinkedIn + X required).
 - Award show Fri Jan 22, 2027, in SF + livestream. Winners get a golden omelette trophy + a real omelette cooked by Khaled. RSVP button uses `AWARDS_SHOW_URL` (Luma link, var).

@@ -58,7 +58,7 @@ ${ph ? `<image href="${esc(photo)}" x="30" y="18" width="160" height="230" prese
     el.innerHTML = `
 <a class="ticker" href="${open ? "/awards/nominate" : "/awards/#leaderboard"}" aria-label="${esc(msg)}"><div class="track">${tick}${tick}${tick}${tick}</div></a>
 <nav class="nav wrap" aria-label="Awards">
-  <a class="brand" href="/awards/">${STAR}<span><b>Cracked Closers '26</b><small>by Cracked GTM</small></span></a>
+  <a class="brand" href="/awards/">${STAR}<span><b>Cracked Closers</b><small>by Cracked GTM</small></span></a>
   <div class="links">${cfg && cfg.phase === "winners" ? `<a href="/awards/#winners">Winners</a>` : ""}<a href="/awards/#categories">Categories</a><a href="/awards/#leaderboard">Leaderboard</a><a href="/awards/#rules">Rules</a><a href="/" class="home">Cracked GTM ↗</a></div>
   <div class="right">${who}${cta}</div>
 </nav>`;

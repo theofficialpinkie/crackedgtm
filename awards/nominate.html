@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta property="og:title" content="Nominate a closer | Cracked Closers">
-<meta property="og:description" content="Takes 30 seconds. No sign-up. Nominate a founding AE, AE, SDR or sales leader.">
+<meta property="og:description" content="Nominate the best salesperson you know. 20 seconds. No sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cracked Closers">
 <meta property="og:url" content="https://crackedgtm.ai/awards/nominate">
@@ -13,11 +13,11 @@
 <meta property="og:image:alt" content="Cracked Closers. The awards for the people who actually close.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Nominate a closer | Cracked Closers">
-<meta name="twitter:description" content="Takes 30 seconds. No sign-up. Nominate a founding AE, AE, SDR or sales leader.">
+<meta name="twitter:description" content="Nominate the best salesperson you know. 20 seconds. No sign-up.">
 <meta name="twitter:image" content="https://crackedgtm.ai/awards/og.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nominate a closer | Cracked Closers</title>
-<meta name="description" content="Nominate a founding AE, AE, SDR or sales leader for Cracked Closers.">
+<meta name="description" content="Nominate the best salesperson you know for Cracked Closers. 20 seconds. No sign-up.">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -30,12 +30,24 @@ main .wrap{max-width:820px;padding-top:36px;padding-bottom:64px}
 .done{text-align:center;display:grid;gap:18px;justify-items:center}
 .done .egg{width:min(260px,100%)}
 #exists{margin:0}
+.who{margin:0;font-weight:600}
+.linkish{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;opacity:.75}
+.awards{display:grid;grid-template-columns:1fr;gap:10px;border:0;padding:0;margin:0}
+@media(min-width:560px){.awards{grid-template-columns:1fr 1fr}}
+.f .awards label{position:relative;cursor:pointer;border:3px solid var(--blk);padding:12px 14px;background:light-dark(#fff,#0e1430);box-shadow:4px 4px 0 var(--blk);gap:2px}
+.awards input{position:absolute;opacity:0;pointer-events:none}
+.awards label b{font-size:16px}
+.awards label small{font:15px Bangers,Impact,sans-serif;letter-spacing:.04em;opacity:.8}
+.f .awards label:has(input:checked){background:var(--yel);color:var(--blk);transform:translate(2px,2px);box-shadow:2px 2px 0 var(--blk)}
+.awards label:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.f .sub{font-weight:700;font-size:14px;margin:0}
+.after{display:grid;gap:10px}
 
 </style>
 </head>
 <body>
 <div class="bar" id="bar"><nav class="nav wrap"><a class="brand" href="/awards/"><span><b>Cracked Closers</b><small>by Cracked GTM</small></span></a></nav></div>
-<header class="top"><div class="wrap"><h1>Nominate a closer</h1><p>Takes 30 seconds. No sign-up. Paste their LinkedIn, tell us why you're cracking them.</p></div></header>
+<header class="top"><div class="wrap"><h1>Nominate a closer</h1><p>Nominate the best salesperson you know. 20 seconds. No sign-up. Winners get a golden omelette trophy, live in SF on Jan 22.</p></div></header>
 <main><div class="wrap" id="main"><div class="panel">Loading…</div></div></main>
 <footer><div class="wrap"><div><div class="bang">Cracked Closers</div><div>Presented by <a href="/">Cracked GTM</a>. Follow us on <a href="https://www.linkedin.com/company/crackedgtm/" target="_blank" rel="noopener">LinkedIn</a>.</div></div><div class="signin"><a class="btn sm" href="/awards/">Back to the awards</a><a class="btn sm alt" href="/">Visit Cracked GTM →</a></div></div></footer>
 
@@ -45,30 +57,23 @@ main .wrap{max-width:820px;padding-top:36px;padding-bottom:64px}
     <legend>Who's cracked?</legend>
     <label>Their LinkedIn<input name="nomineeLinkedin" required placeholder="Paste their LinkedIn link" inputmode="url" autocomplete="off"></label>
     <p class="callout" id="exists" hidden></p>
-    <label>Their name<input name="nomineeName" required maxlength="80" autocomplete="off"></label>
-    <div class="two">
-      <label>Their title<input name="role" required maxlength="80" placeholder="Founding AE" autocomplete="off"></label>
-      <label>Their company<input name="company" required maxlength="80" placeholder="Acme" autocomplete="off"></label>
-    </div>
-    <label><span>Their X <span class="hint">optional</span></span><input name="nomineeX" placeholder="Paste their X link or @handle" inputmode="url" autocomplete="off"></label>
-    <label><span>Their email <span class="hint">optional, we'll tell them they're nominated</span></span><input name="nomineeEmail" type="email" maxlength="254" placeholder="them@company.com" autocomplete="off"></label>
-    <label>Award<select name="category" required></select></label>
-    <label>Why are you cracking them?<textarea name="why" required minlength="20" maxlength="1000" placeholder="Closed a $400K deal before the product existed. Solo. In 6 weeks."></textarea></label>
+    <p class="who" id="who" hidden>Nominating <b id="whoName"></b> <button type="button" class="linkish" id="editName">edit name</button></p>
+    <label id="nameRow" hidden>Their name<input name="nomineeName" maxlength="80" autocomplete="off"></label>
+    <p class="sub" id="awardLbl">For which award?</p>
+    <div class="awards" id="awards" role="radiogroup" aria-labelledby="awardLbl"></div>
+    <label>Why are you cracking them?<input name="why" required maxlength="300" placeholder="Closed $400K solo before the product existed." autocomplete="off"></label>
   </fieldset>
   <fieldset>
-    <legend>About you</legend>
-    <div class="two">
-      <label>Your LinkedIn<input name="yourLinkedin" required placeholder="linkedin.com/in/you" inputmode="url" autocomplete="off"></label>
-      <label>Your email<input name="yourEmail" type="email" required maxlength="254" autocomplete="email" placeholder="you@company.com"></label>
-    </div>
-    <label class="check"><input type="checkbox" name="notSelf" required> I'm not nominating myself.</label>
-    <label class="check"><input type="checkbox" name="showName"> Show my name on their page.</label>
-    <label class="check"><input type="checkbox" name="newsletter"> Send me the SuperEmployee newsletter.</label>
-    <p class="note" style="margin:0">Your email and LinkedIn stay private. We use them to check nominations and reach you about the awards.</p>
+    <legend>You</legend>
+    <label>Your email<input name="yourEmail" type="email" required maxlength="254" autocomplete="email" placeholder="you@company.com"></label>
+    <p class="note" style="margin:0">Private. We only use it to check your nomination and tell you when they go live.</p>
   </fieldset>
   <div id="ts"></div>
   <p class="msg" id="msg" aria-live="polite"></p>
-  <div><button class="btn red" type="submit">Crack the nomination</button></div>
+  <div class="after">
+    <div><button class="btn red" type="submit">Nominate them</button></div>
+    <label class="check"><input type="checkbox" name="newsletter"> Also send me the SuperEmployee newsletter.</label>
+  </div>
 </form>
 </template>
 
@@ -82,24 +87,31 @@ CC.boot().then(({ me, cfg }) => {
   main.innerHTML = ""; main.appendChild(document.getElementById("formTpl").content.cloneNode(true));
   const f = document.getElementById("nom"), msg = document.getElementById("msg");
   const btn = f.querySelector("button[type=submit]");
-  f.category.innerHTML = `<option value="">Pick one</option>` + cfg.cats.map(c => `<option value="${esc(c.slug)}">${esc(c.name)}</option>`).join("");
+  const awards = document.getElementById("awards");
+  awards.innerHTML = cfg.cats.map(c => `<label><input type="radio" name="category" value="${esc(c.slug)}"><b>${esc(c.name)}</b><small>${esc(c.power || "")}</small></label>`).join("");
   const qs = new URLSearchParams(location.search), pre = qs.get("cat");
-  if (pre && cfg.cats.some(c => c.slug === pre)) f.category.value = pre;
+  if (pre && cfg.cats.some(c => c.slug === pre)) awards.querySelector(`input[value="${CSS.escape(pre)}"]`).checked = true;
   if (qs.get("li")) f.nomineeLinkedin.value = qs.get("li").slice(0, 200);
-  // Remember "about you" on this device so a second nomination is instant.
-  const ME = "cc_me";
-  try { const m = JSON.parse(localStorage.getItem(ME) || "null"); if (m) if (m.yourLinkedin) f.yourLinkedin.value = m.yourLinkedin; } catch {}
-  if (me.user) { if (me.user.linkedin && !f.yourLinkedin.value) f.yourLinkedin.value = "linkedin.com/in/" + me.user.linkedin; }
-  // Guess their name from the LinkedIn link so there's one less thing to type.
-  const guess = () => { if (f.nomineeName.value.trim()) return; const m = f.nomineeLinkedin.value.match(/linkedin\.com\/in\/([^/?#]+)/i); if (!m) return; let sl; try { sl = decodeURIComponent(m[1]); } catch { return; } const words = sl.replace(/-[0-9a-f]{5,}$/i, "").split(/[-_]+/).filter(w => /^[\p{L}]+$/u.test(w)); if (words.length >= 2 && words.length <= 4) f.nomineeName.value = words.map(w => w[0].toUpperCase() + w.slice(1)).join(" "); };
-  f.nomineeLinkedin.addEventListener("input", guess); guess();
+  // Their name comes from the LinkedIn link. Only ask if we can't guess it.
+  const who = document.getElementById("who"), whoName = document.getElementById("whoName"), nameRow = document.getElementById("nameRow");
+  let editing = false;
+  const guessName = () => { const m = f.nomineeLinkedin.value.match(/linkedin\.com\/in\/([^/?#]+)/i); if (!m) return ""; let sl; try { sl = decodeURIComponent(m[1]); } catch { return ""; } const words = sl.replace(/^~/, "").replace(/-[0-9a-z]{5,}$/i, w => /\d/.test(w) ? "" : w).split(/[-_]+/).filter(w => /^[\p{L}]+$/u.test(w)); return words.length >= 2 && words.length <= 4 ? words.map(w => w[0].toUpperCase() + w.slice(1)).join(" ") : ""; };
+  const syncName = () => {
+    const hasLi = /linkedin\.com\/in\/[^/?#]{2,}/i.test(f.nomineeLinkedin.value);
+    if (editing) return;
+    const g = guessName();
+    if (g) { f.nomineeName.value = g; whoName.textContent = g; who.hidden = false; nameRow.hidden = true; }
+    else { who.hidden = true; nameRow.hidden = !hasLi; if (!hasLi) f.nomineeName.value = ""; }
+  };
+  document.getElementById("editName").addEventListener("click", () => { editing = true; who.hidden = true; nameRow.hidden = false; f.nomineeName.focus(); f.nomineeName.select(); });
+  f.nomineeLinkedin.addEventListener("input", syncName); syncName();
   const ts = CC.turnstile(me, document.getElementById("ts"));
   const exists = document.getElementById("exists");
   const check = async () => {
     exists.hidden = true;
     try {
       const d = await api("/search?linkedin=" + encodeURIComponent(f.nomineeLinkedin.value));
-      if (d.results[0]) { const r = d.results[0]; exists.innerHTML = `${esc(r.name)} is already on the board. <a href="/awards/n/${encodeURIComponent(r.handle)}">Back them in one click</a>. Only one person can nominate them per award, so nominate them here only for a different award.`; exists.hidden = false; }
+      if (d.results[0]) { const r = d.results[0]; exists.innerHTML = `${esc(r.name)} is already on the board. <a href="/awards/n/${encodeURIComponent(r.handle)}">Back them in one click</a> instead. Only nominate them here for a different award.`; exists.hidden = false; }
     } catch {}
   };
   f.nomineeLinkedin.addEventListener("change", check);
@@ -108,15 +120,15 @@ CC.boot().then(({ me, cfg }) => {
     e.preventDefault();
     msg.className = "msg";
     const v = Object.fromEntries(new FormData(f));
-    for (const [k, min, label] of [["nomineeLinkedin", 5, "their LinkedIn"], ["nomineeName", 2, "their name"], ["role", 2, "their title"], ["company", 2, "their company"], ["category", 1, "an award"], ["why", 20, "why you're cracking them (a sentence or two)"], ["yourLinkedin", 5, "your LinkedIn"]]) {
-      if (String(v[k] || "").trim().length < min) { msg.className = "msg err"; msg.textContent = "Add " + label + "."; f[k].focus(); return; }
-    }
-    if (!f.notSelf.checked) { msg.className = "msg err"; msg.textContent = "Confirm you're not nominating yourself."; return; }
-    if (!/^\S+@\S+\.\S+$/.test(f.yourEmail.value.trim())) { msg.className = "msg err"; msg.textContent = "Add your email."; f.yourEmail.focus(); return; }
-    try { localStorage.setItem(ME, JSON.stringify({ yourLinkedin: v.yourLinkedin })); } catch {}
+    const say = (t, el) => { msg.className = "msg err"; msg.textContent = t; el?.focus(); };
+    if (!/linkedin\.com\/in\/[^/?#]{2,}/i.test(v.nomineeLinkedin || "")) return say("Paste their LinkedIn link (linkedin.com/in/...).", f.nomineeLinkedin);
+    if (String(v.nomineeName || "").trim().length < 2) { who.hidden = true; nameRow.hidden = false; return say("Add their name.", f.nomineeName); }
+    if (!v.category) return say("Pick an award.", awards.querySelector("input"));
+    if (String(v.why || "").trim().length < 8) return say("Add a line on why you're cracking them.", f.why);
+    if (!/^\S+@\S+\.\S+$/.test(String(v.yourEmail || "").trim())) return say("Add your email.", f.yourEmail);
     btn.disabled = true; msg.textContent = "Cracking…";
     try {
-      const d = await api("/nominate", { ...v, notSelf: f.notSelf.checked, showName: f.showName.checked, newsletter: f.newsletter.checked, turnstile: ts.token() });
+      const d = await api("/nominate", { ...v, yourLinkedin: me.user?.linkedin ? "linkedin.com/in/" + me.user.linkedin : "", notSelf: true, showName: true, newsletter: f.newsletter.checked, turnstile: ts.token() });
       const cat = cfg.cats.find(c => c.slug === v.category);
       const link = location.origin + "/awards/n/" + encodeURIComponent(d.handle);
       const live = d.nomineeStatus === "approved" && !d.flagged;

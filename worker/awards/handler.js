@@ -176,18 +176,22 @@ export function nameFromSlug(slug) {
   const w = String(slug || "").replace(/^~/, "").replace(/-[0-9a-f]{5,}$/i, "").split(/[-_]+/).filter(x => /^[\p{L}]+$/u.test(x));
   return w.length ? w.slice(0, 4).map(x => x[0].toUpperCase() + x.slice(1)).join(" ") : String(slug || "");
 }
-async function formActor(st, body) {
-  const li = linkedinSlug(body.yourLinkedin);
-  if (!li) throw { status: 400, error: "Add your LinkedIn link (linkedin.com/in/...)." };
+const nameFromEmail = em => String(em || "").split("@")[0].replace(/\d+/g, " ").split(/[._+\-\s]+/).filter(Boolean).slice(0, 3).map(w => w[0].toUpperCase() + w.slice(1)).join(" ") || "A fan";
+// No sign-up. Identity = LinkedIn when given, else email (nominators only; backers still need LinkedIn).
+async function formActor(st, body, { emailOk = false } = {}) {
+  const rawLi = String(body.yourLinkedin || "").trim();
+  const li = linkedinSlug(rawLi);
+  if (rawLi && !li) throw { status: 400, error: "Your LinkedIn link doesn't look right (linkedin.com/in/...)." };
   const em = String(body.yourEmail || "").trim().toLowerCase().slice(0, 254);
   if (em && !validEmail(em)) throw { status: 400, error: "That email doesn't look right." };
+  if (!li && !(emailOk && em)) throw { status: 400, error: emailOk ? "Add your email." : "Add your LinkedIn link (linkedin.com/in/...)." };
   const xh = xHandle(body.yourX);
   if (xh === null) throw { status: 400, error: "Your X link doesn't look right." };
-  const id = "li:" + li;
+  const id = li ? "li:" + li : "em:" + em;
   const prev = await st.get("aw_user", id);
-  if (prev?.banned) throw { status: 403, error: "This LinkedIn can't submit." };
-  const name = line(body.yourName, 80) || prev?.name || nameFromSlug(li);
-  const u = { provider: "form", sub: li, email: em || prev?.email || "", emailVerified: false, name, picture: "", linkedin: li, x: xh || prev?.x || "", createdAt: prev?.createdAt || now(), banned: false };
+  if (prev?.banned) throw { status: 403, error: "This account can't submit." };
+  const name = line(body.yourName, 80) || prev?.name || (li ? nameFromSlug(li) : nameFromEmail(em));
+  const u = { provider: "form", sub: li || em, email: em || prev?.email || "", emailVerified: false, name, picture: "", linkedin: li || prev?.linkedin || "", x: xh || prev?.x || "", createdAt: prev?.createdAt || now(), banned: false };
   await st.put("aw_user", id, u);
   return { id, ...u };
 }
@@ -468,7 +472,7 @@ async function api(req, env, ctx, url, st, route) {
     if (await limited(st, [[`u:${who || "anon"}`, USER_WRITES_PER_HOUR], [`ip:${ip}`, IP_WRITES_PER_HOUR]])) throw { status: 429, error: "Slow down. Try again in an hour." };
     return ip;
   };
-  const actorFor = async () => { if (user && !user.banned) return user; if (user?.banned) throw { status: 403, error: "This account can't submit." }; return await formActor(st, body); };
+  const actorFor = async (opts) => { if (user && !user.banned) return user; if (user?.banned) throw { status: 403, error: "This account can't submit." }; return await formActor(st, body, opts); };
 
   /* ----- public reads ----- */
   if (route === "/me" && req.method === "GET") {
@@ -558,7 +562,7 @@ async function api(req, env, ctx, url, st, route) {
   /* ----- nominate ----- */
   if (route === "/nominate" && req.method === "POST") {
     if (!s.nominationsOpen) return fail(403, "Nominations are closed.");
-    const user = await actorFor();
+    const user = await actorFor({ emailOk: true });
     const ip = await writes(user.id);
     const cat = String(body.category || "");
     if (!CAT[cat]) return fail(400, "Pick a category.");
@@ -573,13 +577,10 @@ async function api(req, env, ctx, url, st, route) {
     const closed = text(body.closed, 1000), why = text(body.why, 1000);
     if (name.length < 2) return fail(400, "Add the nominee's full name.");
     if (!slug) return fail(400, "Add the nominee's LinkedIn profile link (linkedin.com/in/...).");
-    if (role.length < 2) return fail(400, "Add their title.");
-    if (company.length < 2) return fail(400, "Add their company.");
     if (xh === null) return fail(400, "Their X link doesn't look right.");
     if (String(body.yourLinkedin || "").trim() && !myLi) return fail(400, "Your LinkedIn link doesn't look right (linkedin.com/in/...).");
     if (myX === null) return fail(400, "Your X/Twitter handle doesn't look right.");
-    if (why.length < 20) return fail(400, "Tell us why you're cracking them (a sentence or two).");
-    if (body.notSelf !== true) return fail(400, "Confirm you're not nominating yourself.");
+    if (why.length < 8) return fail(400, "Add a line on why you're cracking them.");
 
     if (!user.email) {
       const em = String(body.yourEmail || "").trim().toLowerCase();
@@ -619,7 +620,7 @@ async function api(req, env, ctx, url, st, route) {
     if (allNoms.filter(x => x.ipHash === ip && x.nomineeId === slug).length >= 2) flags.push("same network nominating the same person");
 
     const savedNom = await st.put("aw_nom", nomId, {
-      uid: user.id, nomineeId: slug, cat, relationship: rel, closed, why, showName: body.showName === true,
+      uid: user.id, nomineeId: slug, cat, relationship: rel, closed, why, showName: body.showName !== false,
       nominatorName: user.name, nominatorEmail: user.email, nominatorLinkedin: myLiAll, nominatorX: myX || user.x || "",
       status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now(),
     });

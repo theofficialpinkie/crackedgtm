@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta property="og:title" content="Back them for Cracked Closers">
-<meta property="og:description" content="A nominee for Cracked Closers. Back them so they climb the board.">
+<meta property="og:description" content="Nominated for Cracked Closers, the sales awards by Cracked GTM. Back them to push them up the board.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cracked Closers">
 <meta property="og:url" content="https://crackedgtm.ai/awards">
@@ -13,11 +13,11 @@
 <meta property="og:image:alt" content="Cracked Closers. The awards for the people who actually close.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Back them for Cracked Closers">
-<meta name="twitter:description" content="A nominee for Cracked Closers. Back them so they climb the board.">
+<meta name="twitter:description" content="Nominated for Cracked Closers, the sales awards by Cracked GTM. Back them to push them up the board.">
 <meta name="twitter:image" content="https://crackedgtm.ai/awards/og.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nominee | Cracked Closers</title>
-<meta name="description" content="A nominee for Cracked Closers. Back them.">
+<meta name="description" content="Nominated for Cracked Closers, the sales awards by Cracked GTM. Back them to push them up the board.">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -40,6 +40,8 @@
 .q footer{all:unset;font-size:13px;font-weight:700;opacity:.75}
 .claim .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
 @media(max-width:700px){.claim .wrap{grid-template-columns:minmax(0,1fr)}}
+.what{font-size:14px;color:#fff;font-weight:600;margin:14px 0 0;max-width:34em}
+.about .sub a{color:inherit}
 </style>
 </head>
 <body>
@@ -53,7 +55,8 @@
     <div id="whoFields" class="f" style="display:grid;gap:12px">
       <label>Your LinkedIn<input name="yourLinkedin" placeholder="linkedin.com/in/you" inputmode="url" autocomplete="off"></label>
     </div>
-    <label><span>Why them? <span class="hint">optional, 280 characters</span></span><textarea name="note" maxlength="280"></textarea></label>
+    <p class="note" style="margin:0">Backing = vouching for them. We only use your LinkedIn to stop duplicate backs.</p>
+    <label><span>Why them? <span class="hint">optional</span></span><textarea name="note" maxlength="280"></textarea></label>
     <label class="check"><input type="checkbox" name="showName"> Show my name on their page.</label>
     <div id="ts"></div>
     <p class="msg" id="dmsg" aria-live="polite"></p>
@@ -72,25 +75,25 @@ let me, cfg, n, ts, backCat = null;
 
 async function load() {
   try { n = await api("/nominee/" + encodeURIComponent(handle)); }
-  catch { main.innerHTML = `<div class="wrap" style="padding:60px 20px"><div class="panel"><h2>Not on the board</h2><p>This nominee isn't public yet, or the link is wrong. <a href="/awards/#leaderboard">See the pecking order.</a></p></div></div>`; return; }
+  catch { main.innerHTML = `<div class="wrap" style="padding:60px 20px"><div class="panel"><h2>Not live yet</h2><p>This nominee is waiting on review, or the link is wrong. <a href="/awards/#leaderboard">See the leaderboard.</a></p></div></div>`; return; }
   document.title = `${n.name} | Cracked Closers`;
   const top = n.cats.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99))[0];
   const link = location.origin + "/awards/n/" + encodeURIComponent(n.handle);
   const shareText = `${n.name} is up for ${top ? top.name : "Cracked Closers"} at Cracked Closers. Back them:`;
   const catRows = n.cats.map(c => {
     const done = n.youBacked.includes(c.slug);
-    const status = c.onBoard ? (c.rank ? `#${c.rank} on the board` : "On the board") : `Needs ${cfg.minBacks} backers to make the board`;
+    const status = c.onBoard ? (c.rank ? `#${c.rank} on the board` : "On the board") : `Needs ${cfg.minBacks} backers to show on the leaderboard`;
     const btn = !cfg.nominationsOpen ? "" : done ? `<span class="badge" style="background:#00a05a">Backed</span>` : n.youClaimed ? "" : `<button class="btn sm" data-back="${esc(c.slug)}">Back them</button>`;
     return `<div class="ncat"><div><b>${esc(c.name)}</b><small>${esc(c.power)} · ${status}${c.backs != null ? ` · ${c.backs} back${c.backs === 1 ? "" : "s"}` : ""}</small></div>${btn}</div>`;
   }).join("");
   const quotes = n.quotes.map(q => { const c = cfg.cats.find(x => x.slug === q.cat); return `<blockquote class="q"><p>${esc(q.why)}</p><footer>${q.by ? esc(q.by) : "Anonymous backer"}${q.rel ? `, ${esc(REL[q.rel] || "")}` : ""} · ${esc(c?.name || "")}</footer></blockquote>`; }).join("");
   let claim;
-  if (n.youClaimed) claim = `<div><h2>This is your egg</h2><p>Your headshot comes from your LinkedIn sign-in and updates when you change it there.</p></div>${n.photo ? `<button class="btn alt sm" id="rmPhoto">Remove my photo</button>` : ""}`;
-  else if (n.claimed) claim = `<div><h2>Egg claimed</h2><p>${esc(n.name)} claimed this page.</p></div>`;
-  else if (n.claimPending) claim = `<div><h2>Claim pending</h2><p>The crew is checking it's you. Your headshot goes in the egg once approved.</p></div>`;
+  if (n.youClaimed) claim = `<div><h2>This is your page</h2><p>Your photo comes from your LinkedIn sign-in and updates when you change it there.</p></div>${n.photo ? `<button class="btn alt sm" id="rmPhoto">Remove my photo</button>` : ""}`;
+  else if (n.claimed) claim = `<div><h2>Claimed</h2><p>${esc(n.name)} claimed this page.</p></div>`;
+  else if (n.claimPending) claim = `<div><h2>Claim pending</h2><p>We're checking it's you. Your photo goes in the egg once approved.</p></div>`;
   else {
     const isLi = me.user && me.user.provider === "linkedin";
-    claim = `<div><h2>Is this you? Claim your egg</h2><p>Sign in with LinkedIn to put your headshot inside your egg and get updates on your nomination.</p><p class="msg" id="cmsg"></p></div>${isLi ? `<button class="btn" id="claimBtn">Claim my egg</button>` : me.providers.linkedin ? `<a class="btn" href="/awards/auth/linkedin?next=${encodeURIComponent(location.pathname + "?claim=1")}">Sign in with LinkedIn</a>` : ""}`;
+    claim = `<div><h2>Is this you?</h2><p>Sign in with LinkedIn to put your photo in the egg and get updates on your nomination.</p><p class="msg" id="cmsg"></p></div>${isLi ? `<button class="btn" id="claimBtn">Claim this page</button>` : me.providers.linkedin ? `<a class="btn" href="/awards/auth/linkedin?next=${encodeURIComponent(location.pathname + "?claim=1")}">Sign in with LinkedIn</a>` : ""}`;
   }
   main.innerHTML = `
   <section class="hero"><div class="wrap">
@@ -103,11 +106,13 @@ async function load() {
         <a target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(link)}">Share on X</a>
         <a target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}">Share on LinkedIn</a></div>
       <div class="cats">${catRows}</div>
+      <p class="what">Backing = vouching for them. One click, just your LinkedIn. The most-backed make the shortlist. The Cracked GTM crew picks the winners.</p>
 
     </div>
   </div></section>
-  <section class="sec"><div class="wrap"><h2>Why they're cracked</h2><p class="sub">What the people who know them say.</p>${quotes ? `<div class="quotes">${quotes}</div>` : `<div class="empty">No public reasons yet. Back them and say why.</div>`}</div></section>
-  <section class="sec claim halftone"><div class="wrap">${claim}</div></section>`;
+  <section class="sec"><div class="wrap"><h2>Why they're cracked</h2><p class="sub">What the people who nominated and backed them said.</p>${quotes ? `<div class="quotes">${quotes}</div>` : `<div class="empty">Nothing public yet. Back them and add a line on why.</div>`}</div></section>
+  <section class="sec claim halftone"><div class="wrap">${claim}</div></section>
+  <section class="sec about"><div class="wrap"><h2>What is this?</h2><p class="sub">Cracked Closers is the sales awards by <a href="/">Cracked GTM</a>, for AEs, SDRs, sales leaders and founders who sell. Winners get a trophy and an omelette made by Khaled, live in SF and on the stream on Fri, Jan 22.</p><div class="signin">${cfg.nominationsOpen ? `<a class="btn red" href="/awards/nominate">Nominate someone</a>` : ""}${cfg.show?.rsvp ? `<a class="btn alt" target="_blank" rel="noopener" href="${esc(cfg.show.rsvp)}">RSVP to the show</a>` : ""}</div></div></section>`;
   if (n.status && n.status !== "approved") main.insertAdjacentHTML("afterbegin", `<p class="callout" style="margin:0">Admin view: this nominee is ${esc(n.status)} and not public.</p>`);
   main.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => openBack(b.dataset.back)));
   document.getElementById("claimBtn")?.addEventListener("click", async e => {

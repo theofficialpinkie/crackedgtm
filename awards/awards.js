@@ -49,8 +49,8 @@ ${ph ? `<image href="${esc(photo)}" x="30" y="18" width="160" height="230" prese
     if (!el) return;
     const open = !cfg || cfg.nominationsOpen;
     const msg = !cfg || cfg.phase === "nominations" ? (open ? "Nominations are open" : "Nominations are closed") : cfg.phase === "judging" ? "The crew is picking winners" : "The 2026 class is in";
-    const closes = cfg && cfg.closesAt && open ? "Nominations close " + new Date(cfg.closesAt).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Los_Angeles" }) : null;
-    const tick = [msg, closes, "4 awards", "Award show Jan 22", "Winners get a trophy + an omelette made by Khaled", "AEs, SDRs, leaders, founders", "No self-noms"].filter(Boolean).map(t => `<span>${esc(t)}</span><i aria-hidden="true">✸</i>`).join("");
+    const closes = cfg && cfg.closesAt && open ? "Nominations close " + new Date(Date.parse(cfg.closesAt) - 60e3).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Los_Angeles" }) : null;
+    const tick = [msg, closes, "4 awards", "Award show Jan 22", "Winners get a trophy + an omelette made by Khaled", "AEs, SDRs, sales leaders, founders"].filter(Boolean).map(t => `<span>${esc(t)}</span><i aria-hidden="true">✸</i>`).join("");
     const who = me.user
       ? `<details class="acct"><summary>${me.user.picture ? `<img src="${esc(me.user.picture)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc((me.user.name || "?")[0])}</b>`}<span class="sr">Account</span></summary><div class="menu"><div class="nm">${esc(me.user.name || me.user.email)}</div>${me.admin ? `<a href="/awards/admin">Admin</a>` : ""}<a href="/awards/auth/logout">Sign out</a></div></details>`
       : "";
@@ -70,7 +70,7 @@ ${ph ? `<image href="${esc(photo)}" x="30" y="18" width="160" height="230" prese
     if (!me.turnstileSiteKey || !el) return { token: () => "", reset() {} };
     let tok = "", wid = null;
     tsLoad ||= new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-    tsLoad.then(() => { wid = window.turnstile.render(el, { sitekey: me.turnstileSiteKey, callback: t => { tok = t; }, "expired-callback": () => { tok = ""; } }); }).catch(() => { el.textContent = "Bot check couldn't load. Turn off blockers and refresh."; });
+    tsLoad.then(() => { wid = window.turnstile.render(el, { sitekey: me.turnstileSiteKey, appearance: "interaction-only", callback: t => { tok = t; }, "expired-callback": () => { tok = ""; } }); }).catch(() => { el.textContent = "Bot check couldn't load. Turn off blockers and refresh."; });
     return { token: () => tok, reset: () => { tok = ""; if (wid !== null) window.turnstile.reset(wid); } };
   }
   const SIGNIN_ERR = { expired: "That sign-in link expired. Try again.", failed: "Sign-in didn't go through. Try again.", unavailable: "That sign-in option isn't switched on yet." };

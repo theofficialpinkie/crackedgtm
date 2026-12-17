@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta property="og:title" content="Nominate a closer | Cracked Closers">
-<meta property="og:description" content="Nominate the best salesperson you know. 20 seconds. No sign-up.">
+<meta property="og:description" content="Nominate the best closer you know. 20 seconds, no sign-up. Winners crowned live in SF on Jan 22.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cracked Closers">
 <meta property="og:url" content="https://crackedgtm.ai/awards/nominate">
@@ -13,11 +13,11 @@
 <meta property="og:image:alt" content="Cracked Closers. The awards for the people who actually close.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Nominate a closer | Cracked Closers">
-<meta name="twitter:description" content="Nominate the best salesperson you know. 20 seconds. No sign-up.">
+<meta name="twitter:description" content="Nominate the best closer you know. 20 seconds, no sign-up. Winners crowned live in SF on Jan 22.">
 <meta name="twitter:image" content="https://crackedgtm.ai/awards/og.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nominate a closer | Cracked Closers</title>
-<meta name="description" content="Nominate the best salesperson you know for Cracked Closers. 20 seconds. No sign-up.">
+<meta name="description" content="Nominate the best closer you know for Cracked Closers, the sales awards by Cracked GTM.">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -47,6 +47,9 @@ main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:6
 .back{background:none;border:0;padding:0;font:600 15px Inter,system-ui,sans-serif;opacity:.6;cursor:pointer;color:var(--ink);justify-self:start}
 .nl{display:flex;gap:8px;align-items:center;font-size:14px;opacity:.8}
 .nl input{width:18px;height:18px}
+.foot{text-align:center;font-size:13px;opacity:.65;padding:0 20px 28px;margin:0;line-height:1.5}
+.foot a{color:inherit}
+.kick{font:16px Bangers,Impact,sans-serif;letter-spacing:.06em;color:var(--red);margin:0 0 -8px}
 .err{color:var(--red);font-weight:700;margin:0;min-height:1.2em}
 .done{text-align:center;justify-items:center}
 .done .egg{width:180px}
@@ -56,8 +59,9 @@ main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:6
 </style>
 </head>
 <body>
-<div class="mini"><a href="/awards/">Cracked Closers</a><a class="x" href="/awards/">Close</a></div>
+<div class="mini"><a href="/awards/">Cracked Closers</a><a class="x" href="/awards/">About the awards</a></div>
 <main><div class="card" id="main"></div></main>
+<p class="foot">Cracked Closers is the sales awards for AEs, SDRs, sales leaders and founders who sell. Winners get a trophy and an omelette made by Khaled, live in SF on Jan 22.<br>Presented by <a href="/">Cracked GTM</a>.</p>
 <script src="/awards/awards.js"></script>
 <script>
 {
@@ -69,8 +73,9 @@ CC.boot().then(({ me, cfg }) => {
 <div class="dots"><i></i><i></i><i></i><i></i></div>
 <form id="nom" novalidate>
   <div class="step" data-s="0">
-    <h1 class="q">Who's the best salesperson you know?</h1>
-    <p class="sub">Paste their LinkedIn.</p>
+    <p class="kick">Cracked Closers · the sales awards</p>
+    <h1 class="q">Who's the best closer you know?</h1>
+    <p class="sub">Paste their LinkedIn to nominate them. Takes 20 seconds.</p>
     <input class="in" name="nomineeLinkedin" placeholder="linkedin.com/in/..." inputmode="url" autocomplete="off" enterkeyhint="next">
     <p class="who" id="who" hidden></p>
     <input class="in" name="nomineeName" placeholder="Their name" maxlength="80" autocomplete="off" hidden>
@@ -93,7 +98,7 @@ CC.boot().then(({ me, cfg }) => {
   </div>
   <div class="step" data-s="3">
     <h1 class="q">Your email</h1>
-    <p class="sub">So we can tell you when they're live. Never shown.</p>
+    <p class="sub">We'll email you when they're live. Never shown publicly.</p>
     <input class="in" name="yourEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@company.com" enterkeyhint="send">
     <label class="nl"><input type="checkbox" name="newsletter"> Also send me the SuperEmployee newsletter</label>
     <div id="ts"></div>
@@ -121,7 +126,7 @@ CC.boot().then(({ me, cfg }) => {
   };
   f.nomineeLinkedin.addEventListener("input", sync); sync();
   const check = [
-    () => { if (!liOk()) return "Paste their LinkedIn link (linkedin.com/in/...)."; if (f.nomineeName.value.trim().length < 2) { f.nomineeName.hidden = false; who.hidden = true; return "Add their name."; } },
+    () => { if (!liOk()) return "Paste a LinkedIn profile link, like linkedin.com/in/their-name."; if (f.nomineeName.value.trim().length < 2) { f.nomineeName.hidden = false; who.hidden = true; return "Add their name."; } },
     () => { if (!cat) return "Pick an award."; },
     () => { if (f.why.value.trim().length < 8) return "Give us one line."; },
   ];
@@ -143,9 +148,11 @@ CC.boot().then(({ me, cfg }) => {
       const c = cfg.cats.find(x => x.slug === cat);
       const link = location.origin + "/awards/n/" + encodeURIComponent(d.handle);
       const live = d.nomineeStatus === "approved" && !d.flagged;
-      main.innerHTML = `<div class="step on done"><div class="egg wob">${egg({ cape: c?.cape })}</div><h1 class="q">Nominated.</h1>
-        <p class="sub" style="margin:0">${esc(v.nomineeName)} for ${esc(c?.name)}. ${live ? "Get people to back them." : "We'll email you when they're live. Usually within a day."}</p>
-        ${live ? `<a class="btn red go" style="justify-self:center" href="/awards/n/${encodeURIComponent(d.handle)}">See their page</a>` : ""}
+      const head = d.backed ? "Counted." : "Nominated.";
+      const line = d.backed ? `${esc(v.nomineeName)} was already nominated for ${esc(c?.name)}, so you just backed them. That's +1 toward the leaderboard.` : `${esc(v.nomineeName)} for ${esc(c?.name)}. ${live ? "Get people to back them." : "We'll email you when they're live. Usually within a day."}`;
+      main.innerHTML = `<div class="step on done"><div class="egg wob">${egg({ cape: c?.cape })}</div><h1 class="q">${head}</h1>
+        <p class="sub" style="margin:0">${line}</p>
+        ${d.nomineeStatus === "approved" ? `<a class="btn red go" style="justify-self:center" href="/awards/n/${encodeURIComponent(d.handle)}">See their page</a>` : ""}
         ${cfg.show?.rsvp ? `<div class="rsvp"><b>Come to the award show.</b><span>Fri, Jan 22 · 7–9pm PT · SF + livestream</span><a class="btn go" style="justify-self:center" target="_blank" rel="noopener" href="${esc(cfg.show.rsvp)}">RSVP →</a></div>` : ""}
         <a class="back" style="justify-self:center" href="/awards/nominate">Nominate someone else</a></div>`;
       scrollTo({ top: 0 });

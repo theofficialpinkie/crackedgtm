@@ -83,12 +83,12 @@ function pane() {
   const p = document.getElementById("pane");
   const order = { pending: 0, flagged: 1, approved: 2, rejected: 3 };
   if (tab === "nominees") {
-    const rows = D.nominees.slice().sort((a, b) => order[a.status] - order[b.status] || String(b.createdAt).localeCompare(String(a.createdAt)));
-    p.innerHTML = `<div class="scroll"><table class="f2"><thead><tr><th>Status</th><th>Photo</th><th>Name</th><th>Company</th><th>Role</th><th>LinkedIn</th><th>X</th><th>Email</th><th>Backs</th><th>Actions</th></tr></thead><tbody>${rows.map(n => `<tr data-id="${esc(n.id)}">
+    const top = n => Math.max(0, ...Object.values(n.scores || {})); const rows = D.nominees.slice().sort((a, b) => order[a.status] - order[b.status] || top(b) - top(a) || String(b.createdAt).localeCompare(String(a.createdAt)));
+    p.innerHTML = `<div class="scroll"><table class="f2"><thead><tr><th>Status</th><th>Photo</th><th>Name</th><th>Company</th><th>Role</th><th>LinkedIn</th><th>X</th><th>Email</th><th>People backing (2 = on board)</th><th>Actions</th></tr></thead><tbody>${rows.map(n => `<tr data-id="${esc(n.id)}">
       <td>${pill(n.status)}</td><td>${n.photo ? `<img class="photo" src="${esc(n.photo)}" alt="">${n.photoPublic ? "" : "<br><small>hidden</small>"}` : ""}</td>
       <td><input data-f="name" value="${esc(n.name)}"></td><td><input data-f="company" value="${esc(n.company || "")}"></td><td><input data-f="role" value="${esc(n.role || "")}"></td>
       <td>${li(n.id)}</td><td><input data-f="x" value="${esc(n.x || "")}"></td><td><input data-f="email" type="email" value="${esc(n.email || "")}" placeholder="optional"></td>
-      <td>${Object.entries(n.scores || {}).map(([c, v]) => `${esc(catName(c))}: <b>${v}</b>`).join("<br>")}</td>
+      <td>${Object.entries(n.scores || {}).map(([c, v]) => `${esc(catName(c))}: <b>${v}</b>${v >= D.minBacks ? (n.status === "approved" ? " ✓ on board" : " <span class='flag'>ready, approve</span>") : ` <small>(${D.minBacks - v} to go)</small>`}`).join("<br>")}</td>
       <td><div class="acts"><button class="ok" data-a="approved">Approve</button><button class="no" data-a="rejected">Reject</button><button data-a="save">Save edits</button><a class="mini" href="/awards/n/${encodeURIComponent(n.id)}" target="_blank">View</a>
       ${n.photo ? `<button data-a="photo">${n.photoPublic ? "Hide photo" : "Show photo"}</button>` : ""}<label class="mini" style="display:inline-flex;align-items:center">Upload photo<input type="file" accept="image/jpeg,image/png,image/webp" data-a="upload" hidden></label>
       <button data-a="merge">Merge into…</button></div></td></tr>`).join("") || `<tr><td colspan="10">No nominees yet.</td></tr>`}</tbody></table></div>`;

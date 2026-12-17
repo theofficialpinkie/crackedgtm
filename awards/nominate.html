@@ -99,7 +99,7 @@ CC.boot().then(({ me, cfg }) => {
     exists.hidden = true;
     try {
       const d = await api("/search?linkedin=" + encodeURIComponent(f.nomineeLinkedin.value));
-      if (d.results[0]) { const r = d.results[0]; exists.innerHTML = `${esc(r.name)} is already on the board. <a href="/awards/n/${encodeURIComponent(r.handle)}">Back them in one click</a>, or keep going to nominate them for a new award.`; exists.hidden = false; }
+      if (d.results[0]) { const r = d.results[0]; exists.innerHTML = `${esc(r.name)} is already on the board. <a href="/awards/n/${encodeURIComponent(r.handle)}">Back them in one click</a>. Only one person can nominate them per award, so nominate them here only for a different award.`; exists.hidden = false; }
     } catch {}
   };
   f.nomineeLinkedin.addEventListener("change", check);
@@ -125,7 +125,11 @@ CC.boot().then(({ me, cfg }) => {
         ${live ? `<div class="signin"><a class="btn" href="/awards/n/${encodeURIComponent(d.handle)}">See their page</a><a class="btn alt" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(`I just nominated ${v.nomineeName} for ${cat?.name} at Cracked Closers. Back them:`)}&url=${encodeURIComponent(link)}">Share on X</a></div>` : ""}
         <a class="btn alt sm" href="/awards/nominate">Nominate someone else</a></div>`;
       scrollTo({ top: 0 });
-    } catch (err) { msg.className = "msg err"; msg.textContent = err.message; btn.disabled = false; ts.reset(); }
+    } catch (err) {
+      msg.className = "msg err"; btn.disabled = false; ts.reset();
+      if (err.data?.backHandle) msg.innerHTML = `${esc(err.message)} <a href="/awards/n/${encodeURIComponent(err.data.backHandle)}">Back them →</a>`;
+      else msg.textContent = err.message;
+    }
   });
 }).catch(() => { main.innerHTML = `<div class="panel">This page couldn't load. Refresh to try again.</div>`; });
 }

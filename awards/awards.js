@@ -4,7 +4,7 @@
   async function api(path, body) {
     const r = await fetch("/awards/api" + path, body === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || "Something went wrong.");
+    if (!r.ok) { const e = new Error(d.error || "Something went wrong."); e.data = d; throw e; }
     return d;
   }
   const EGG = "M110 18 C160 18 190 100 190 160 C190 215 155 248 110 248 C65 248 30 215 30 160 C30 100 60 18 110 18 Z";

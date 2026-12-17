@@ -595,6 +595,12 @@ async function api(req, env, ctx, url, st, route) {
     const nomId = `${user.id}~${cat}`;
     const prevNom = await st.get("aw_nom", nomId);
     if (prevNom) return fail(409, `You already nominated someone for ${CAT[cat].name}. One per category.`);
+    // One nominator per nominee per award. Everyone after that backs them.
+    const taken = (await st.list("aw_nom")).find(x => x.nomineeId === slug && x.cat === cat && x.status !== "rejected");
+    if (taken && existing?.status !== "rejected") {
+      if (existing?.status === "approved") return json({ error: `${existing.name || name} is already nominated for ${CAT[cat].name}. Back them instead.`, backHandle: slug, backCat: cat }, 409);
+      return fail(409, `${existing?.name || name} is already nominated for ${CAT[cat].name} and waiting on review. Check back soon to back them.`);
+    }
 
     let nominee = existing;
     if (!nominee) nominee = await st.put("aw_nominee", slug, { name, company, role, x: xh || "", email: nomineeEmail, status: "pending", createdAt: now(), createdBy: user.id });

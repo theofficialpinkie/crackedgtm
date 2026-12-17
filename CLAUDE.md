@@ -48,6 +48,10 @@ Public awards site for sales people and sales leaders, run by Cracked GTM (Khale
 - Beehiiv: newsletter opt-ins POST to Beehiiv publication "SuperEmployee's Newsletter" (`BEEHIIV_PUBLICATION_ID` set Dec 16). Site copy calls it the SuperEmployee newsletter. Needs `BEEHIIV_API_KEY` (secret) + `BEEHIIV_PUBLICATION_ID`. Admin > Exports has a backfill button.
 - Per-nominee share images: drawn on a canvas in admin.html when you approve/edit a nominee, stored as `aw_og`, served at `/awards/api/og/<slug>.png`; nominee pages get per-nominee og tags via HTMLRewriter. Default `awards/og.png` otherwise.
 
+## Slack (Dec 17)
+- `AWARDS_SLACK_WEBHOOK_URL` (secret, Slack incoming webhook) gets: new nominations (with Approve / Decline / LinkedIn buttons when the nominee is pending or flagged), repeat nominations counted as backs, backs, newsletter signups, claims, and a confirmation after each Slack approve/decline.
+- Buttons are signed links to `/awards/api/act` (HMAC-ish sha with `AWARDS_SALT`, 14-day expiry). GET shows a confirm page (safe against link previews); the POST approves/declines the nominee and that nomination, emails the nominator, syncs the Sheet, audits as `via: slack`. Share image isn't drawn on Slack approvals (that happens in admin); default og.png is used until edited in admin.
+
 ## Next up (not built)
 - Clay webhook for contacts.
 - Nominations auto-close Dec 31, 2026 11:59pm PT (`NOMINATIONS_CLOSE_AT` overrides; shown in ticker + rules).

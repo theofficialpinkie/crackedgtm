@@ -17,7 +17,7 @@
 //   AWARDS_CLOSED=1          kill switch: blocks every nomination, back and claim immediately
 //   AWARDS_MIN_BACKS         backers needed to appear on the public board (default 2)
 //   NEWSLETTER_WEBHOOK_URL   gets a POST {email, name, source} for every newsletter opt-in
-//   AWARDS_SLACK_WEBHOOK_URL gets a message for every new nomination
+//   AWARDS_SLACK_WEBHOOK_URL (secret) gets a message for every new nomination, back, repeat nomination, newsletter signup and claim
 //   RESEND_API_KEY           emails on nominee approval (nominators get a share kit; nominee too if their email was given)
 //   EMAIL_FROM               default "Cracked Closers <awards@crackedgtm.ai>" (domain must be verified in Resend)
 //   EMAIL_REPLY_TO           default khaled@crackedgtm.ai
@@ -137,10 +137,19 @@ async function turnstileOk(env, token, req) {
 async function audit(st, actor, action, target, details = {}) {
   await st.put("aw_audit", Date.now().toString(36) + "-" + rand(4), { actor: actor?.email || actor?.id || "system", action, target, details });
 }
-async function slack(env, ctx, msg) {
+const SITE = "https://crackedgtm.ai";
+async function slack(env, ctx, msg, blocks) {
   if (!env.AWARDS_SLACK_WEBHOOK_URL) return;
-  ctx.waitUntil(fetch(env.AWARDS_SLACK_WEBHOOK_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: msg }) }).catch(() => {}));
+  ctx.waitUntil(fetch(env.AWARDS_SLACK_WEBHOOK_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(blocks ? { text: msg, blocks } : { text: msg }) }).catch(() => {}));
 }
+// One-click Approve / Decline links for Slack. Signed with AWARDS_SALT, expire after 14 days.
+// GET shows a confirm page (Slack link previews can't trigger anything); the POST does the work.
+const actSig = (env, a, id, nom, exp) => sha(`${env.AWARDS_SALT || ""}|slack|${a}|${id}|${nom}|${exp}`);
+async function actLink(env, a, id, nom) {
+  const exp = Date.now() + 14 * 864e5;
+  return `${SITE}${BASE}/api/act?a=${a}&id=${encodeURIComponent(id)}&nom=${encodeURIComponent(nom)}&exp=${exp}&sig=${await actSig(env, a, id, nom, exp)}`;
+}
+const actPage = (title, body) => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escH(title)}</title><style>body{font:17px/1.5 system-ui,sans-serif;background:#fff8e1;color:#0b0b0f;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px}main{max-width:460px}h1{font:800 26px/1.15 system-ui;margin:0 0 10px}button,a.b{font:800 17px system-ui;padding:12px 18px;border:3px solid #0b0b0f;box-shadow:4px 4px 0 #0b0b0f;cursor:pointer;margin:10px 10px 0 0;display:inline-block;color:#0b0b0f;text-decoration:none}.ok{background:#ffd400}.no{background:#fff}blockquote{margin:12px 0;padding:10px 14px;background:#fff;border-left:4px solid #e3170a}</style></head><body><main>${body}</main></body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
 async function subscribe(st, env, ctx, email, name, source) {
   email = String(email || "").trim().toLowerCase();
   if (!validEmail(email)) return false;
@@ -149,6 +158,7 @@ async function subscribe(st, env, ctx, email, name, source) {
   const ct = await st.get("aw_contact", email);
   if (ct && !ct.newsletter) { const c2 = await st.put("aw_contact", email, { ...ct, newsletter: true }); sheetPush(env, ctx, "contact", [sheetRow("contact", c2)]); }
   if (!had) { sheetPush(env, ctx, "subscriber", [sheetRow("subscriber", { email, name: line(name, 80), source, firstAt: now() })]); const b = beehiivAdd(env, email, source); if (ctx?.waitUntil) ctx.waitUntil(b); }
+  if (!had) slack(env, ctx, `:email: *Newsletter signup:* ${line(name, 80) || "Someone"} (${email}) via ${source}`);
   if (!had && env.NEWSLETTER_WEBHOOK_URL) ctx.waitUntil(fetch(env.NEWSLETTER_WEBHOOK_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, name: line(name, 80), source }) }).catch(() => {}));
   return true;
 }
@@ -464,7 +474,7 @@ async function api(req, env, ctx, url, st, route) {
   const user = await currentUser(req, st);
   const admin = isAdmin(user, env);
   const s = await settings(st, env);
-  const body = req.method === "POST" ? await req.json().catch(() => { throw { status: 400, error: "Bad request." }; }) : null;
+  const body = req.method === "POST" && route !== "/act" ? await req.json().catch(() => { throw { status: 400, error: "Bad request." }; }) : null;
   const need = () => { if (!user) throw { status: 401, error: "Sign in first." }; if (user.banned) throw { status: 403, error: "This account can't submit." }; };
   const writes = async (who) => {
     if (!s.nominationsOpen) throw { status: 403, error: "Nominations are closed." };
@@ -483,6 +493,31 @@ async function api(req, env, ctx, url, st, route) {
       turnstileSiteKey: env.TURNSTILE_SECRET ? (env.TURNSTILE_SITE_KEY || "") : "",
     });
   }
+  if (route === "/act" && (req.method === "GET" || req.method === "POST")) {
+    const q = url.searchParams, a = q.get("a"), id = String(q.get("id") || ""), nom = String(q.get("nom") || ""), exp = Number(q.get("exp"));
+    const okSig = ["approve", "decline"].includes(a) && exp > Date.now() && env.AWARDS_SALT && q.get("sig") === await actSig(env, a, id, nom, exp);
+    if (!okSig) return actPage("Link expired", `<h1>This link expired or isn't valid.</h1><p><a href="${BASE}/admin">Open admin →</a></p>`);
+    const n = await st.get("aw_nominee", id);
+    if (!n) return actPage("Not found", `<h1>That nominee is gone.</h1><p>They may have been merged or deleted. <a href="${BASE}/admin">Open admin →</a></p>`);
+    const nm = nom ? await st.get("aw_nom", nom) : null;
+    const award = CAT[nm?.cat]?.name || "";
+    if (req.method === "GET") {
+      const verb = a === "approve" ? "Approve" : "Decline";
+      return actPage(`${verb} ${n.name}?`, `<h1>${verb} ${escH(n.name)}${award ? ` for ${escH(award)}` : ""}?</h1><p>Right now: <b>${escH(n.status)}</b>.${nm ? ` Nominated by ${escH(nm.nominatorName || "someone")}.` : ""}</p>${nm?.why ? `<blockquote>${escH(nm.why)}</blockquote>` : ""}<p><a href="https://www.linkedin.com/in/${encodeURIComponent(id)}" target="_blank" rel="noopener">Check their LinkedIn ↗</a></p><form method="post"><button class="${a === "approve" ? "ok" : "no"}">${verb}</button><a class="b no" href="${BASE}/admin">Open admin</a></form>`);
+    }
+    const status = a === "approve" ? "approved" : "rejected";
+    await st.put("aw_nominee", id, { ...n, status, approvedAt: status === "approved" ? (n.approvedAt || now()) : n.approvedAt });
+    if (nm && nm.status !== status) await st.put("aw_nom", nom, { ...nm, status });
+    await syncNominees(st, env, ctx, [id]);
+    if (status === "approved" && n.status !== "approved") ctx?.waitUntil?.(notifyApproved(st, env, id));
+    await audit(st, { email: "slack" }, "nominee.status", id, { status, via: "slack" });
+    bust();
+    slack(env, ctx, `${status === "approved" ? ":white_check_mark: Approved" : ":x: Declined"}: *${n.name}*${award ? ` for ${award}` : ""} (from Slack)`);
+    return actPage("Done", status === "approved"
+      ? `<h1>Approved: ${escH(n.name)}</h1><p>Their page is live and the nominator has been emailed. They show on the leaderboard once 2 people back them.</p><p><a class="b ok" href="${BASE}/n/${encodeURIComponent(id)}">See their page</a></p>`
+      : `<h1>Declined: ${escH(n.name)}</h1><p>They won't show anywhere. You can undo this in admin.</p><p><a class="b no" href="${BASE}/admin">Open admin</a></p>`);
+  }
+
   if (route === "/config" && req.method === "GET") {
     const t = await tallies(st);
     const winners = s.phase === "winners" ? Object.fromEntries(Object.entries(s.winners || {}).map(([c, id]) => [c, t.approved.get(id) ? publicNominee(t.approved.get(id)) : null]).filter(([, v]) => v)) : {};
@@ -615,7 +650,7 @@ async function api(req, env, ctx, url, st, route) {
       if (body.newsletter === true && user.email) await subscribe(st, env, ctx, user.email, user.name, "nomination");
       await upsertContact(st, env, ctx, user, "back", `${existing?.name || name} for ${CAT[cat].name} (via nomination)`);
       bust();
-      slack(env, ctx, `Repeat nomination counted as a back: ${existing?.name || name} for ${CAT[cat].name} by ${user.name}`);
+      slack(env, ctx, `:repeat: *Nominated again (counted as a back):* *${existing?.name || name}* for ${CAT[cat].name}, by ${user.name}${user.email ? ` (${user.email})` : ""}\n> ${why.slice(0, 200)}`);
       return json({ ok: true, backed: true, handle: slug, nomineeStatus: existing?.status || "pending", flagged: bflags.length > 0 });
     }
     let nominee = existing;
@@ -645,7 +680,17 @@ async function api(req, env, ctx, url, st, route) {
     if (body.newsletter === true && user.email) await subscribe(st, env, ctx, user.email, user.name, "nomination");
     await upsertContact(st, env, ctx, { ...user, linkedin: myLiAll, x: myX || user.x || "" }, "nominate", `${name} for ${CAT[cat].name}`);
     bust();
-    slack(env, ctx, `New Cracked Closers nomination: ${name} for ${CAT[cat].name} by ${user.name}${flags.length ? ` (flagged: ${flags.join(", ")})` : ""}${nominee.status === "pending" ? " — nominee needs approval" : ""}`);
+    {
+      const head = `:egg: *New nomination:* *${name}* for ${CAT[cat].name}\nBy ${user.name}${user.email ? ` (${user.email})` : ""}\n> ${why.slice(0, 300)}${flags.length ? `\n:warning: Flagged: ${flags.join(", ")}` : ""}`;
+      const needs = nominee.status === "pending" || flags.length;
+      const blocks = [{ type: "section", text: { type: "mrkdwn", text: head + (needs ? "" : `\nAlready live: ${SITE}${BASE}/n/${encodeURIComponent(slug)}`) } }];
+      if (needs) blocks.push({ type: "actions", elements: [
+        { type: "button", style: "primary", text: { type: "plain_text", text: "Approve" }, url: await actLink(env, "approve", slug, nomId) },
+        { type: "button", style: "danger", text: { type: "plain_text", text: "Decline" }, url: await actLink(env, "decline", slug, nomId) },
+        { type: "button", text: { type: "plain_text", text: "LinkedIn" }, url: `https://www.linkedin.com/in/${encodeURIComponent(slug)}` },
+      ] });
+      slack(env, ctx, `New nomination: ${name} for ${CAT[cat].name}`, blocks);
+    }
     return json({ ok: true, handle: slug, nomineeStatus: nominee.status, flagged: flags.length > 0 });
   }
 
@@ -673,6 +718,7 @@ async function api(req, env, ctx, url, st, route) {
     sheetPush(env, ctx, "back", [sheetRow("back", savedBack, { nomineeName: n.name })]);
     await upsertContact(st, env, ctx, user, "back", `${n.name} for ${CAT[cat].name}`);
     bust();
+    slack(env, ctx, `:raised_hands: *New back:* ${user.name}${user.email ? ` (${user.email})` : ""} backed *${n.name}* for ${CAT[cat].name}${flags.length ? ` _(flagged: ${flags.join(", ")})_` : ""}\n${SITE}/awards/n/${encodeURIComponent(id)}`);
     return json({ ok: true, flagged: flags.length > 0 });
   }
 

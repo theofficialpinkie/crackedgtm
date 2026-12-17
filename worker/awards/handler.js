@@ -201,7 +201,7 @@ const liUrl = slug => slug ? `https://www.linkedin.com/in/${slug}` : "";
 const xUrl = h => h ? `https://x.com/${h}` : "";
 function sheetRow(type, r, extra = {}) {
   if (type === "nomination") return { submitted: r.createdAt || now(), status: r.status, award: CAT[r.cat]?.name || r.cat, nominee: extra.nomineeName || r.nomineeId, nomineeTitle: extra.nomineeTitle || "", nomineeCompany: extra.nomineeCompany || "", nomineeLinkedin: liUrl(r.nomineeId), nomineeX: xUrl(extra.nomineeX), nomineeEmail: extra.nomineeEmail || "", nomineeStatus: extra.nomineeStatus || "", id: r.id, mostCracked: r.why, nominator: r.nominatorName, nominatorEmail: r.nominatorEmail, nominatorLinkedin: liUrl(r.nominatorLinkedin), nominatorX: xUrl(r.nominatorX), showName: r.showName ? "yes" : "no", flags: (r.flags || []).join("; "), page: `https://crackedgtm.ai${BASE}/n/${encodeURIComponent(r.nomineeId)}` };
-  if (type === "back") return { submitted: r.createdAt || now(), status: r.status, award: CAT[r.cat]?.name || r.cat, nominee: extra.nomineeName || r.nomineeId, nomineeLinkedin: liUrl(r.nomineeId), backer: r.backerName, backerEmail: r.backerEmail, note: r.note || "", flags: (r.flags || []).join("; "), nomineeStatus: extra.nomineeStatus || "", id: r.id };
+  if (type === "back") return { submitted: r.createdAt || now(), status: r.status, award: CAT[r.cat]?.name || r.cat, nominee: extra.nomineeName || r.nomineeId, nomineeLinkedin: liUrl(r.nomineeId), backer: r.backerName, backerEmail: r.backerEmail, note: (r.via === "nomination" ? "[via nomination] " : "") + (r.note || ""), flags: (r.flags || []).join("; "), nomineeStatus: extra.nomineeStatus || "", id: r.id };
   if (type === "contact") return { email: r.email, name: r.name, linkedin: liUrl(r.linkedin), x: xUrl(r.x), nominations: r.nominations || 0, backs: r.backs || 0, lastAction: r.lastDetail || r.lastAction || "", newsletter: r.newsletter ? "yes" : "no", firstSeen: r.firstAt, lastSeen: r.lastAt };
   if (type === "subscriber") return { signedUp: r.firstAt, email: r.email, name: r.name || "", source: r.source || "" };
   return r;
@@ -240,6 +240,7 @@ export async function sendEmail(env, { to, subject, html }) {
   } catch { return false; }
 }
 // First time a nominee is approved: tell their nominators (share kit) and the nominee (if we have their email).
+const showLine = env => /^https:\/\/(lu\.ma|luma\.com)\//.test(env.AWARDS_SHOW_URL || "") ? `<p style="margin-top:22px">Award show: Fri, Jan 22, 7–9pm PT. San Francisco + livestream. <a href="${env.AWARDS_SHOW_URL}">RSVP here</a>.</p>` : "";
 async function notifyApproved(st, env, id) {
   if (!env.RESEND_API_KEY) return;
   const n = await st.get("aw_nominee", id);
@@ -256,9 +257,9 @@ async function notifyApproved(st, env, id) {
     const to = String(x.nominatorEmail || "").toLowerCase();
     if (!to || sent.has(to) || to === n.email) continue;
     sent.add(to);
-    await sendEmail(env, { to, subject: `${n.name} is live for ${award}`, html: mailShell(`<p>Your nominee is on the board.</p><p><b>${escH(n.name)}</b> is up for <b>${escH(award)}</b>.</p><p>They need 2 backers to show on the leaderboard. Share their page and tag them.</p>${btn(page, "See their page")}${btn(li, "Share on LinkedIn")}`) });
+    await sendEmail(env, { to, subject: `${n.name} is live for ${award}`, html: mailShell(`<p>Your nominee is live.</p><p><b>${escH(n.name)}</b> is up for <b>${escH(award)}</b> at Cracked Closers.</p><p>To show on the leaderboard they need 2 people to back them. Share their page and tag them.</p>${btn(page, "See their page")}${btn(li, "Share on LinkedIn")}${showLine(env)}`) });
   }
-  if (n.email) await sendEmail(env, { to: n.email, subject: `You've been nominated for ${award}`, html: mailShell(`<p>${escH(first)}, someone thinks you're cracked.</p><p>You've been nominated for <b>${escH(award)}</b> at Cracked Closers.</p><p>Get your people to back you. The more backers, the higher you climb.</p>${btn(page, "See your page")}<p>Claim your egg on that page to put your headshot in it.</p>`) });
+  if (n.email) await sendEmail(env, { to: n.email, subject: `You've been nominated for ${award}`, html: mailShell(`<p>${escH(first)}, someone thinks you're cracked.</p><p>You've been nominated for <b>${escH(award)}</b> at Cracked Closers.</p><p>Get your people to back you. The more backers, the higher you climb.</p>${btn(page, "See your page")}<p>Sign in on that page to put your photo on it.</p>${showLine(env)}`) });
 }
 
 /* ---------- Beehiiv ---------- */
@@ -565,7 +566,7 @@ async function api(req, env, ctx, url, st, route) {
     const user = await actorFor({ emailOk: true });
     const ip = await writes(user.id);
     const cat = String(body.category || "");
-    if (!CAT[cat]) return fail(400, "Pick a category.");
+    if (!CAT[cat]) return fail(400, "Pick an award.");
     const rel = String(body.relationship || "");
     if (rel && !RELS.includes(rel)) return fail(400, "Pick how you know them.");
     const name = line(body.nomineeName, 80), company = line(body.company, 80), role = line(body.role, 80);
@@ -575,8 +576,8 @@ async function api(req, env, ctx, url, st, route) {
     const xh = xHandle(body.nomineeX);
     const myLi = linkedinSlug(body.yourLinkedin), myX = xHandle(body.yourX);
     const closed = text(body.closed, 1000), why = text(body.why, 1000);
-    if (name.length < 2) return fail(400, "Add the nominee's full name.");
-    if (!slug) return fail(400, "Add the nominee's LinkedIn profile link (linkedin.com/in/...).");
+    if (name.length < 2) return fail(400, "Add their name.");
+    if (!slug) return fail(400, "Paste their LinkedIn link, like linkedin.com/in/their-name.");
     if (xh === null) return fail(400, "Their X link doesn't look right.");
     if (String(body.yourLinkedin || "").trim() && !myLi) return fail(400, "Your LinkedIn link doesn't look right (linkedin.com/in/...).");
     if (myX === null) return fail(400, "Your X/Twitter handle doesn't look right.");
@@ -596,13 +597,27 @@ async function api(req, env, ctx, url, st, route) {
     const nomId = `${user.id}~${cat}`;
     const prevNom = await st.get("aw_nom", nomId);
     if (prevNom) return fail(409, `You already nominated someone for ${CAT[cat].name}. One per category.`);
-    // One nominator per nominee per award. Everyone after that backs them.
+    // One nominator per nominee per award. A second person nominating the same closer counts as a back,
+    // so repeat nominations push them onto the leaderboard instead of erroring.
     const taken = (await st.list("aw_nom")).find(x => x.nomineeId === slug && x.cat === cat && x.status !== "rejected");
     if (taken && existing?.status !== "rejected") {
-      if (existing?.status === "approved") return json({ error: `${existing.name || name} is already nominated for ${CAT[cat].name}. Back them instead.`, backHandle: slug, backCat: cat }, 409);
-      return fail(409, `${existing?.name || name} is already nominated for ${CAT[cat].name} and waiting on review. Check back soon to back them.`);
+      if (taken.uid === user.id) return fail(409, `You already nominated them for ${CAT[cat].name}.`);
+      const backId = `${user.id}~${slug}~${cat}`;
+      if (await st.get("aw_back", backId)) return fail(409, `You already backed ${existing?.name || name} for ${CAT[cat].name}.`);
+      const allBacks = await st.list("aw_back");
+      if (allBacks.some(b => b.nomineeId === slug && b.cat === cat && b.ipHash === ip && b.status !== "rejected") || taken.ipHash === ip)
+        return fail(409, `Someone on this Wi-Fi already nominated or backed ${existing?.name || name} for ${CAT[cat].name}.`);
+      const bflags = [];
+      if (DISPOSABLE.includes(String(user.email || "").split("@")[1] || "")) bflags.push("disposable email");
+      const savedBack = await st.put("aw_back", backId, { uid: user.id, nomineeId: slug, cat, note: why, via: "nomination", showName: body.showName !== false, backerName: user.name, backerEmail: user.email, status: bflags.length ? "flagged" : "approved", flags: bflags, ipHash: ip, createdAt: now() });
+      { const { id: _uid, ...rest } = user; await st.put("aw_user", user.id, rest); }
+      sheetPush(env, ctx, "back", [sheetRow("back", savedBack, { nomineeName: existing?.name || name, nomineeStatus: existing?.status })]);
+      if (body.newsletter === true && user.email) await subscribe(st, env, ctx, user.email, user.name, "nomination");
+      await upsertContact(st, env, ctx, user, "back", `${existing?.name || name} for ${CAT[cat].name} (via nomination)`);
+      bust();
+      slack(env, ctx, `Repeat nomination counted as a back: ${existing?.name || name} for ${CAT[cat].name} by ${user.name}`);
+      return json({ ok: true, backed: true, handle: slug, nomineeStatus: existing?.status || "pending", flagged: bflags.length > 0 });
     }
-
     let nominee = existing;
     if (!nominee) nominee = await st.put("aw_nominee", slug, { name, company, role, x: xh || "", email: nomineeEmail, status: "pending", createdAt: now(), createdBy: user.id });
     else if ((!nominee.x && xh) || (!nominee.company && company) || (!nominee.role && role) || (!nominee.email && nomineeEmail)) nominee = await st.put("aw_nominee", slug, { ...nominee, x: nominee.x || xh || "", company: nominee.company || company, role: nominee.role || role, email: nominee.email || nomineeEmail });
@@ -640,18 +655,18 @@ async function api(req, env, ctx, url, st, route) {
     const user = await actorFor();
     const ip = await writes(user.id);
     const id = String(body.handle || "").toLowerCase(), cat = String(body.category || "");
-    if (!CAT[cat]) return fail(400, "Pick a category.");
+    if (!CAT[cat]) return fail(400, "Pick an award.");
     const n = await st.get("aw_nominee", id);
     if (!n || n.status !== "approved") return fail(404, "That nominee isn't on the board.");
     if (n.claimedBy === user.id || sameName(n.name, user.name) || (user.linkedin && user.linkedin === id)) return fail(400, "You can't back yourself.");
     const t = await tallies(st);
-    if (!t.noms.some(x => x.nomineeId === id && x.cat === cat)) return fail(400, "They haven't been nominated in that category.");
+    if (!t.noms.some(x => x.nomineeId === id && x.cat === cat)) return fail(400, "They haven't been nominated for that award.");
     const backId = `${user.id}~${id}~${cat}`;
-    if (await st.get("aw_back", backId) || t.noms.some(x => x.uid === user.id && x.nomineeId === id && x.cat === cat)) return fail(409, "You already backed them here.");
+    if (await st.get("aw_back", backId) || t.noms.some(x => x.uid === user.id && x.nomineeId === id && x.cat === cat)) return fail(409, "You already backed them for this award.");
     const flags = [];
     if (!user.emailVerified && !["x", "form"].includes(user.provider)) flags.push("unverified email");
     if (DISPOSABLE.includes(String(user.email || "").split("@")[1] || "")) flags.push("disposable email");
-    if (t.backs.some(b => b.nomineeId === id && b.cat === cat && b.ipHash === ip && b.status !== "rejected")) return fail(409, "Someone on this network already backed them here.");
+    if (t.backs.some(b => b.nomineeId === id && b.cat === cat && b.ipHash === ip && b.status !== "rejected")) return fail(409, "Someone on this Wi-Fi already backed them for this award.");
     const tenMin = Date.now() - 600e3;
     if (t.backs.filter(b => b.nomineeId === id && Date.parse(b.createdAt) > tenMin).length >= 5) flags.push("burst of backs");
     const savedBack = await st.put("aw_back", backId, { uid: user.id, nomineeId: id, cat, note: text(body.note, 280), showName: body.showName === true, backerName: user.name, backerEmail: user.email, status: flags.length ? "flagged" : "approved", flags, ipHash: ip, createdAt: now() });
@@ -665,11 +680,11 @@ async function api(req, env, ctx, url, st, route) {
   if (route === "/claim" && req.method === "POST") {
     need();
     if (!s.nominationsOpen && s.phase === "nominations") return fail(403, "Claims are paused.");
-    if (user.provider !== "linkedin") return fail(400, "Sign in with LinkedIn to claim your egg.");
+    if (user.provider !== "linkedin") return fail(400, "Sign in with LinkedIn to claim this page.");
     const id = String(body.handle || "").toLowerCase();
     const n = await st.get("aw_nominee", id);
     if (!n || n.status !== "approved") return fail(404, "Not found.");
-    if (n.claimedBy) return fail(409, n.claimedBy === user.id ? "You already claimed this egg." : "This egg is already claimed.");
+    if (n.claimedBy) return fail(409, n.claimedBy === user.id ? "You already claimed this page." : "This page is already claimed.");
     if (await limited(st, [[`claim:${user.id}`, 5]])) return fail(429, "Slow down. Try again in an hour.");
     await st.put("aw_nominee", id, { ...n, claimRequest: { uid: user.id, name: user.name, email: user.email, picture: user.picture, at: now(), nameMatch: sameName(n.name, user.name) } });
     bust();
@@ -680,7 +695,7 @@ async function api(req, env, ctx, url, st, route) {
     need();
     const id = String(body.handle || "").toLowerCase();
     const n = await st.get("aw_nominee", id);
-    if (!n || n.claimedBy !== user.id) return fail(403, "Only the person who claimed this egg can do that.");
+    if (!n || n.claimedBy !== user.id) return fail(403, "Only the person who claimed this page can do that.");
     await st.del("aw_photo", id);
     await st.put("aw_nominee", id, { ...n, hasPhoto: false, photoPublic: false, photoSource: "", photoAt: now() });
     bust();
@@ -695,8 +710,11 @@ async function api(req, env, ctx, url, st, route) {
       const users = await st.list("aw_user");
       const subs = await st.list("aw_sub");
       const auditLog = (await st.list("aw_audit")).slice(0, 100);
+      // Supporters per nominee per award (nominator + backers, one per person), counted even while the nominee is pending,
+      // so admins can see who is getting nominated more than once.
       const scores = {};
-      for (const c of CATS) for (const r of ranked(t, c.slug, env, true)) (scores[r.n.id] ||= {})[c.slug] = r.backs;
+      for (const x of [...t.noms, ...t.backs]) if (x.status !== "rejected") (((scores[x.nomineeId] ||= {})[x.cat]) ||= new Set()).add(x.uid);
+      for (const id in scores) for (const c in scores[id]) scores[id][c] = scores[id][c].size;
       return json({
         settings: s, cats: CATS, minBacks: minBacks(env),
         nominees: t.nominees.map(n => ({ ...n, scores: scores[n.id] || {}, photo: n.hasPhoto ? `${BASE}/api/photo/${encodeURIComponent(n.id)}?v=${encodeURIComponent(n.photoAt || "")}` : null })),

@@ -50,7 +50,7 @@ ${ph ? `<image href="${esc(photo)}" x="30" y="18" width="160" height="230" prese
     const open = !cfg || cfg.nominationsOpen;
     const msg = !cfg || cfg.phase === "nominations" ? (open ? "Nominations are open" : "Nominations are closed") : cfg.phase === "judging" ? "The crew is picking winners" : "The 2026 class is in";
     const closes = cfg && cfg.closesAt && open ? "Nominations close " + new Date(cfg.closesAt).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Los_Angeles" }) : null;
-    const tick = [msg, closes, "4 awards", "Award show Jan 22", "Golden omelette trophy", "AEs, SDRs, leaders, founders", "No self-noms", "The trophy is an egg"].filter(Boolean).map(t => `<span>${esc(t)}</span><i aria-hidden="true">✸</i>`).join("");
+    const tick = [msg, closes, "4 awards", "Award show Jan 22", "Winners get a trophy + an omelette made by Khaled", "AEs, SDRs, leaders, founders", "No self-noms"].filter(Boolean).map(t => `<span>${esc(t)}</span><i aria-hidden="true">✸</i>`).join("");
     const who = me.user
       ? `<details class="acct"><summary>${me.user.picture ? `<img src="${esc(me.user.picture)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc((me.user.name || "?")[0])}</b>`}<span class="sr">Account</span></summary><div class="menu"><div class="nm">${esc(me.user.name || me.user.email)}</div>${me.admin ? `<a href="/awards/admin">Admin</a>` : ""}<a href="/awards/auth/logout">Sign out</a></div></details>`
       : "";
@@ -59,7 +59,7 @@ ${ph ? `<image href="${esc(photo)}" x="30" y="18" width="160" height="230" prese
 <a class="ticker" href="${open ? "/awards/nominate" : "/awards/#leaderboard"}" aria-label="${esc(msg)}"><div class="track">${tick}${tick}${tick}${tick}</div></a>
 <nav class="nav wrap" aria-label="Awards">
   <a class="brand" href="/awards/">${STAR}<span><b>Cracked Closers</b><small>by Cracked GTM</small></span></a>
-  <div class="links">${cfg && cfg.phase === "winners" ? `<a href="/awards/#winners">Winners</a>` : ""}<a href="/awards/#categories">Categories</a><a href="/awards/#leaderboard">Leaderboard</a><a href="/awards/#rules">Rules</a><a href="/" class="home">Cracked GTM ↗</a></div>
+  <div class="links">${cfg && cfg.phase === "winners" ? `<a href="/awards/#winners">Winners</a>` : ""}<a href="/awards/#categories">Awards</a><a href="/awards/#leaderboard">Leaderboard</a><a href="/awards/#show">Award show</a><a href="/" class="home">Cracked GTM ↗</a></div>
   <div class="right">${who}${cta}</div>
 </nav>`;
     if (!/\/awards\/(nominate|admin)/.test(location.pathname) && !document.querySelector(".fab") && open) document.body.insertAdjacentHTML("beforeend", `<a class="btn red fab" href="/awards/nominate">+ Nominate a closer</a>`);

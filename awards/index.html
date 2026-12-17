@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta property="og:title" content="Cracked Closers">
-<meta property="og:description" content="The awards for the people who actually close. Nominate a closer.">
+<meta property="og:description" content="Nominate the best salesperson you know. 20 seconds, no sign-up. Winners crowned live in SF on Jan 22.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cracked Closers">
 <meta property="og:url" content="https://crackedgtm.ai/awards">
@@ -13,7 +13,7 @@
 <meta property="og:image:alt" content="Cracked Closers. The awards for the people who actually close.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Cracked Closers">
-<meta name="twitter:description" content="The awards for the people who actually close. Nominate a closer.">
+<meta name="twitter:description" content="Nominate the best salesperson you know. 20 seconds, no sign-up. Winners crowned live in SF on Jan 22.">
 <meta name="twitter:image" content="https://crackedgtm.ai/awards/og.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cracked Closers | Cracked GTM</title>
@@ -26,16 +26,14 @@
 .hero{background:var(--red);color:#fff;border-bottom:6px solid var(--blk);position:relative;overflow:hidden}
 .hero .burst{position:absolute;inset:0;background-image:radial-gradient(rgba(11,11,15,.18) 2.6px,transparent 3px);background-size:18px 18px}
 .hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center;padding-top:36px;padding-bottom:56px}
-.hero .kick{font:24px Bangers,Impact,sans-serif;letter-spacing:.05em}
-.hero h1{font-size:clamp(64px,11vw,140px);color:var(--yel);-webkit-text-stroke:3px var(--blk);text-shadow:7px 7px 0 var(--blk);transform:rotate(-2deg);margin-top:6px}
+.hero .kick{font:24px Bangers,Impact,sans-serif;letter-spacing:.05em;margin:0}
+.hero h1{font-size:clamp(46px,7.5vw,104px);line-height:.95;max-width:9.5em;color:var(--yel);-webkit-text-stroke:3px var(--blk);text-shadow:7px 7px 0 var(--blk);transform:rotate(-2deg);margin-top:6px}
 .hero .lede{font-size:clamp(18px,2.2vw,22px);max-width:34em;font-weight:600;margin:22px 0 28px}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 .btn.big{min-height:68px;padding:0 40px;font-size:36px;box-shadow:8px 8px 0 var(--blk);white-space:nowrap}
 @media(max-width:600px){.btn.big{width:100%;padding:0 16px;font-size:clamp(24px,7.4vw,34px);min-height:60px}.hero .wrap{padding-top:24px;padding-bottom:40px}.hero .egg{width:min(240px,70%)}}
 .seeboard{display:inline-block;margin-top:14px;font-weight:800;color:#fff}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.cat .go{margin-top:14px}
-.lbhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:6px 0 6px}
 .hero small{display:block;margin-top:14px;opacity:.95}
 .hero .egg{transform:rotate(3deg)}
 @media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
@@ -62,6 +60,23 @@
 .wgrid .egg .nm{font-size:24px}
 .news .f{display:flex;flex-wrap:wrap;gap:12px}
 .news .f input{flex:1 1 220px;font:16px Inter,sans-serif;padding:14px;border:4px solid var(--blk);background:#fff;color:var(--blk)}
+.flow{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;padding:0;margin:18px 0 0;counter-reset:f;font-weight:800;font-size:16px}
+.flow li{counter-increment:f;display:flex;align-items:center;gap:8px}
+.flow li::before{content:counter(f);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--yel);color:var(--blk);border:2px solid var(--blk);font:16px/1 Bangers,Impact,sans-serif}
+.alist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.alist a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 14px;text-decoration:none;color:var(--ink);background:var(--panel);border:4px solid var(--blk);box-shadow:5px 5px 0 var(--blk);padding:16px 18px}
+.alist a:hover{background:var(--yel);color:var(--blk)}
+.alist b{font-size:19px}
+.alist span{grid-column:1;opacity:.75;font-size:15px}
+.alist i{grid-column:2;grid-row:1/3;font:28px Bangers,Impact,sans-serif;font-style:normal;color:var(--red)}
+.alist small{display:block;font:14px Bangers,Impact,sans-serif;letter-spacing:.06em;color:var(--red);margin-bottom:2px}
+@media(max-width:820px){.hero .egg{display:none}}
+.show .egg{width:min(200px,55%);margin:0 auto 8px}
+.small{padding-top:40px;padding-bottom:40px}
+.small .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:start}
+.small summary{font:28px Bangers,Impact,sans-serif;letter-spacing:.03em;cursor:pointer}
+.small ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+.nl{font-weight:700;margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -71,12 +86,11 @@
   <div class="burst"></div>
   <div class="wrap">
     <div>
-      <a class="kick" href="/">Cracked GTM presents</a>
-      <h1>Cracked<br>Closers</h1>
-      <p class="lede">The awards for people who carry the number. Founding AEs, SDRs, sales leaders and founders who still close. Know someone cracked? Nominate them.</p>
+      <p class="kick">Cracked Closers · the sales awards</p>
+      <h1>Who's the best closer you know?</h1>
+      <p class="lede">Nominate them in 20 seconds. Winners get a trophy and an omelette made by Khaled, live in SF on Jan 22.</p>
       <div class="ctas"><a class="btn big" id="cta" href="/awards/nominate">Nominate a closer</a></div>
-      <a class="seeboard" href="#leaderboard">or see the pecking order →</a>
-      
+      <ol class="flow"><li>Nominate</li><li>Get backed</li><li>Win live, Jan 22</li></ol>
       <p class="callout" id="signinMsg" hidden></p>
     </div>
     <div class="egg wob" id="heroEgg"></div>
@@ -85,85 +99,52 @@
 
 <section class="sec winners" id="winners" hidden>
   <div class="wrap">
-    <h2>The 2026 class</h2>
-    <p class="sub">Cracked, confirmed and certified.</p>
+    <h2>The winners</h2>
     <div class="wgrid" id="wgrid"></div>
   </div>
 </section>
 
-<section class="sec halftone" id="categories">
+<section class="sec" id="categories">
   <div class="wrap">
-    <h2>Pick your egg</h2>
-    <p class="sub">Four awards. Nominate anyone who earned it in 2026.</p>
-    <div id="catgrid"></div>
-  </div>
-</section>
-
-<section class="sec how">
-  <div class="wrap">
-    <h2>How it cracks</h2>
-    <p class="sub">Simple. Public. Hard to game.</p>
-    <div class="steps">
-      <div class="step"><div class="n">1</div><h3>Nominate</h3><p>No sign-up. Paste their LinkedIn, add their title and company, pick an award, tell us why you're cracking them.</p></div>
-      <div class="step"><div class="n">2</div><h3>Back it up</h3><p>Tell us what they closed and why they deserve it. Receipts win. Everyone else can back them too.</p></div>
-      <div class="step"><div class="n">3</div><h3>Hatch the shortlist</h3><p>Nominees with at least two independent backers make the board. The Cracked GTM crew reviews every one.</p></div>
-      <div class="step"><div class="n">4</div><h3>Egg drop</h3><p>Winners get cracked live at the award show on Jan 22. In SF and on the stream.</p></div>
-    </div>
+    <h2>The 4 awards</h2>
+    <p class="sub">Tap one to nominate someone for it.</p>
+    <div class="alist" id="catgrid"></div>
   </div>
 </section>
 
 <section class="sec lb" id="leaderboard">
   <div class="wrap">
-    <h2>The pecking order</h2>
-    <p class="sub">Who the community is backing right now. Only approved nominations count. One back per person per category.</p>
-    <div class="chips" id="chips" role="toolbar" aria-label="Categories"></div>
-    <div class="lbhead"><b id="lbName" style="font:26px Bangers,Impact,sans-serif;letter-spacing:.03em;font-weight:400;color:var(--yel)"></b><a class="btn sm" id="lbNom" href="/awards/nominate">Nominate for this award</a></div>
+    <h2>Leaderboard</h2>
+    <p class="sub">Nominees show up once 2 people back them.</p>
+    <div class="chips" id="chips" role="toolbar" aria-label="Awards"></div>
     <div class="rows" id="rows"><div class="empty">Loading the board…</div></div>
-  </div>
-</section>
-
-<section class="sec rules" id="rules">
-  <div class="wrap">
-    <h2>No rotten eggs</h2>
-    <p class="sub">Every hero needs a code.</p>
-    <ul>
-      <li><b>Closes Dec 31.</b>Nominations close at 11:59pm Pacific on December 31, 2026. Winners crowned live on January 22.</li>
-      <li><b>Don't egg yourself on.</b>No self-noms. Entries where the nominator and nominee match get tossed.</li>
-      <li><b>One per category.</b>You get one nomination per award. Each closer gets one nominator per award. Everyone else backs them. Your real email and LinkedIn required.</li>
-      <li><b>Two to qualify.</b>A nominee needs at least two independent backers to show up on the board.</li>
-      <li><b>Receipts required.</b>Tell us what they closed. Vague nominations don't make the cut.</li>
-      <li><b>Humans decide.</b>The board is input. The Cracked GTM crew reviews the shortlist and picks the winners.</li>
-      <li><b>Your info stays private.</b>We keep your email and LinkedIn to verify entries and reach you about the awards. Never published, never sold. Your name only shows on a page if you say so.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="sec cardsec halftone">
-  <div class="wrap">
-    <div>
-      <h2>The trophy is a golden omelette.</h2>
-      <p class="sub">Every winner takes home a golden omelette. And a real one, cooked by Khaled. They also become their own superhero egg. Cape, mask, crack and all.</p>
-      <a class="btn alt" href="/awards/nominate">Nominate a closer</a>
-    </div>
-    <div class="egg wob" id="sampleEgg"></div>
   </div>
 </section>
 
 <section class="sec show" id="show">
   <div class="wrap">
+    <div class="egg wob" id="sampleEgg"></div>
     <h2>The award show</h2>
-    <p class="sub"><b>Friday, January 22, 2027.</b> Live in San Francisco and on the stream. Winners get cracked on stage.</p>
+    <p class="sub"><b>Fri, Jan 22 · 7–9pm PT</b><br>San Francisco + livestream. Every winner gets a trophy and an omelette made by Khaled, on stage.</p>
     <a class="btn big" id="rsvp" href="#show">Save the date</a>
   </div>
 </section>
 
-<section class="sec news">
-  <div class="wrap">
+<section class="sec small" id="rules">
+  <div class="wrap two">
+    <details>
+      <summary>Rules</summary>
+      <ul>
+        <li>Nominations close Dec 31, 11:59pm PT.</li>
+        <li>No self-noms.</li>
+        <li>One nomination per person per award. Each closer gets one nominator. Everyone else backs them.</li>
+        <li>Nominees need 2 backers to show on the board.</li>
+        <li>The board is input. The Cracked GTM crew picks the winners.</li>
+        <li>Your email stays private. Never published, never sold.</li>
+      </ul>
+    </details>
     <div>
-      <h2>Stay cracked</h2>
-      <p class="sub">The SuperEmployee newsletter. Plays from founding AEs, who's hiring closers, and first dibs on the winners.</p>
-    </div>
-    <div class="panel">
+      <p class="nl">Get the SuperEmployee newsletter. First dibs on the winners.</p>
       <form class="f" id="news">
         <input type="email" id="newsEmail" placeholder="you@company.com" autocomplete="email" required aria-label="Email">
         <button class="btn red sm" type="submit">Subscribe</button>
@@ -186,16 +167,16 @@
 {
 const { esc, api, egg, miniEgg } = CC;
 document.getElementById("heroEgg").innerHTML = egg({ cape: "#0b1b4d" }) + `<div class="plate"><div class="badge">HARD BOILED</div><div class="nm">Your closer here</div><div class="co">AE · Your startup</div></div>`;
-document.getElementById("sampleEgg").innerHTML = egg({ cape: "#e3170a" }) + `<div class="plate"><div class="badge">HARD BOILED</div><div class="nm">Winner name</div><div class="co">AE · Company</div></div>`;
+document.getElementById("sampleEgg").innerHTML = egg({ cape: "#e3170a" });
 
 const sp = new URLSearchParams(location.search).get("signin");
 if (sp && CC.SIGNIN_ERR[sp]) { const m = document.getElementById("signinMsg"); m.textContent = CC.SIGNIN_ERR[sp]; m.hidden = false; }
 
 CC.boot().then(({ me, cfg }) => {
-  const squads = [["closers", "The Closers", "Carry the bag. Close the deal."], ["leaders", "The Leaders", "Built the team. Owned the number."]];
-  document.getElementById("catgrid").innerHTML = squads.map(([k, h, s]) => `<h3 class="squad">${h}</h3><p class="squadsub">${s}</p><div class="grid">${cfg.cats.filter(c => c.squad === k).map(c => `<div class="cat"><span class="pow">${esc(c.power)}</span><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p>${cfg.nominationsOpen ? `<a class="btn sm go" href="/awards/nominate?cat=${encodeURIComponent(c.slug)}">Nominate someone</a>` : ""}</div>`).join("")}</div>`).join("");
+  const LINE = { "founder-led": "The founder who still closes the deals.", ae: "Carried a quota and crushed it.", sdr: "Booked the meetings that built the pipeline.", "sales-leader": "Head of Sales, VP or CRO who scaled the number." };
+  document.getElementById("catgrid").innerHTML = cfg.cats.map(c => `<a href="${cfg.nominationsOpen ? "/awards/nominate?cat=" + encodeURIComponent(c.slug) : "#leaderboard"}"><b><small>${esc(c.power)}</small>${esc(c.name)}</b><span>${esc(LINE[c.slug] || c.desc)}</span><i aria-hidden="true">→</i></a>`).join("");
 
-  if (cfg.show && cfg.show.rsvp) { const r = document.getElementById("rsvp"); r.textContent = "RSVP for the show"; r.href = cfg.show.rsvp; r.target = "_blank"; r.rel = "noopener"; }
+  if (cfg.show && cfg.show.rsvp) { const r = document.getElementById("rsvp"); r.textContent = "RSVP"; r.href = cfg.show.rsvp; r.target = "_blank"; r.rel = "noopener"; }
   if (!cfg.nominationsOpen) { const c = document.getElementById("cta"); c.textContent = cfg.phase === "winners" ? "See the winners" : "See the leaderboard"; c.href = cfg.phase === "winners" ? "#winners" : "#leaderboard"; }
 
   const wins = Object.entries(cfg.winners || {});
@@ -211,13 +192,11 @@ CC.boot().then(({ me, cfg }) => {
   async function show(cat) {
     cur = cat; const my = ++seq;
     for (const b of chips.children) b.setAttribute("aria-pressed", b.dataset.c === cat);
-    const cc = cfg.cats.find(c => c.slug === cat); document.getElementById("lbName").textContent = cc.name + " · " + cc.power;
-    const ln = document.getElementById("lbNom"); ln.href = "/awards/nominate?cat=" + encodeURIComponent(cat); ln.hidden = !cfg.nominationsOpen;
     try {
       const d = await api("/leaderboard?cat=" + encodeURIComponent(cat));
       if (my !== seq) return;
       if (d.state === "hidden") { rows.innerHTML = `<div class="empty">The board is hidden while the crew picks winners.</div>`; return; }
-      if (!d.rows.length) { rows.innerHTML = `<div class="empty">No one's on the board here yet. Nominees show up once ${cfg.minBacks} people back them. <a href="/awards/nominate">Be the first to nominate.</a></div>`; return; }
+      if (!d.rows.length) { rows.innerHTML = `<div class="empty">No one here yet. <a href="/awards/nominate?cat=${encodeURIComponent(cat)}">Nominate someone →</a></div>`; return; }
       const max = Math.max(...d.rows.map(r => r.backs || 0), 1);
       rows.innerHTML = d.rows.map((r, k) => `<a class="row${k === 0 ? " first" : ""}" href="/awards/n/${encodeURIComponent(r.handle)}"><div class="rk">${r.rank}</div>${miniEgg(r.name, r.photo)}<div class="who"><b>${esc(r.name)}</b><span>${esc([r.role, r.company].filter(Boolean).join(" · "))}</span></div><div class="meter">${r.backs == null ? "" : `<i style="width:${Math.round(r.backs / max * 100)}%"></i>`}</div><div class="ct">${r.backs == null ? "—" : r.backs}<small>${r.backs == null ? "frozen" : "backs"}</small></div></a>`).join("");
     } catch (e) { if (my === seq) rows.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }

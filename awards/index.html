@@ -26,8 +26,8 @@
 .hero{background:var(--red);color:#fff;border-bottom:6px solid var(--blk);position:relative;overflow:hidden}
 .hero .burst{position:absolute;inset:0;background-image:radial-gradient(rgba(11,11,15,.18) 2.6px,transparent 3px);background-size:18px 18px}
 .hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center;padding-top:36px;padding-bottom:56px}
-.hero .kick{font:24px Bangers,Impact,sans-serif;letter-spacing:.05em}
-.hero h1{font-size:clamp(64px,11vw,140px);color:var(--yel);-webkit-text-stroke:3px var(--blk);text-shadow:7px 7px 0 var(--blk);transform:rotate(-2deg);margin-top:6px}
+.hero .kick{font:24px Bangers,Impact,sans-serif;letter-spacing:.05em;margin:0}
+.hero h1{font-size:clamp(46px,7.5vw,104px);line-height:.95;max-width:9.5em;color:var(--yel);-webkit-text-stroke:3px var(--blk);text-shadow:7px 7px 0 var(--blk);transform:rotate(-2deg);margin-top:6px}
 .hero .lede{font-size:clamp(18px,2.2vw,22px);max-width:34em;font-weight:600;margin:22px 0 28px}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 .btn.big{min-height:68px;padding:0 40px;font-size:36px;box-shadow:8px 8px 0 var(--blk);white-space:nowrap}
@@ -86,9 +86,9 @@
   <div class="burst"></div>
   <div class="wrap">
     <div>
-      <a class="kick" href="/">Cracked GTM presents</a>
-      <h1>Cracked<br>Closers</h1>
-      <p class="lede">Nominate the best salesperson you know. Takes 20 seconds. Winners get a golden omelette trophy, live in SF on Jan 22.</p>
+      <p class="kick">Cracked Closers · the sales awards</p>
+      <h1>Who's the best closer you know?</h1>
+      <p class="lede">Nominate them in 20 seconds. Winners get a golden omelette trophy, live in SF on Jan 22.</p>
       <div class="ctas"><a class="btn big" id="cta" href="/awards/nominate">Nominate a closer</a></div>
       <ol class="flow"><li>Nominate</li><li>Get backed</li><li>Win live, Jan 22</li></ol>
       <p class="callout" id="signinMsg" hidden></p>

@@ -26,6 +26,8 @@
 body{min-height:100svh;display:flex;flex-direction:column;background:var(--bg)}
 .mini{display:flex;justify-content:space-between;align-items:center;padding:16px 20px}
 .mini a{font:22px Bangers,Impact,sans-serif;letter-spacing:.04em;color:var(--ink);text-decoration:none}
+.mini .brandmini{display:grid;line-height:1}
+.mini .brandmini small{font:600 12px Inter,system-ui,sans-serif;letter-spacing:0;opacity:.65;margin-top:3px}
 .mini .x{font:600 15px Inter,system-ui,sans-serif;opacity:.6}
 main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:6vh 20px 40px}
 .card{width:min(520px,100%)}
@@ -59,9 +61,9 @@ main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:6
 </style>
 </head>
 <body>
-<div class="mini"><a href="/awards/">Cracked Closers</a><a class="x" href="/awards/">About the awards</a></div>
+<div class="mini"><a class="brandmini" href="/awards/">Cracked Closers<small>presented by Cracked GTM</small></a><a class="x" href="/awards/">About the awards</a></div>
 <main><div class="card" id="main"></div></main>
-<p class="foot">Cracked Closers is the sales awards for AEs, SDRs, sales leaders and founders who sell. Winners get a trophy and an omelette made by Khaled, live in SF on Jan 22.<br>Presented by <a href="/">Cracked GTM</a>.</p>
+<p class="foot">Cracked Closers is the sales awards for AEs, SDRs, sales leaders and founders who sell. Winners get a trophy and an omelette made by Khaled, live in SF on Jan 22.<br>Presented by <a href="/">Cracked GTM</a>, we place closers.</p>
 <script src="/awards/awards.js"></script>
 <script>
 {

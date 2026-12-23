@@ -328,6 +328,7 @@ const CLIENT_PAGES = {
   fleety: { name: "Fleety", hash: "658f26b7c407a18e863f7a8c1b46a2c65d4ac4961d092b803edcde86d3c6d667" },
   lithex: { name: "Lithex", hash: "a2b4b44669e7a39ba3caa9f861cd52812463bef0935d1e38c9ae6acc0aac768b" },
   sigmatic: { name: "Sigmatic", hash: "336ee32d67d116e176e9cc20ce1567869626676cebcff36982b3685e33d75195" },
+  arcessio: { name: "Arcessio", hash: "de16a0935eb4d192b9915a4793e94cae530293e6fe7414c1304b9c63a4a0c6b9" },
   crm: { name: "Pipeline", hash: "9261ceef0b969e70ac20f1510f07a1e0d8db05f20c75161a2ef43b4eba27a7aa" },
 };
 // Internal CRM (crackedgtm.ai/crm). The page is static; its data lives in the Durable Object, never in this public repo.
